@@ -158,7 +158,7 @@ export const ANIMALS: AnimalSpec[] = [
     rests: GRAZE,
   },
 ];
-export const MAIN_TREE_URL = 'models/kit/commontree-1.glb';
+export const MAIN_TREE_URL = 'models/kit/deadtree-4.glb';
 export const PETAL_URL = 'models/kit/petal-1.glb';
 export const PETAL_SCALE = 0.32;
 export const PETAL_TINT = '#ffd2d0';

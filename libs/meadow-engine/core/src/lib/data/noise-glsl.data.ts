@@ -62,6 +62,7 @@ export const WIND_GLSL = `
   uniform vec4 uPushers[4];
   uniform vec4 uGusts[6];
   uniform vec4 uObstacles[8];
+  uniform float uRain;
 
   vec2 windField(vec2 world, float seed, out float gustOut) {
     float travel = snoise(world * 0.028 - uWindDir * uTime * 0.55);

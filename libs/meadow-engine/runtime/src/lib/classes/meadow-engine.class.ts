@@ -101,6 +101,7 @@ export class MeadowEngine {
   private midGrass!: GrassField;
   private readonly plants: { field: ClumpField; plant: KitPlant }[] = [];
   private forest?: Forest;
+  private flowerAtlas: THREE.Texture | null = null;
   private tree!: KitBlossomTree;
   private petalShape!: { geometry: THREE.BufferGeometry; material: THREE.Material };
   private petals!: FallingPetals;
@@ -164,6 +165,8 @@ export class MeadowEngine {
           OBSTACLES[i] ? new THREE.Vector4(OBSTACLES[i].x, OBSTACLES[i].z, OBSTACLES[i].radius, 0) : new THREE.Vector4(),
         ),
       },
+      uRain: { value: 0 },
+      uMist: { value: 0 },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) },
       uSunColor: { value: new THREE.Color() },
       uAmbient: { value: new THREE.Color() },
@@ -361,12 +364,9 @@ export class MeadowEngine {
       if (!gltf) return;
       const count = flowers ? Math.round((kit.share ?? 0) * QUALITY_PRESETS.high.flowers) : (kit.count ?? 0);
       const tile = flowers ? FLOWER_TILE : CLUMP_TILE;
-      const field = new ClumpField(
-        this.context(),
-        bakeClump(gltf),
-        { count, tile, fadeStart: tile * 0.34, scale: kit.scale, flowers },
-        seed,
-      );
+      const clump = bakeClump(gltf);
+      if (flowers && clump.petals) this.flowerAtlas ??= clump.petals;
+      const field = new ClumpField(this.context(), clump, { count, tile, fadeStart: tile * 0.34, scale: kit.scale, flowers }, seed);
       this.plants.push({ field, plant: kit });
       this.scene.add(field.mesh);
     };
@@ -408,7 +408,7 @@ export class MeadowEngine {
   private async buildTree(): Promise<void> {
     const loader = this.gltfLoader();
     const [tree, petal] = await Promise.all([loader.loadAsync(MAIN_TREE_URL), loader.loadAsync(PETAL_URL)]);
-    this.tree = new KitBlossomTree(tree, this.uniforms);
+    this.tree = new KitBlossomTree(tree, this.flowerAtlas, this.uniforms);
     this.scene.add(this.tree.group);
     let petalMesh: THREE.Mesh | null = null;
     petal.scene.traverse((object) => {

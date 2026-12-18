@@ -66,6 +66,21 @@ export const WATER_FRAGMENT = `
     float hx = snoise((p + vec2(e, 0.0)) * 0.35 + uWindDir * t) * 0.5 + snoise((p + vec2(e, 0.0)) * 1.1 - uWindDir * t * 1.4) * 0.25;
     float hz = snoise((p + vec2(0.0, e)) * 0.35 + uWindDir * t) * 0.5 + snoise((p + vec2(0.0, e)) * 1.1 - uWindDir * t * 1.4) * 0.25;
     float ripple = 0.0;
+    vec2 dropNormal = vec2(0.0);
+    if (uRain > 0.01) {
+      for (int layer = 0; layer < 2; layer++) {
+        vec2 grid = p * (1.6 + float(layer) * 0.9) + float(layer) * 7.3;
+        vec2 cell = floor(grid);
+        vec2 local = fract(grid) - 0.5;
+        float seed = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+        float age = fract(uTime * (0.9 + seed * 0.5) + seed);
+        vec2 offset = vec2(fract(seed * 7.1), fract(seed * 3.7)) - 0.5;
+        vec2 d = local - offset * 0.5;
+        float radius = age * 0.45;
+        float ring = sin((length(d) - radius) * 42.0) * smoothstep(0.08, 0.0, abs(length(d) - radius)) * (1.0 - age);
+        dropNormal += normalize(d + 0.0001) * ring * uRain * 0.35;
+      }
+    }
     for (int i = 0; i < 6; i++) {
       vec4 g = uGusts[i];
       float age = uTime - g.z;
@@ -73,7 +88,7 @@ export const WATER_FRAGMENT = `
       float d = length(p - g.xy);
       ripple += sin(d * 3.0 - age * 9.0) * exp(-pow((d - age * 4.5) / 1.6, 2.0)) * exp(-age * 0.6) * g.w;
     }
-    vec3 normal = normalize(vec3((h0 - hx) * 0.55 + ripple * 0.08, 1.0, (h0 - hz) * 0.55 + ripple * 0.08));
+    vec3 normal = normalize(vec3((h0 - hx) * 0.55 + ripple * 0.08 + dropNormal.x, 1.0, (h0 - hz) * 0.55 + ripple * 0.08 + dropNormal.y));
     normal = normalize(mix(normal, vec3(0.0, 1.0, 0.0), 0.35 - uWindStrength * 0.15));
     vec3 V = normalize(cameraPosition - vWorld);
     vec3 R = reflect(-V, normal);
@@ -130,7 +145,7 @@ export const CARPET_FRAGMENT_PARS = `
     vec3 color = albedo * (uAmbient + uSunColor * diffuse * shade);
     color += albedo * uSunColor * back * 0.7 * shade;
     color += albedo * wave * 0.12 * min(uWindStrength, 1.3) * (1.0 - uNight * 0.8);
-    return color;
+    return color * (1.0 - uRain * 0.2);
   }
 `;
 

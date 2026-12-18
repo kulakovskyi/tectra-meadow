@@ -11,7 +11,7 @@ export class KitScatter {
   readonly materials: THREE.MeshStandardMaterial[] = [];
   readonly foliage: FoliageTint[] = [];
 
-  constructor(gltf: GLTF, transforms: THREE.Matrix4[], uniforms: SharedUniforms, sway = 0, castShadow = false) {
+  constructor(gltf: GLTF, transforms: THREE.Matrix4[], uniforms: SharedUniforms, sway = 0, castShadow = false, tintAll = false) {
     if (transforms.length === 0) return;
     const meshes: THREE.Mesh[] = [];
     gltf.scene.traverse((object) => {
@@ -22,7 +22,7 @@ export class KitScatter {
       const material = (mesh.material as THREE.MeshStandardMaterial).clone();
       material.vertexColors = false;
       material.envMapIntensity = 0.6;
-      const leafy = /leaves|flowers/i.test(material.name);
+      const leafy = tintAll || /leaves|flowers/i.test(material.name);
       const tint: FoliageTint = { material, tint: { value: new THREE.Color(1, 1, 1) }, mix: { value: 0 } };
       if (leafy) this.foliage.push(tint);
       material.customProgramCacheKey = () => `kit-${leafy}-${sway > 0}`;

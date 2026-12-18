@@ -8,6 +8,8 @@ export interface WindUniforms {
   uPushers: THREE.IUniform<THREE.Vector4[]>;
   uGusts: THREE.IUniform<THREE.Vector4[]>;
   uObstacles: THREE.IUniform<THREE.Vector4[]>;
+  uRain: THREE.IUniform<number>;
+  uMist: THREE.IUniform<number>;
 }
 
 export interface LightUniforms {

@@ -72,8 +72,8 @@ const CLUMP_LIGHT = `
     float through = max(dot(-N, uSunDir), 0.0) * 0.3 + pow(max(dot(V, -uSunDir), 0.0), 2.0) * 0.3;
     color += glow * uSunColor * through * t * shade * (1.0 - uNight);
     vec3 H = normalize(uSunDir + V);
-    color += uSunColor * pow(max(dot(N, H), 0.0), 28.0) * 0.14 * t * shade * (1.0 - uNight);
-    return color;
+    color += uSunColor * pow(max(dot(N, H), 0.0), 28.0) * (0.14 + uRain * 0.45) * t * shade * (1.0 - uNight);
+    return color * (1.0 - uRain * 0.16);
   }
 `;
 

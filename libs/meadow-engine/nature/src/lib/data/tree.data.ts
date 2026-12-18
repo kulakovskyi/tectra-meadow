@@ -17,7 +17,11 @@ export const FOREST_SCALES = {
 } as const;
 export const FOREST_SWAY = { trees: 0.012, bushes: 0.03, ferns: 0.05, ground: 0.05 };
 export const PATH_STONE_STEP = 0.8;
-export const BLOSSOM_TINT = '#ffc2bd';
-export const MAIN_TREE_WIDEN = 1.35;
-export const MAIN_TREE_HEIGHT = 12;
-export const MAIN_TREE_SWAY = 0.01;
+export const BLOSSOM_TINT = '#ffc9d6';
+export const BLOSSOM_COUNT = 9000;
+export const BLOSSOM_CELLS = [2, 0, 2];
+export const BLOSSOM_REACH = 0.7;
+export const BLOSSOM_SIZE: [number, number] = [0.28, 0.46];
+export const MAIN_TREE_WIDEN = 1.45;
+export const MAIN_TREE_HEIGHT = 10.5;
+export const BARK_TINT = '#b98c6c';
