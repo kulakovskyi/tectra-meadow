@@ -109,6 +109,9 @@ export interface ForestModels {
   bridge: GLTF[];
 }
 
+/** One kind of ready-made forest model. */
+export type ForestKind = keyof ForestModels;
+
 /** Live colour controls of one foliage material: a tint and how much of it replaces the painted colours. */
 export interface FoliageTint {
   material: THREE.MeshStandardMaterial;

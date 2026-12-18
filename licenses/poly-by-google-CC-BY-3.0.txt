@@ -2,9 +2,12 @@ Butterfly (apps/meadow/public/models/creatures/butterfly.glb)
   by Poly by Google — https://poly.pizza/m/814CINpG3H1
 Flying gull (apps/meadow/public/models/creatures/gull.glb)
   by Poly by Google — https://poly.pizza/m/eMNhHDZakYp
+Dandelion (apps/meadow/public/models/creatures/dandelion.glb)
+  by Poly by Google — https://poly.pizza/m/1FO3ScDq9n-
 
 Licensed under Creative Commons Attribution 3.0 (CC BY 3.0)
 https://creativecommons.org/licenses/by/3.0/
 
-Changes made for Meadow: re-encoded with glTF-Transform (meshopt);
+Changes made for Meadow: re-encoded with glTF-Transform (meshopt); the
+dandelion's ground disc was removed and its mesh simplified;
 the wing beat is added at run time by a vertex shader.

@@ -56,7 +56,8 @@
               "maximumError": "24kb"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "sourceMap": false
         },
         "development": {
           "optimization": false,

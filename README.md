@@ -1,21 +1,26 @@
 <p align="center">
-  <img src="docs/screens/golden.jpg" alt="Meadow — a hill of wind-blown grass and wildflowers under a blossoming tree at golden hour" width="100%" />
+  <a href="https://meadow.tectra-ng.com">
+    <img src="docs/screens/golden.jpg" alt="Meadow — a cherry tree in bloom on a hill of wind-blown grass and wildflowers at golden hour" width="100%" />
+  </a>
 </p>
 
 <h1 align="center">Meadow</h1>
 
 <p align="center">
-  <b>An interactive place in the wind.</b><br />
-  Half a million blades of grass, wildflowers, a blossoming tree and a curious fox — rendered live in the browser with three.js and Angular.
+  <b>A living meadow in the browser.</b><br />
+  Wind-swept grass, a cherry tree in bloom, deer and a curious fox, rain, rainbows and four seasons — rendered live with three.js and Angular.
 </p>
 
 <p align="center">
+  <a href="https://meadow.tectra-ng.com"><b>▶ Step into the meadow</b></a>
+  &nbsp;·&nbsp;
   <a href="ARCHITECTURE.md">Architecture</a>
   &nbsp;·&nbsp;
   <a href="THIRD_PARTY_LICENSES.md">Credits &amp; licenses</a>
 </p>
 
 <p align="center">
+  <a href="https://github.com/kulakovskyi/tectra-meadow/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/kulakovskyi/tectra-meadow/actions/workflows/ci.yml/badge.svg" /></a>
   <img alt="Angular 22" src="https://img.shields.io/badge/Angular-22-dd0031?logo=angular&logoColor=white" />
   <img alt="three.js r187" src="https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white" />
   <img alt="Nx 24" src="https://img.shields.io/badge/Nx-24-143055?logo=nx&logoColor=white" />
@@ -26,47 +31,52 @@
 
 ## What you can do
 
-- **Touch the grass.** Move the cursor (or a finger) over the meadow and the blades part around it.
-- **Call the wind.** Click anywhere to send a gust rolling across the hill; petals tear off the tree and drift away.
-- **Take a walk.** Drop to eye level and walk through waist-high grass with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> — or the on-screen stick on a phone.
-- **Stay till night.** Scrub the time of day, or let it flow: golden hour, a blue dusk, stars, a moon and fireflies rising out of the grass.
-- **Meet the fox.** It wanders the meadow, follows you on walks and bolts when you come too close.
-- **Listen.** Wind, rustling grass, birds by day and crickets by night, with a soft generative melody — all synthesized, no audio files.
-- **Frame a shot.** Photo mode hides the interface.
+- **Touch the grass.** Move the cursor or a finger over the meadow and the grass parts around it.
+- **Call the wind.** Click anywhere to send a gust across the hill; petals tear off the cherry tree and drift away.
+- **Meet the animals.** A fox, deer, a stag, horses, a donkey and an alpaca graze and wander. Come close and they bolt; click one to say hello.
+- **Blow a dandelion.** Click a seed head and watch the seeds float off on the wind.
+- **Plant flowers.** Shift-click, or press and hold, to grow a flower — the meadow remembers your garden next time.
+- **Take a walk.** Drop to eye level and walk the stone path, cross the little bridge over the stream, wade through the flowers.
+- **Change the weather.** Rain with drops ringing on the water and a rainbow when it clears, or a soft morning mist.
+- **Change the season.** Cherry blossom in spring, deep green in summer, red and gold in autumn, snow in winter.
+- **Stay till night.** Scrub the time of day or let it flow: golden hour, a blue dusk, stars, fireflies and shooting stars to wish on.
+- **Take a photo.** Photo mode hides the interface and adds looks, depth of field and a PNG export.
+- **Listen.** Wind, rain, a brook, birds and crickets, and a melody that follows the hour — all synthesized, no audio files.
 
 ## Screens
 
-|                                                     |                                               |
-| --------------------------------------------------- | --------------------------------------------- |
-| ![Golden hour on the hill](docs/screens/golden.jpg) | ![The blossoming tree](docs/screens/tree.jpg) |
-| ![Noon](docs/screens/noon.jpg)                      | ![Fireflies at night](docs/screens/night.jpg) |
-| ![Walking through the grass](docs/screens/walk.jpg) | ![The title screen](docs/screens/intro.jpg)   |
+|                                                           |                                                                          |
+| --------------------------------------------------------- | ------------------------------------------------------------------------ |
+| ![Golden hour on the hill](docs/screens/golden.jpg)       | ![A stag in front of a rainbow after the rain](docs/screens/rainbow.jpg) |
+| ![Autumn colours](docs/screens/autumn.jpg)                | ![Winter with falling snow](docs/screens/winter.jpg)                     |
+| ![Fireflies and stars at night](docs/screens/night.jpg)   | ![The bridge over the stream on a walk](docs/screens/walk.jpg)           |
+| ![Photo mode with the Dream look](docs/screens/photo.jpg) | ![The title screen](docs/screens/intro.jpg)                              |
 
 <p align="center"><img src="docs/screens/mobile.jpg" alt="Meadow on a phone" width="300" /></p>
 
 ## Controls
 
-| Action         | Mouse / keyboard                                                                                         | Touch                         |
-| -------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Part the grass | Move the cursor                                                                                          | Drag a finger                 |
-| Send a gust    | Click                                                                                                    | Tap                           |
-| Look around    | Drag                                                                                                     | Drag                          |
-| Come closer    | Scroll                                                                                                   | Pinch                         |
-| Walk           | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, <kbd>Shift</kbd> to run, <kbd>Esc</kbd> to fly back | “Take a walk”, then the stick |
-| Photo mode     | <kbd>P</kbd>                                                                                             | Photo button                  |
+| Action                                   | Mouse / keyboard                                                                                         | Touch                         |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Part the grass                           | Move the cursor                                                                                          | Drag a finger                 |
+| Send a gust                              | Click the grass                                                                                          | Tap                           |
+| Say hello to an animal, blow a dandelion | Click it                                                                                                 | Tap it                        |
+| Plant a flower                           | <kbd>Shift</kbd> + click                                                                                 | Press and hold                |
+| Wish on a shooting star                  | Click the night sky                                                                                      | Tap the night sky             |
+| Look around · come closer                | Drag · scroll                                                                                            | Drag · pinch                  |
+| Walk                                     | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, <kbd>Shift</kbd> to run, <kbd>Esc</kbd> to fly back | “Take a walk”, then the stick |
+| Photo mode                               | <kbd>P</kbd>                                                                                             | Photo button                  |
 
 ## How it is made
 
-Almost everything is generated in code at start-up; the only downloaded pieces are a few small models: the fox, a boulder, a fallen trunk, and grass tufts and flowers.
-
-- **Grass** — hand-sculpted grass tufts from Quaternius' Stylized Nature MegaKit, scattered by the thousand around you and lit and swayed by our own shader, mixed with instanced blades that travel with the camera in a wrapping tile: slim curved blades up close, a low, soft fuzz of five-blade tufts further away that lies lower with distance. The ground under them is shaded with the same colour, light and wind waves as the blades, so the meadow runs unbroken to the mountains. Height comes from a half-float heightmap texture; bending, gusts, the cursor and obstacles are one wind field evaluated in the vertex shader.
-- **Flowers** — two flower models from the same kit; each one picks one of five hand-painted blossoms from the kit's atlas, so the meadow mixes peach, violet, pink, red and yellow, all swaying with the same wind.
-- **Tree** — a recursive branch generator ends every branch in sprigs; blossoms and leaves grow on those sprigs, and wood and foliage share one sway function so nothing floats.
-- **Sky** — a single shader: gradient, sun and moon discs, drifting clouds, stars; the sun drives the directional light, the hemisphere light, fog and a PMREM environment.
-- **Light and depth** — broad patches of lush, lime and golden grass, cloud shadows drifting with the wind, and groves of round trees on the plains around the hill.
-- **Life** — butterflies, birds, falling petals and fireflies are instanced sprites; the fox is a rigged glTF model with an `AnimationMixer`.
-- **Post** — MSAA, a NaN-safe clamp, bloom and a colour grade with vignette and film grain.
-- **Quality** — three presets; the engine steps down by itself when the frame rate drops.
+- **Ready-made models.** Trees, bushes, grass tufts, flowers, rocks, the stone path and the bridge come from Quaternius' free kits; the animals from his Ultimate Animated Animal Pack; butterflies, gulls and dandelions from Poly by Google. They are optimized with glTF-Transform (meshopt, WebP) and drawn with instancing — thousands of copies in a handful of draw calls.
+- **The cherry tree.** A bare tree from the kit, its branches covered in thousands of blossoms cut from the kit's painted flower atlas.
+- **Grass and flowers.** Kit tufts and flowers scattered around you in wrapping tiles, plus instanced blades and a ground shaded like grass, so the meadow runs unbroken to the mountains. One wind field in the shaders bends everything: base wind, travelling gusts, your clicks, the cursor and the animals.
+- **Light and weather.** A sky shader with sun, moon, clouds and stars drives the sun, ambient light, fog and the environment map. Rain, snow, mist, cloud shadows, a rainbow and sun rays are shader effects.
+- **Seasons.** Grass tint, foliage colour, the cherry crown and snow on every model change together.
+- **Life.** Animals use their own animations (grazing, walking, galloping, reacting); butterflies and gulls get a wing beat in the vertex shader.
+- **Post.** MSAA, a NaN-safe clamp, light shafts, bloom, depth of field in photo mode and a colour grade with looks.
+- **Quality.** Three presets; the engine steps down by itself when the frame rate drops.
 
 ## Run it
 
@@ -77,12 +87,12 @@ npm install
 npm start          # http://127.0.0.1:4600
 ```
 
-| Script           |                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| `npm start`      | dev server                                                                         |
-| `npm run build`  | production build into `dist/apps/meadow`, plus `3rdpartylicenses.txt`              |
-| `npm run check`  | structure check, lint, production build                                            |
-| `npm run models` | re-optimize the glTF models from their sources (see `scripts/optimize-models.mjs`) |
+| Script                       |                                                                                          |
+| ---------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm start`                  | dev server                                                                               |
+| `npm run build`              | production build into `dist/apps/meadow`, plus `3rdpartylicenses.txt`                    |
+| `npm run check`              | structure check, lint, production build                                                  |
+| `npm run models -- <folder>` | re-optimize the models from their downloaded sources (see `scripts/optimize-models.mjs`) |
 
 ## Project layout
 
@@ -90,19 +100,19 @@ An Nx monorepo in the style of a large Angular app: the app is a thin shell; the
 
 ```
 apps/meadow                       the Angular app shell
-libs/meadow-engine/core           types, layout, noise, terrain math
-libs/meadow-engine/nature         grass, flowers, tree, sky, water, fauna
+libs/meadow-engine/core           types, layout, noise, terrain, path and stream math
+libs/meadow-engine/nature         grass, kit models, cherry tree, forest, sky, water, weather, fauna
 libs/meadow-engine/audio          the synthesized soundscape
-libs/meadow-engine/runtime        MeadowEngine: loop, camera, walking, quality
+libs/meadow-engine/runtime        MeadowEngine: loop, camera, walking, animals, seasons, weather, quality
 libs/meadow-pages/...             app core, experience context, HUD, intro, explore, shell
 ```
 
-Details and rules: [ARCHITECTURE.md](ARCHITECTURE.md).
+Details and rules: [ARCHITECTURE.md](ARCHITECTURE.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-The interface is built with [tectra](https://tectra-ng.com) Angular components. Fonts: Fraunces and Inter. Grass tufts and flowers are from Quaternius' [Stylized Nature MegaKit](https://quaternius.com/packs/stylizednaturemegakit.html) (CC0); the boulder and fallen trunk are from [Poly Haven](https://polyhaven.com) (CC0); the fox is the Khronos glTF sample by PixelMannen (CC0), tomkranis and @AsoboStudio / @scurest (CC BY 4.0). Full list in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+The interface is built with [tectra](https://tectra-ng.com) Angular components. Models by [Quaternius](https://quaternius.com) (CC0), [Poly Haven](https://polyhaven.com) (CC0) and Poly by Google (CC BY 3.0). Fonts: Fraunces and Inter. Full list in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## License
 
-[MIT](LICENSE) for the code. Third-party assets keep their own licenses.
+[MIT](LICENSE) for the code. Third-party models and fonts keep their own licenses.

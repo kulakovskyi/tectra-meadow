@@ -1,8 +1,8 @@
 {
   "name": "meadow",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "An interactive meadow in the wind — grass, flowers, a fox and a blossoming tree, rendered live with three.js.",
+  "description": "A living meadow in the browser — wind-swept grass, a cherry tree, animals, weather and seasons, rendered live with three.js and Angular.",
   "license": "MIT",
   "scripts": {
     "start": "nx serve meadow",
@@ -63,5 +63,10 @@
     "prettier": "^3.10.3",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.76.0"
+  },
+  "homepage": "https://meadow.tectra-ng.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kulakovskyi/tectra-meadow.git"
   }
 }

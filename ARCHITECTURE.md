@@ -6,10 +6,10 @@ An Nx integrated monorepo. The app is only a shell; everything else lives in sma
 apps/meadow                                          type:app      main.ts, app.component, app.config, app.routes, environments
 libs/
   meadow-engine/                                     three.js, no Angular
-    core      @meadow-engine/core                    type:util     engine types, world layout, GLSL noise + wind field, random, easing, terrain height
-    nature    @meadow-engine/nature                  type:util     Terrain, GrassField, ClumpField (instanced kit tufts and flowers), BlossomTree, Grove, SkyDome, Mountains, Lake, petals, butterflies, birds, fireflies
+    core      @meadow-engine/core                    type:util     engine types, world layout (hill, lake, path, stream, bridge), GLSL noise + wind field, terrain height
+    nature    @meadow-engine/nature                  type:util     Terrain, GrassField, ClumpField (kit tufts and flowers), KitScatter + Forest (kit models), KitBlossomTree, SkyDome, Mountains, Lake/stream, Rain, Rainbow, Dandelions, Planter, Seeds, ShootingStars, butterflies, gulls, petals, fireflies
     audio     @meadow-engine/audio                   type:util     Soundscape: wind, rustle, birds, crickets, generative notes
-    runtime   @meadow-engine/runtime                 type:util     MeadowEngine: loop, sky cycle, camera (intro, orbit, walk), fox, pointer, quality, post
+    runtime   @meadow-engine/runtime                 type:util     MeadowEngine: loop, sky cycle, weather, seasons, camera (intro, orbit, walk), animals, input, quality, post (god rays, bokeh, grade)
   meadow-pages/
     shared/app-core                    @meadow-pages/shared/app-core                         type:shared   provideMeadowCore(): router, tectra theme, icons
     experience/shared/experience-context @meadow-pages/experience/shared/experience-context  type:shared   ExperienceContextService (signals, owns the engine), hints, credits
@@ -50,6 +50,10 @@ Scope `meadow` may import `meadow` and `shared`.
 - Types only in `types/*.interface.ts`; constants and shaders in `data/*.data.ts`.
 - State lives in services with signals. Page services are provided by the shell layout (`provideExperienceContext()`), never `providedIn: 'root'`.
 - No comments in code or styles; JSDoc only on public engine classes and interfaces.
+
+## Models
+
+Objects in the scene are ready-made models with open licenses, not built in code. `scripts/optimize-models.mjs` turns the downloaded sources into compressed `.glb` files under `apps/meadow/public/models`; the engine loads them with `GLTFLoader` + meshopt and draws repeated ones with instancing (`KitScatter`, `ClumpField`, `ModelPool`). Shader hooks add wind sway, season tints and snow on top of the models' own materials.
 
 ## Rendering notes
 

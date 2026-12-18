@@ -1,0 +1,16 @@
+name: Idea
+description: A new plant, animal, sound, weather or anything else for the meadow.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should be in the meadow and why it would be lovely.
+    validations:
+      required: true
+  - type: textarea
+    id: kit
+    attributes:
+      label: Which part of tectra does it show off?
+      description: Optional — districts work best when they demonstrate a package or component.

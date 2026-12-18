@@ -1,0 +1,10 @@
+{
+  "name": "Meadow",
+  "short_name": "Meadow",
+  "description": "A living meadow in the wind, rendered live in your browser.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#1b2240",
+  "theme_color": "#1b2240",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

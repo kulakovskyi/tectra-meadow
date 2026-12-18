@@ -39,6 +39,8 @@ export const CREDITS: CreditItem[] = [
   },
   { name: 'Butterfly', author: 'Poly by Google', license: 'CC BY 3.0', url: 'https://poly.pizza/m/814CINpG3H1' },
   { name: 'Flying gull', author: 'Poly by Google', license: 'CC BY 3.0', url: 'https://poly.pizza/m/eMNhHDZakYp' },
+  { name: 'Dandelion', author: 'Poly by Google', license: 'CC BY 3.0', url: 'https://poly.pizza/m/1FO3ScDq9n-' },
+  { name: 'Small Bridge', author: 'Quaternius', license: 'CC0', url: 'https://poly.pizza/m/j4KsIuJYnq' },
 ];
 
 export const PHOTO_KEY = 'KeyP';

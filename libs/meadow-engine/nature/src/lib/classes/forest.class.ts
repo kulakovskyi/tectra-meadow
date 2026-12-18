@@ -28,11 +28,8 @@ import {
   LONE_TREES,
   PATH_STONE_STEP,
 } from '../data/tree.data';
-import { FoliageTint, ForestModels, SharedUniforms } from '../types/nature.interface';
+import { FoliageTint, ForestKind as Kind, ForestModels, SharedUniforms } from '../types/nature.interface';
 import { KitScatter } from './kit-scatter.class';
-
-export type ForestKind = keyof ForestModels;
-type Kind = ForestKind;
 
 /** Groves of ready-made trees with bushes, ferns, mushrooms, rocks and a stone path, planted around the hill and drawn with instancing. */
 export class Forest {
