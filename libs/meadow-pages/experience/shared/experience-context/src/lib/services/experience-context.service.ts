@@ -10,7 +10,7 @@ import {
   NIGHT_UNTIL,
   MOMENTS,
   PLANTED_KEEP,
-  WELCOMED_KEY,
+  WELCOME_DELAY_MS,
   TOUR_DONE_PAUSE_MS,
   TOUR_NIGHT_HOUR,
   TOUR_STEPS,
@@ -141,7 +141,7 @@ export class ExperienceContextService {
     this.started.set(true);
     this.engine.start();
     this.engine.setSound(this.sound());
-    this.welcomeOnce();
+    this.welcome();
   }
 
   toggleWalk(): void {
@@ -293,15 +293,10 @@ export class ExperienceContextService {
     this.liveNote.set('');
   }
 
-  private welcomeOnce(): void {
-    const view = this.document.defaultView;
-    try {
-      if (view?.localStorage.getItem(WELCOMED_KEY)) return;
-      view?.localStorage.setItem(WELCOMED_KEY, '1');
-    } catch {
-      return;
-    }
-    view?.setTimeout(() => this.startTour(), 2600);
+  private welcome(): void {
+    this.document.defaultView?.setTimeout(() => {
+      if (this.tourIndex() === null && this.mode() !== 'cinema') this.startTour();
+    }, WELCOME_DELAY_MS);
   }
 
   startTour(): void {

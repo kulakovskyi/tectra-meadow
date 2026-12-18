@@ -31,7 +31,7 @@
 
 ## What you can do
 
-- **Take the tour.** On the first visit a short guided tour points at everything you can do — the grass, the fox, a dandelion, the fish, the campfire and a sky lantern — and moves the camera there; skip a step or the whole tour any time, replay it from the ? button.
+- **Take the tour.** Every visit opens with an offer of a short guided tour that points at everything you can do — the grass, the fox, a dandelion, the fish, the campfire and a sky lantern — and moves the camera there; skip a step or the whole tour any time, replay it from the ? button.
 - **Touch the grass.** Move the cursor or a finger over the meadow and the grass parts around it.
 - **Call the wind.** Click anywhere to send a gust across the hill; petals tear off the cherry tree and drift away.
 - **Meet the animals.** A fox, deer, a stag, horses, a donkey and an alpaca graze and wander. Come close and they bolt; click one to say hello.

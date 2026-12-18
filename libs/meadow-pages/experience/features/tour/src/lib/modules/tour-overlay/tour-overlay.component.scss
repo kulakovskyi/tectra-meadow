@@ -24,6 +24,50 @@
   animation: tour-in 0.6s var(--mdw-ease) both;
 }
 
+.tour__backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgb(10 12 20 / 0.25), rgb(10 12 20 / 0.55));
+  pointer-events: auto;
+  animation: tour-fade 0.6s var(--mdw-ease) both;
+}
+
+.tour--welcome {
+  top: 50%;
+  bottom: auto;
+  width: min(460px, calc(100vw - 32px));
+  padding: 28px 28px 22px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  animation: tour-pop 0.7s var(--mdw-ease) both;
+}
+
+.tour--welcome .tour__title {
+  font-size: 34px;
+  margin-bottom: 10px;
+}
+
+.tour--welcome .tour__text {
+  font-size: 15px;
+  margin-bottom: 20px;
+}
+
+.tour--welcome .tour__actions {
+  justify-content: center;
+}
+
+.tour--welcome .tour__skip {
+  margin-left: 0;
+}
+
+.tour__eyebrow {
+  margin: 0 0 8px;
+  font: 600 11px/1 var(--mdw-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffd2a8;
+}
+
 .tour__progress {
   display: flex;
   gap: 5px;
@@ -126,7 +170,7 @@
 }
 
 @media (max-width: 640px) {
-  .tour {
+  .tour:not(.tour--welcome) {
     bottom: calc(96px + env(safe-area-inset-bottom));
     padding: 14px 16px 12px;
   }
@@ -140,6 +184,19 @@
   from {
     opacity: 0;
     transform: translate(-50%, 16px);
+  }
+}
+
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tour-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.96);
   }
 }
 
@@ -165,6 +222,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tour,
+  .tour__backdrop,
   .tour__ring,
   .tour__arrow {
     animation: none;

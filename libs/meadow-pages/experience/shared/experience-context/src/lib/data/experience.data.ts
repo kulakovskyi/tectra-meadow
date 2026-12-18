@@ -94,7 +94,7 @@ export const LIVE_CLOCK_MS = 30_000;
 export const LIVE_WEATHER_MS = 15 * 60_000;
 export const LIVE_WIND_KMH = 28;
 
-export const WELCOMED_KEY = 'meadow.welcomed';
+export const WELCOME_DELAY_MS = 1800;
 
 export const HELP_ITEMS: HelpItem[] = [
   { icon: 'cloud', title: 'Wind', how: 'Move the cursor over the grass to part it. Click the grass to send a gust.' },
@@ -126,8 +126,8 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'welcome',
     title: 'Welcome to the meadow',
-    text: 'A one-minute tour shows you what you can do here. Follow the glowing marker; you can skip any step or the whole tour.',
-    next: 'Start the tour',
+    text: 'There is a lot to do here: wind, flowers, animals, fish, a campfire and lanterns shared with everyone. A one-minute tour shows you how, step by step. You can leave it at any moment.',
+    next: 'Show me around',
   },
   {
     id: 'touch',
