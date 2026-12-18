@@ -4,6 +4,7 @@ import {
   BrandBarComponent,
   ControlDockComponent,
   CreditsModalComponent,
+  HelpModalComponent,
   MomentCaptionComponent,
   PhotoBarComponent,
 } from '@meadow-pages/experience/shared/hud';
@@ -25,6 +26,7 @@ import { IntroScreenComponent } from '@meadow-pages/experience/intro';
     BrandBarComponent,
     ControlDockComponent,
     CreditsModalComponent,
+    HelpModalComponent,
     MomentCaptionComponent,
     PhotoBarComponent,
   ],

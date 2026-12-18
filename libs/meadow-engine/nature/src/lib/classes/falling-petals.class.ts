@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createRng, pick, range, Rng, terrainHeight } from '@meadow-engine/core';
+import { createRng, pick, range, Rng, groundHeight } from '@meadow-engine/core';
 import { PETAL_COLORS } from '../data/fauna.data';
 import { FaunaFrame, Petal } from '../types/nature.interface';
 
@@ -74,7 +74,7 @@ export class FallingPetals {
         petal.rotation.x += petal.spin.x * frame.dt;
         petal.rotation.y += petal.spin.y * frame.dt;
         petal.rotation.z += petal.spin.z * frame.dt;
-        const ground = terrainHeight(petal.position.x, petal.position.z) + 0.35;
+        const ground = groundHeight(petal.position.x, petal.position.z) + 0.35;
         if (petal.position.y < ground) {
           petal.position.y = ground;
           petal.landed = range(this.rng, 2, 6);

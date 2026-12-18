@@ -14,7 +14,7 @@
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "wrangler dev --port 4601 --local"
+        "command": "node -e \"require('fs').mkdirSync('dist/apps/meadow/browser',{recursive:true})\" && wrangler dev --port 4601 --local --ip 127.0.0.1"
       }
     }
   }

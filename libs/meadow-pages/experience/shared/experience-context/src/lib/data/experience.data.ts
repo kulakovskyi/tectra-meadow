@@ -1,5 +1,5 @@
 import { SeasonKind, WeatherKind } from '@meadow-engine/core';
-import { CreditItem, HintItem } from '../types/experience.interface';
+import { CreditItem, HelpItem, HintItem } from '../types/experience.interface';
 
 export const EXPLORE_HINTS: HintItem[] = [
   { id: 'touch', text: 'Move across the meadow to touch the grass' },
@@ -51,7 +51,7 @@ export const CREDITS: CreditItem[] = [
   },
   { name: 'Camp Fire Rocks', author: 'reyshapes', license: 'CC0', url: 'https://poly.pizza/m/5sjLUck886' },
   { name: 'Lantern', author: 'Kay Lousberg', license: 'CC0', url: 'https://poly.pizza/m/CtHBJ1ufeW' },
-  { name: 'Mat', author: 'Isa Lousberg', license: 'CC0', url: 'https://poly.pizza/m/9gOOBEPfQt' },
+  { name: 'Wooden Picnic table', author: 'Colin Hopkins', license: 'CC BY 3.0', url: 'https://poly.pizza/m/7-B-Vmz3QtU' },
   { name: 'Red lantern (sky lantern)', author: 'Sophie Kim', license: 'CC BY 3.0', url: 'https://poly.pizza/m/7PZhxLFiGc2' },
   { name: 'Blue Goldfish', author: 'Quaternius', license: 'CC0', url: 'https://poly.pizza/m/imxZBHZ1yS' },
   { name: 'Butterfly', author: 'Poly by Google', license: 'CC BY 3.0', url: 'https://poly.pizza/m/814CINpG3H1' },
@@ -93,3 +93,28 @@ export const LIVE_WEATHER_URL = 'https://api.open-meteo.com/v1/forecast';
 export const LIVE_CLOCK_MS = 30_000;
 export const LIVE_WEATHER_MS = 15 * 60_000;
 export const LIVE_WIND_KMH = 28;
+
+export const WELCOMED_KEY = 'meadow.welcomed';
+
+export const HELP_ITEMS: HelpItem[] = [
+  { icon: 'cloud', title: 'Wind', how: 'Move the cursor over the grass to part it. Click the grass to send a gust.' },
+  { icon: 'leaf', title: 'Plant a flower', how: 'Shift-click the grass, or press and hold on a phone. It stays on the shared meadow.' },
+  { icon: 'heart', title: 'Animals', how: 'Click the fox, a deer or a horse to say hello. Come too close and they run.' },
+  { icon: 'asterisk', title: 'Dandelions', how: 'Click a white seed head to blow the seeds away.' },
+  {
+    icon: 'map',
+    title: 'Walk',
+    how: 'W A S D to walk, Shift to run, drag to look, Esc to fly back. On a phone: “Take a walk” and the stick.',
+  },
+  { icon: 'fire', title: 'Cabin and campfire', how: 'Walk to the log cabin by the lake and click the campfire to sit by it.' },
+  { icon: 'compass', title: 'Fish', how: 'Click the lake and goldfish come up to eat.' },
+  {
+    icon: 'sparkles',
+    title: 'Sky lanterns',
+    how: 'At night press L or the sparkle button to release a lantern. Everyone on the meadow sees it.',
+  },
+  { icon: 'star', title: 'Shooting stars', how: 'At night click a shooting star to make a wish.' },
+  { icon: 'video', title: 'Cinematic tour', how: 'Press C or the film button; any key or click takes the controls back.' },
+  { icon: 'image', title: 'Photo mode', how: 'Press P for looks, depth of field and a PNG.' },
+  { icon: 'sliders-h', title: 'Time, weather, season', how: 'In the settings, or switch on “Use my time and weather”.' },
+];

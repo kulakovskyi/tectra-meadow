@@ -1,11 +1,11 @@
-import { SIMPLEX_GLSL, WIND_GLSL } from '@meadow-engine/core';
+import { HEIGHTMAP_SEGMENTS, SIMPLEX_GLSL, WIND_GLSL, WORLD_SIZE } from '@meadow-engine/core';
 
 export const TUFT_RADIUS = 0.34;
 
 export const HEIGHT_GLSL = `
   uniform sampler2D uHeightMap;
   float sampleHeight(vec2 xz) {
-    vec2 uv = (xz + 500.0) / 1000.0 * (256.0 / 257.0) + 0.5 / 257.0;
+    vec2 uv = (xz + ${(WORLD_SIZE / 2).toFixed(1)}) / ${WORLD_SIZE.toFixed(1)} * (${HEIGHTMAP_SEGMENTS.toFixed(1)} / ${(HEIGHTMAP_SEGMENTS + 1).toFixed(1)}) + 0.5 / ${(HEIGHTMAP_SEGMENTS + 1).toFixed(1)};
     return texture2D(uHeightMap, uv).r;
   }
 `;

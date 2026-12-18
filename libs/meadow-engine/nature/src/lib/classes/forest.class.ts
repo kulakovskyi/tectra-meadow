@@ -15,7 +15,7 @@ import {
   pick,
   range,
   Rng,
-  terrainHeight,
+  groundHeight,
   TREE,
 } from '@meadow-engine/core';
 import {
@@ -28,9 +28,11 @@ import {
   LONE_TREES,
   PATH_STONE_STEP,
   BRIDGE_THICKNESS,
+  FOREST_UPRIGHT,
 } from '../data/tree.data';
 import { FoliageTint, ForestKind as Kind, ForestModels, SharedUniforms } from '../types/nature.interface';
 import { KitScatter } from './kit-scatter.class';
+import { groundTurn } from '../functions/model-shape.function';
 
 /** Groves of ready-made trees with bushes, ferns, mushrooms, rocks and a stone path, planted around the hill and drawn with instancing. */
 export class Forest {
@@ -114,7 +116,7 @@ export class Forest {
     for (let i = 0; i < 30; i++) {
       const angle = this.rng() * Math.PI * 2;
       const distance = LAKE.radius + range(this.rng, 0.5, 4);
-      this.put('pebbles', LAKE.x + Math.cos(angle) * distance, LAKE.z + Math.sin(angle) * distance, 0.05, -1);
+      this.put('pebbles', LAKE.x + Math.cos(angle) * distance, LAKE.z + Math.sin(angle) * distance, 0.05, -1, true);
     }
   }
 
@@ -130,7 +132,7 @@ export class Forest {
         const x = ax + (bx - ax) * t + ((bz - az) / length) * side;
         const z = az + (bz - az) * t - ((bx - ax) / length) * side;
         if (Math.hypot(x - BRIDGE.x, z - BRIDGE.z) > BRIDGE.length / 2 - 0.2 && streamDistance(x, z) > STREAM_HALF_WIDTH * 1.3)
-          this.add('pathStones', x, z, 0.03);
+          this.add('pathStones', x, z, 0.07, true);
       }
     }
   }
@@ -141,8 +143,8 @@ export class Forest {
     const box = new THREE.Box3().setFromObject(model.scene);
     const scale = BRIDGE.length / (box.max.x - box.min.x || 1);
     const ends = Math.max(
-      terrainHeight(BRIDGE.x + Math.cos(BRIDGE.angle) * BRIDGE.length * 0.5, BRIDGE.z + Math.sin(BRIDGE.angle) * BRIDGE.length * 0.5),
-      terrainHeight(BRIDGE.x - Math.cos(BRIDGE.angle) * BRIDGE.length * 0.5, BRIDGE.z - Math.sin(BRIDGE.angle) * BRIDGE.length * 0.5),
+      groundHeight(BRIDGE.x + Math.cos(BRIDGE.angle) * BRIDGE.length * 0.5, BRIDGE.z + Math.sin(BRIDGE.angle) * BRIDGE.length * 0.5),
+      groundHeight(BRIDGE.x - Math.cos(BRIDGE.angle) * BRIDGE.length * 0.5, BRIDGE.z - Math.sin(BRIDGE.angle) * BRIDGE.length * 0.5),
     );
     const matrix = new THREE.Matrix4().compose(
       new THREE.Vector3(BRIDGE.x, ends - box.min.y * BRIDGE_THICKNESS - 0.62, BRIDGE.z),
@@ -158,25 +160,25 @@ export class Forest {
     return [cx + Math.cos(angle) * radius, cz + Math.sin(angle) * radius];
   }
 
-  private put(kind: Kind, x: number, z: number, sink: number, clearance: number): void {
+  private put(kind: Kind, x: number, z: number, sink: number, clearance: number, lie = false): void {
     if (clearance >= 0) {
       if (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.radius + 3 + clearance) return;
       if (pathDistance(x, z) < PATH_HALF_WIDTH + clearance) return;
       if (streamDistance(x, z) < STREAM_HALF_WIDTH * 1.8 + clearance) return;
       if (Math.hypot(x - TREE.x, z - TREE.z) < 6 + clearance) return;
     }
-    this.add(kind, x, z, sink);
+    this.add(kind, x, z, sink, lie);
   }
 
-  private add(kind: Kind, x: number, z: number, sink: number): void {
+  private add(kind: Kind, x: number, z: number, sink: number, lie = false): void {
     const options = this.models[kind];
     if (options.length === 0) return;
     const gltf = pick(this.rng, options);
     const [low, high] = FOREST_SCALES[kind];
     const scale = range(this.rng, low, high);
     const matrix = new THREE.Matrix4().compose(
-      new THREE.Vector3(x, terrainHeight(x, z) - sink * scale, z),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.rng() * Math.PI * 2),
+      new THREE.Vector3(x, groundHeight(x, z) - sink * scale, z),
+      groundTurn(x, z, this.rng() * Math.PI * 2, lie ? 1 : FOREST_UPRIGHT.includes(kind) ? 0 : 0.6),
       new THREE.Vector3(scale, scale, scale),
     );
     const list = this.placements.get(gltf) ?? [];

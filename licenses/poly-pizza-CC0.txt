@@ -6,8 +6,6 @@ Camp Fire Rocks (apps/meadow/public/models/props/firerocks.glb)
   by reyshapes — https://poly.pizza/m/5sjLUck886
 Lantern (apps/meadow/public/models/props/lamp.glb)
   by Kay Lousberg — https://poly.pizza/m/CtHBJ1ufeW
-Mat (apps/meadow/public/models/props/mat.glb)
-  by Isa Lousberg — https://poly.pizza/m/9gOOBEPfQt
 Blue Goldfish (apps/meadow/public/models/props/fish.glb)
   by Quaternius — https://poly.pizza/m/imxZBHZ1yS
 Small Bridge (apps/meadow/public/models/kit/bridge.glb)

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
-import { terrainHeight } from '@meadow-engine/core';
+import { groundHeight } from '@meadow-engine/core';
 import { PLANTED_HEIGHT, PLANTED_LIMIT } from '../data/interaction.data';
 import { ModelPool } from './model-pool.class';
 
@@ -31,7 +31,7 @@ export class Planter {
       const scale = (PLANTED_HEIGHT / this.pool.height) * flower.size * Math.max(eased, 0.0001);
       rotation.setFromAxisAngle(new THREE.Vector3(0, 1, 0), flower.turn);
       matrix.compose(
-        new THREE.Vector3(flower.x, terrainHeight(flower.x, flower.z) - 0.02, flower.z),
+        new THREE.Vector3(flower.x, groundHeight(flower.x, flower.z) - 0.02, flower.z),
         rotation,
         new THREE.Vector3(scale, scale, scale),
       );

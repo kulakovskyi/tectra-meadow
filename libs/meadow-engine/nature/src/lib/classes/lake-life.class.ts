@@ -10,7 +10,7 @@ import {
   LANTERN_LIMIT,
   OWL_HEIGHT,
 } from '../data/props.data';
-import { createRng, HILL, LAKE, range, terrainHeight } from '@meadow-engine/core';
+import { createRng, HILL, LAKE, range, groundHeight } from '@meadow-engine/core';
 import { posedBounds, sizedModel } from '../functions/model-shape.function';
 import { createGlowTexture } from '../functions/canvas-texture.function';
 
@@ -97,7 +97,7 @@ export class FishSchool {
         fish.heading = Math.atan2(step.x, step.z);
         fish.position.addScaledVector(step.normalize(), Math.min(pace * dt, step.length()));
       }
-      const floor = terrainHeight(fish.position.x, fish.position.z);
+      const floor = groundHeight(fish.position.x, fish.position.z);
       const feeding = this.food !== null && fish.position.distanceTo(this.food.point) < 3;
       fish.lift = THREE.MathUtils.damp(fish.lift, feeding ? fish.depth - 0.04 : 0, 2.5, dt);
       fish.root.position.set(fish.position.x, Math.max(LAKE.level - fish.depth + fish.lift, floor + 0.2), fish.position.z);

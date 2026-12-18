@@ -1,3 +1,4 @@
+import { groundNormal } from '@meadow-engine/core';
 import * as THREE from 'three';
 import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -95,6 +96,22 @@ export function ribbonGeometry(points: [number, number][], halfWidth: number): T
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/** A turn about the vertical by `yaw`, leaned toward the ground's slope at a point (1 = lies flat on it, 0 = stands upright). */
+export function groundTurn(x: number, z: number, yaw: number, lean: number): THREE.Quaternion {
+  const up = new THREE.Vector3(0, 1, 0);
+  const normal = new THREE.Vector3(...groundNormal(x, z));
+  const slope = new THREE.Quaternion().setFromUnitVectors(up, up.clone().lerp(normal, lean).normalize());
+  return slope.multiply(new THREE.Quaternion().setFromAxisAngle(up, yaw));
+}
+
+/** Turns ready-made materials into plain matte ones, so wood and stone do not look like dark metal. */
+export function matteMaterials(materials: THREE.MeshStandardMaterial[]): void {
+  for (const material of materials) {
+    material.metalness = 0;
+    material.roughness = Math.max(material.roughness, 0.8);
+  }
 }
 
 /** Bounds of a model as it is drawn: skinned parts are measured after their bones move the vertices. */

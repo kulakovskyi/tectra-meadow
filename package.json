@@ -12,7 +12,8 @@
     "check": "npm run check:structure && npm run lint && npm run build",
     "format": "prettier --write .",
     "models": "node scripts/optimize-models.mjs",
-    "api": "nx serve meadow-api"
+    "api": "nx serve meadow-api",
+    "start:shared": "nx serve meadow -c shared"
   },
   "engines": {
     "node": ">=22.12"

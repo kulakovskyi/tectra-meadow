@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
-import { createRng, range, terrainHeight, TREE } from '@meadow-engine/core';
+import { createRng, range, groundHeight, TREE } from '@meadow-engine/core';
 import { FLOWER_CELLS } from '../data/clump.data';
 import { FOLIAGE_TINT_FRAGMENT, FOLIAGE_TINT_PARS } from '../data/foliage-shader.data';
 import {
@@ -29,7 +29,7 @@ export class KitBlossomTree {
   constructor(gltf: GLTF, atlas: THREE.Texture | null, uniforms: SharedUniforms) {
     const box = new THREE.Box3().setFromObject(gltf.scene);
     const scale = MAIN_TREE_HEIGHT / (box.max.y - box.min.y || 1);
-    const base = new THREE.Vector3(TREE.x, terrainHeight(TREE.x, TREE.z) - 0.3, TREE.z);
+    const base = new THREE.Vector3(TREE.x, groundHeight(TREE.x, TREE.z) - 0.3, TREE.z);
     const matrix = new THREE.Matrix4().compose(
       base,
       new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 2.4),

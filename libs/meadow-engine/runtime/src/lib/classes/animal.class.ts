@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { createRng, damp, dampAngle, isUnderWater, OBSTACLES, range, Rng, terrainHeight } from '@meadow-engine/core';
+import { createRng, damp, dampAngle, isUnderWater, OBSTACLES, range, Rng, groundHeight } from '@meadow-engine/core';
 import { AnimalSpec } from '../types/runtime.interface';
 
 /** A ready-made animated animal: grazes and rests in its patch, wanders, bolts from gusts and people, reacts when touched, and can follow you on walks. */
@@ -109,7 +109,7 @@ export class Animal {
       this.position.x += Math.sin(this.heading) * this.speed * dt;
       this.position.z += Math.cos(this.heading) * this.speed * dt;
     }
-    this.position.y = terrainHeight(this.position.x, this.position.z);
+    this.position.y = groundHeight(this.position.x, this.position.z);
     this.root.position.copy(this.position);
     this.root.rotation.y = this.heading;
     this.play(this.speed > this.spec.walkSpeed * 1.6 ? 'Gallop' : this.speed > 0.2 ? 'Walk' : this.rest);

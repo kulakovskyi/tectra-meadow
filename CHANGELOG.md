@@ -9,6 +9,10 @@
 - "Use my time and weather": local time and season, and the weather from Open-Meteo if you share your location.
 - A cinematic tour and WebXR (VR headsets).
 - Fix: the stone path now crosses the stream on a bridge that rests on both banks.
+- Fix: everything stands on the ground you see: models are placed on the drawn ground (a finer heightmap), flat things lie along the slope, the cabin and campfire sit on a level pad.
+- A picnic table instead of the mat; matte wood and stone on the cabin and campfire.
+- A "How to play" dialog that opens on the first visit and explains the shared meadow; Credits moved into it.
+- `npm start` no longer tries to reach the local API; `npm run start:shared` does.
 
 ## 1.0.0
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createRng, damp, range, Rng, terrainHeight } from '@meadow-engine/core';
+import { createRng, damp, range, Rng, groundHeight } from '@meadow-engine/core';
 import { FaunaFrame, Flyer, FlyerShape } from '../types/nature.interface';
 
 /** Butterflies (a ready-made model with a shader wing beat) that wander over the flowers and follow the cursor when it is near. */
@@ -17,7 +17,7 @@ export class Butterflies {
     this.mesh.frustumCulled = false;
     for (let i = 0; i < count; i++) {
       const home = new THREE.Vector3(center.x + range(this.rng, -spread, spread), 0, center.z + range(this.rng, -spread, spread));
-      home.y = terrainHeight(home.x, home.z) + range(this.rng, 0.7, 1.8);
+      home.y = groundHeight(home.x, home.z) + range(this.rng, 0.7, 1.8);
       this.flyers.push({ position: home.clone(), velocity: new THREE.Vector3(), home, phase: phases[i], speed: range(this.rng, 1.2, 2.2) });
     }
   }
@@ -36,7 +36,7 @@ export class Butterflies {
         const orbit = new THREE.Vector3(Math.cos(t * 3 + index), 0.9 + Math.sin(t * 2) * 0.4, Math.sin(t * 3 + index)).multiplyScalar(1.4);
         target = frame.pointer.clone().add(orbit);
       }
-      const ground = terrainHeight(flyer.position.x, flyer.position.z);
+      const ground = groundHeight(flyer.position.x, flyer.position.z);
       target.y = Math.max(target.y, ground + 0.45);
       const desired = target.sub(flyer.position).clampLength(0, flyer.speed);
       flyer.velocity.lerp(desired, 1 - Math.exp(-2.2 * frame.dt));

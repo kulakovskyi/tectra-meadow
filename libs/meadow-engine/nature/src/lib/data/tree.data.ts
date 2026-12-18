@@ -1,3 +1,4 @@
+import { ForestKind } from '../types/nature.interface';
 export const GROVE_COUNT = 18;
 export const GROVE_TREES: [number, number] = [4, 12];
 export const GROVE_SPREAD: [number, number] = [6, 22];
@@ -27,3 +28,5 @@ export const MAIN_TREE_WIDEN = 1.45;
 export const MAIN_TREE_HEIGHT = 10.5;
 export const BARK_TINT = '#b98c6c';
 export const BRIDGE_THICKNESS = 1.35;
+
+export const FOREST_UPRIGHT: ForestKind[] = ['common', 'twisted', 'pines'];

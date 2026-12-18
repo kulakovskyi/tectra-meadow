@@ -10,6 +10,7 @@ import {
   NIGHT_UNTIL,
   MOMENTS,
   PLANTED_KEEP,
+  WELCOMED_KEY,
   PLANTED_KEY,
 } from '../data/experience.data';
 import { fetchLiveWeather, hourOf, seasonOf } from '../functions/live-sky.function';
@@ -43,6 +44,7 @@ export class ExperienceContextService {
   readonly photoDepth = signal(true);
   readonly saving = signal(false);
   readonly creditsOpen = signal(false);
+  readonly helpOpen = signal(false);
   readonly doneHints = signal<ReadonlySet<string>>(new Set());
   readonly moment = signal<{ text: string; id: number } | null>(null);
   readonly live = signal(false);
@@ -130,6 +132,7 @@ export class ExperienceContextService {
     this.started.set(true);
     this.engine.start();
     this.engine.setSound(this.sound());
+    this.welcomeOnce();
   }
 
   toggleWalk(): void {
@@ -279,6 +282,17 @@ export class ExperienceContextService {
     view?.clearInterval(this.liveWeatherTimer);
     this.live.set(false);
     this.liveNote.set('');
+  }
+
+  private welcomeOnce(): void {
+    const view = this.document.defaultView;
+    try {
+      if (view?.localStorage.getItem(WELCOMED_KEY)) return;
+      view?.localStorage.setItem(WELCOMED_KEY, '1');
+    } catch {
+      return;
+    }
+    view?.setTimeout(() => this.helpOpen.set(true), 4500);
   }
 
   private markHint(kind: InteractionKind): void {

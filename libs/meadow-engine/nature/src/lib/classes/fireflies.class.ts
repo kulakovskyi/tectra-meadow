@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createRng, damp, range, Rng, terrainHeight } from '@meadow-engine/core';
+import { createRng, damp, range, Rng, groundHeight } from '@meadow-engine/core';
 import { FIREFLY_FRAGMENT, FIREFLY_VERTEX } from '../data/fauna-shader.data';
 import { FaunaFrame, SharedUniforms } from '../types/nature.interface';
 
@@ -49,7 +49,7 @@ export class Fireflies {
       const t = frame.time * 0.25 + i;
       let x = cx + home.x + Math.sin(t * 1.3) * 1.6 + Math.sin(t * 0.37) * 3;
       let z = cz + home.z + Math.cos(t * 1.1) * 1.6 + Math.cos(t * 0.29) * 3;
-      let y = terrainHeight(x, z) + home.y + Math.sin(t * 2.2) * 0.35;
+      let y = groundHeight(x, z) + home.y + Math.sin(t * 2.2) * 0.35;
       if (frame.pointer) {
         const dx = frame.pointer.x - x;
         const dz = frame.pointer.z - z;

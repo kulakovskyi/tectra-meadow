@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { terrainHeight } from '@meadow-engine/core';
+import { groundHeight } from '@meadow-engine/core';
 import { createGlowTexture } from '../functions/canvas-texture.function';
 import { FOOTPRINT_LIFE, FOOTPRINT_LIMIT, FOOTPRINT_SIZE, FOOTPRINT_STRIDE } from '../data/props.data';
 
@@ -43,7 +43,7 @@ export class Footprints {
     const x = position.x + Math.cos(heading) * offset;
     const z = position.z - Math.sin(heading) * offset;
     this.prints[this.next] = {
-      position: new THREE.Vector3(x, terrainHeight(x, z) + 0.16, z),
+      position: new THREE.Vector3(x, groundHeight(x, z) + 0.16, z),
       turn: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), heading),
       born: time,
     };

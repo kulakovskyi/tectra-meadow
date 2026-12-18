@@ -27,7 +27,7 @@ import {
   STREAM,
   STREAM_HALF_WIDTH,
   streamDistance,
-  terrainHeight,
+  groundHeight,
   TREE,
   SeasonKind,
   ViewMode,
@@ -363,7 +363,7 @@ export class MeadowEngine {
 
   exitWalk(): void {
     if (this.mode !== 'walk') return;
-    this.targetGoal.set(this.walker.x, terrainHeight(this.walker.x, this.walker.z) + 2, this.walker.z);
+    this.targetGoal.set(this.walker.x, groundHeight(this.walker.x, this.walker.z) + 2, this.walker.z);
     this.orbitGoal.azimuth = this.yaw + Math.PI;
     this.orbitGoal.elevation = 0.18;
     this.orbitGoal.distance = 22;
@@ -428,7 +428,7 @@ export class MeadowEngine {
   gustAt(x: number, z: number, strength = 1): void {
     this.gusts.unshift({ x, z, start: this.time, strength });
     this.gusts.length = Math.min(this.gusts.length, 6);
-    const point = new THREE.Vector3(x, terrainHeight(x, z), z);
+    const point = new THREE.Vector3(x, groundHeight(x, z), z);
     if (point.distanceTo(new THREE.Vector3(TREE.x, point.y, TREE.z)) < 30) this.petals.burst(point, 120);
     else this.petals.burst(point, 30);
     for (const animal of this.animals) animal.startle(point);
@@ -578,7 +578,7 @@ export class MeadowEngine {
   }
 
   releaseLanternAt(x: number, z: number): void {
-    this.lanterns?.release(new THREE.Vector3(x, terrainHeight(x, z) + 1.2, z));
+    this.lanterns?.release(new THREE.Vector3(x, groundHeight(x, z) + 1.2, z));
   }
 
   private gltfLoader(): GLTFLoader {
@@ -682,7 +682,7 @@ export class MeadowEngine {
     const model = gltf.scene.clone(true);
     model.scale.setScalar(placement.scale);
     model.rotation.y = placement.rotation;
-    model.position.set(placement.x, terrainHeight(placement.x, placement.z) - sink * placement.scale, placement.z);
+    model.position.set(placement.x, groundHeight(placement.x, placement.z) - sink * placement.scale, placement.z);
     model.traverse((object) => {
       const mesh = object as THREE.Mesh;
       if (mesh.isMesh) {
@@ -1139,7 +1139,7 @@ export class MeadowEngine {
       }
       const shot = CINEMA_SHOTS[this.cinemaShot];
       const t = smoothstep(0, 1, this.cinemaTime / shot.seconds);
-      this.targetGoal.set(shot.x, terrainHeight(shot.x, shot.z) + shot.lift, shot.z);
+      this.targetGoal.set(shot.x, groundHeight(shot.x, shot.z) + shot.lift, shot.z);
       const azimuth = lerp(shot.from, shot.to, t);
       this.orbit.azimuth = damp(this.orbit.azimuth, this.orbit.azimuth + wrapAngle(azimuth - this.orbit.azimuth), CINEMA_FOLLOW, dt);
       this.orbit.elevation = damp(this.orbit.elevation, shot.elevation, CINEMA_FOLLOW, dt);
@@ -1164,7 +1164,7 @@ export class MeadowEngine {
       Math.cos(azimuth) * Math.cos(elevation),
     ).multiplyScalar(distance);
     const position = this.target.clone().add(offset);
-    const ground = terrainHeight(position.x, position.z);
+    const ground = groundHeight(position.x, position.z);
     position.y = Math.max(position.y, ground + 1.3);
     this.camera.position.copy(position);
     this.camera.lookAt(this.target);
@@ -1201,7 +1201,7 @@ export class MeadowEngine {
     }
     const moving = direction.lengthSq() > 0.01;
     const bob = moving ? Math.sin(this.time * 9) * 0.035 : 0;
-    const ground = Math.max(terrainHeight(this.walker.x, this.walker.z), bridgeDeck(this.walker.x, this.walker.z) ?? -Infinity);
+    const ground = Math.max(groundHeight(this.walker.x, this.walker.z), bridgeDeck(this.walker.x, this.walker.z) ?? -Infinity);
     this.walker.y = ground;
     if (this.renderer.xr.isPresenting) {
       this.rig.position.set(this.walker.x, ground, this.walker.z);
@@ -1283,7 +1283,7 @@ export class MeadowEngine {
   private updateTreeShadow(): void {
     const sun = this.uniforms.uSunDir.value;
     const center = this.tree.canopyCenter;
-    const ground = terrainHeight(TREE.x, TREE.z);
+    const ground = groundHeight(TREE.x, TREE.z);
     const lift = Math.max(0.15, sun.y);
     const reach = Math.min(40, (center.y - ground) / lift);
     this.uniforms.uTreeShadow.value.set(

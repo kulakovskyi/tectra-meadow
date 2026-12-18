@@ -176,7 +176,7 @@ export const PROP_MODELS: Record<keyof PropModels, string> = {
   firerocks: prop('firerocks'),
   lamp: prop('lamp'),
   basket: prop('basket'),
-  mat: prop('mat'),
+  table: prop('table'),
   balloon: prop('balloon'),
   paperlantern: prop('paperlantern'),
   owl: prop('owl'),

@@ -1,8 +1,30 @@
-import { BRIDGE, DRY_FLOOR, DRY_SOFTNESS, HILL, LAKE, PATH, STREAM, STREAM_HALF_WIDTH } from '../data/layout.data';
+import {
+  BRIDGE,
+  DRY_FLOOR,
+  DRY_SOFTNESS,
+  HEIGHTMAP_SEGMENTS,
+  HILL,
+  HOMESTEAD,
+  LAKE,
+  PATH,
+  STREAM,
+  STREAM_HALF_WIDTH,
+  WORLD_SIZE,
+} from '../data/layout.data';
 import { lerp, smoothstep } from './easing.function';
 import { fbm2 } from './noise.function';
 
+let homeLevel: number | null = null;
+
 export function terrainHeight(x: number, z: number): number {
+  const h = naturalHeight(x, z);
+  const toHome = Math.hypot(x - HOMESTEAD.x, z - HOMESTEAD.z);
+  if (toHome > HOMESTEAD.pad * 1.8) return h;
+  homeLevel ??= naturalHeight(HOMESTEAD.x, HOMESTEAD.z);
+  return lerp(h, homeLevel, smoothstep(HOMESTEAD.pad * 1.8, HOMESTEAD.pad, toHome));
+}
+
+function naturalHeight(x: number, z: number): number {
   let h = fbm2(x * 0.011, z * 0.011, 4) * 4.2 + fbm2(x * 0.05 + 17, z * 0.05 - 9, 2) * 0.5;
   const toHill = Math.hypot(x - HILL.x, z - HILL.z);
   const spread = HILL.radius * 0.46;
@@ -17,6 +39,33 @@ export function terrainHeight(x: number, z: number): number {
   const bed = LAKE.level - 0.85 + Math.pow(toStream / STREAM_HALF_WIDTH, 2) * 0.55;
   h = lerp(h, Math.min(h, bed), 1 - smoothstep(STREAM_HALF_WIDTH * 0.9, STREAM_HALF_WIDTH * 2.1, toStream));
   return h;
+}
+
+/** The height of the ground as it is drawn: the terrain sampled on the heightmap grid and blended between the four nearest points, like the ground mesh and the grass shaders. Place things with this so they sit on the visible ground. */
+export function groundHeight(x: number, z: number): number {
+  const cell = WORLD_SIZE / HEIGHTMAP_SEGMENTS;
+  const gx = (x + WORLD_SIZE / 2) / cell;
+  const gz = (z + WORLD_SIZE / 2) / cell;
+  const ix = Math.floor(gx);
+  const iz = Math.floor(gz);
+  const fx = gx - ix;
+  const fz = gz - iz;
+  const x0 = ix * cell - WORLD_SIZE / 2;
+  const z0 = iz * cell - WORLD_SIZE / 2;
+  const a = terrainHeight(x0, z0);
+  const b = terrainHeight(x0 + cell, z0);
+  const c = terrainHeight(x0, z0 + cell);
+  const d = terrainHeight(x0 + cell, z0 + cell);
+  return lerp(lerp(a, b, fx), lerp(c, d, fx), fz);
+}
+
+/** The up direction of the drawn ground at a point, as [x, y, z]. */
+export function groundNormal(x: number, z: number): [number, number, number] {
+  const step = WORLD_SIZE / HEIGHTMAP_SEGMENTS;
+  const dx = groundHeight(x + step, z) - groundHeight(x - step, z);
+  const dz = groundHeight(x, z + step) - groundHeight(x, z - step);
+  const length = Math.hypot(dx, 2 * step, dz);
+  return [-dx / length, (2 * step) / length, -dz / length];
 }
 
 export function isUnderWater(x: number, z: number): boolean {

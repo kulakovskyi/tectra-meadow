@@ -100,13 +100,14 @@ Requires Node 22.12+.
 ```bash
 npm install
 npm start          # http://127.0.0.1:4600
-npm run api        # optional: the shared-meadow API on 4601 (wrangler dev), proxied to /api by npm start
+npm run api            # optional, second terminal: the shared-meadow API on 4601 (wrangler dev)
+npm run start:shared   # instead of npm start, to use that local API through /api
 ```
 
 | Script                       |                                                                                          |
 | ---------------------------- | ---------------------------------------------------------------------------------------- |
 | `npm start`                  | dev server                                                                               |
-| `npm run api`                | the Worker with the shared meadow locally (needs a build for the static files)           |
+| `npm run api`                | the Worker with the shared meadow locally; pair it with `npm run start:shared`           |
 | `npm run build`              | production build into `dist/apps/meadow`, plus `3rdpartylicenses.txt`                    |
 | `npm run check`              | structure check, lint, production build                                                  |
 | `npm run models -- <folder>` | re-optimize the models from their downloaded sources (see `scripts/optimize-models.mjs`) |

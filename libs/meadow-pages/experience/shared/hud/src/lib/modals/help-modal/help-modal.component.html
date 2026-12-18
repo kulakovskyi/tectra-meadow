@@ -1,0 +1,28 @@
+<tx-dialog [(visible)]="experienceContextService.helpOpen" header="How to play" size="small">
+  <section class="help__shared">
+    <h3 class="help__title"><tx-icon name="users" /> A meadow you share</h3>
+    <p class="help__text">
+      Everyone who opens Meadow is on the same meadow. Flowers you plant stay for every visitor, with the city they were planted from, and
+      lanterns you send up at night rise on everyone's screen.
+    </p>
+    <p class="help__status">
+      @if (experienceContextService.visitors(); as visitors) {
+        <span class="help__dot help__dot--on"></span> Connected · {{ visitors }} {{ visitors === 1 ? 'person' : 'people' }} here now
+      } @else {
+        <span class="help__dot"></span> Not connected: your flowers stay on this device only
+      }
+    </p>
+  </section>
+  <ul class="help__list">
+    @for (item of items; track item.title) {
+      <li class="help__item">
+        <tx-icon class="help__icon" [name]="item.icon" />
+        <div>
+          <strong>{{ item.title }}</strong>
+          <span>{{ item.how }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+  <button txButton text size="small" icon="info-circle" class="help__credits" (click)="openCredits()">Credits and licenses</button>
+</tx-dialog>

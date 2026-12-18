@@ -73,7 +73,7 @@ for (const [name, texture, ratio, extra] of [
   ['lamp', '128', '1', {}],
   ['balloon', '256', '1', {}],
   ['basket', '256', '0.5', {}],
-  ['mat', '128', '1', {}],
+  ['table', '256', '1', {}],
   ['owl', '256', '0.5', {}],
   ['fish', '128', '1', { clips: ['Fish_Armature|Swimming_Normal', 'Fish_Armature|Swimming_Fast', 'Fish_Armature|Swimming_Impulse'] }],
 ]) {

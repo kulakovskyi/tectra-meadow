@@ -1,4 +1,4 @@
-export const HOMESTEAD_SCALE = { lamp: 0.5, campfire: 1.3, firerocks: 1.9, mat: 2.3, basket: 0.6 };
+export const HOMESTEAD_SCALE = { lamp: 0.5, campfire: 1.3, firerocks: 1.9, table: 2.4, basket: 0.55 };
 export const FISH_COUNT = 12;
 export const FISH_LENGTH = 1.2;
 export const FISH_HUES = [2.7, 2.85, 2.55, 3.0, 2.75];

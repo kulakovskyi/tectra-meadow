@@ -9,7 +9,7 @@ import {
   range,
   STREAM_HALF_WIDTH,
   streamDistance,
-  terrainHeight,
+  groundHeight,
   TREE,
 } from '@meadow-engine/core';
 import { DANDELION_COUNT, DANDELION_HEIGHT, DANDELION_REGROW, DANDELION_SPREAD } from '../data/interaction.data';
@@ -41,7 +41,7 @@ export class Dandelions {
       )
         continue;
       const scale = (DANDELION_HEIGHT / this.pool.height) * range(rng, 0.8, 1.2);
-      const base = new THREE.Vector3(x, terrainHeight(x, z) - 0.02, z);
+      const base = new THREE.Vector3(x, groundHeight(x, z) - 0.02, z);
       this.matrices.push(
         new THREE.Matrix4().compose(
           base,

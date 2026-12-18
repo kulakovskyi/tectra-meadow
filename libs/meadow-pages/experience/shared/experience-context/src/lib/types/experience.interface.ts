@@ -36,3 +36,10 @@ export interface LiveWeather {
   wind: number;
   label: string;
 }
+
+/** One thing to do on the meadow, as the help lists it. */
+export interface HelpItem {
+  icon: string;
+  title: string;
+  how: string;
+}

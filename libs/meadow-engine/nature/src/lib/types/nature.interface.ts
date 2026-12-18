@@ -145,7 +145,7 @@ export interface PropModels {
   firerocks: GLTF;
   lamp: GLTF;
   basket: GLTF;
-  mat: GLTF;
+  table: GLTF;
   balloon: GLTF;
   paperlantern: GLTF;
   owl: GLTF;

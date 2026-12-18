@@ -1,0 +1,8 @@
+Wooden Picnic table (apps/meadow/public/models/props/table.glb)
+  by Colin Hopkins — https://poly.pizza/m/7-B-Vmz3QtU
+
+Licensed under Creative Commons Attribution 3.0 (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+Changes made for Meadow: re-encoded with glTF-Transform (meshopt); drawn
+with matte materials.
