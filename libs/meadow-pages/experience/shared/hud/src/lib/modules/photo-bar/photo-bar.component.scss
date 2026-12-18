@@ -1,0 +1,41 @@
+:host {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 999px;
+  background: var(--mdw-glass);
+  border: 1px solid var(--mdw-glass-border);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  color: #fff;
+  transform: translateX(-50%);
+  animation: bar-in 0.6s var(--mdw-ease) both;
+}
+
+.bar__spacer {
+  width: 4px;
+}
+
+@media (max-width: 760px) {
+  :host {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 22px;
+    transform: none;
+  }
+}
+
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}

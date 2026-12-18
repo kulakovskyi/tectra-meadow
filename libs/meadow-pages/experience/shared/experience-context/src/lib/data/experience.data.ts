@@ -55,3 +55,10 @@ export const SEASON_OPTIONS: { label: string; value: SeasonKind }[] = [
   { label: 'Autumn', value: 'autumn' },
   { label: 'Winter', value: 'winter' },
 ];
+
+export const PHOTO_FILTERS: { label: string; value: number }[] = [
+  { label: 'Natural', value: 0 },
+  { label: 'Film', value: 1 },
+  { label: 'Dream', value: 2 },
+  { label: 'Mono', value: 3 },
+];

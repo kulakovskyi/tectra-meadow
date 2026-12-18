@@ -36,7 +36,8 @@ export class Dandelions {
       if (
         Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.radius + 3 ||
         pathDistance(x, z) < PATH_HALF_WIDTH + 1 ||
-        Math.hypot(x - TREE.x, z - TREE.z) < 5
+        Math.hypot(x - TREE.x, z - TREE.z) < 5 ||
+        streamDistance(x, z) < STREAM_HALF_WIDTH * 2
       )
         continue;
       const scale = (DANDELION_HEIGHT / this.pool.height) * range(rng, 0.8, 1.2);

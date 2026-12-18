@@ -1,0 +1,19 @@
+<tx-select-button
+  size="small"
+  [allowEmpty]="false"
+  ariaLabel="Photo filter"
+  [options]="filters"
+  [value]="experienceContextService.photoFilter()"
+  (valueChange)="changeFilter($event)"
+/>
+<tx-toggle-switch
+  size="small"
+  label="Depth of field"
+  [ngModel]="experienceContextService.photoDepth()"
+  (ngModelChange)="experienceContextService.photoDepth.set(!!$event)"
+/>
+<span class="bar__spacer"></span>
+<button txButton rounded icon="download" [loading]="experienceContextService.saving()" (click)="experienceContextService.savePhoto()">
+  Save PNG
+</button>
+<button txButton rounded text (click)="experienceContextService.togglePhoto()">Done</button>

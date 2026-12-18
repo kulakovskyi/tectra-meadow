@@ -23,6 +23,9 @@ export class ExperienceContextService {
   readonly weather = signal<WeatherKind>('clear');
   readonly season = signal<SeasonKind>('spring');
   readonly photo = signal(false);
+  readonly photoFilter = signal(0);
+  readonly photoDepth = signal(true);
+  readonly saving = signal(false);
   readonly creditsOpen = signal(false);
   readonly doneHints = signal<ReadonlySet<string>>(new Set());
   readonly moment = signal<{ text: string; id: number } | null>(null);
@@ -51,6 +54,12 @@ export class ExperienceContextService {
     effect(() => {
       const season = this.season();
       untracked(() => this.engine?.setSeason(season));
+    });
+    effect(() => {
+      const photo = this.photo();
+      const depth = this.photoDepth();
+      const filter = this.photoFilter();
+      untracked(() => this.engine?.setPhoto(photo, depth, filter));
     });
     effect(() => {
       const sound = this.sound();
@@ -114,6 +123,21 @@ export class ExperienceContextService {
 
   togglePhoto(): void {
     this.photo.update((value) => !value);
+  }
+
+  async savePhoto(): Promise<void> {
+    const view = this.document.defaultView;
+    if (!this.engine || !view || this.saving()) return;
+    this.saving.set(true);
+    const blob = await this.engine.capture();
+    this.saving.set(false);
+    if (!blob) return;
+    const url = view.URL.createObjectURL(blob);
+    const link = this.document.createElement('a');
+    link.href = url;
+    link.download = `meadow-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`;
+    link.click();
+    view.setTimeout(() => view.URL.revokeObjectURL(url), 2000);
   }
 
   destroyEngine(): void {

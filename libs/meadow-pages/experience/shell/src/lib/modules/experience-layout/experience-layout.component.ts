@@ -5,6 +5,7 @@ import {
   ControlDockComponent,
   CreditsModalComponent,
   MomentCaptionComponent,
+  PhotoBarComponent,
 } from '@meadow-pages/experience/shared/hud';
 import { ExperienceContextService, PHOTO_KEY, provideExperienceContext } from '@meadow-pages/experience/shared/experience-context';
 import { IntroScreenComponent } from '@meadow-pages/experience/intro';
@@ -19,6 +20,7 @@ import { IntroScreenComponent } from '@meadow-pages/experience/intro';
     ControlDockComponent,
     CreditsModalComponent,
     MomentCaptionComponent,
+    PhotoBarComponent,
   ],
   templateUrl: './experience-layout.component.html',
   styleUrl: './experience-layout.component.scss',

@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { Soundscape } from '@meadow-engine/audio';
 import {
   BOULDERS,
@@ -127,6 +128,9 @@ export class MeadowEngine {
   private mistLevel = 0;
   private rainbowTimer = 0;
   private godrays!: ShaderPass;
+  private bokeh!: BokehPass;
+  private photoFilter = 0;
+  private captureRequest: ((blob: Blob | null) => void) | null = null;
   private readonly sunScreen = new THREE.Vector3();
   private season: SeasonKind = 'spring';
   private dandelions?: Dandelions;
@@ -292,6 +296,15 @@ export class MeadowEngine {
     if (this.forest) for (const tint of this.forest.foliage) tint.material.visible = !(look.bare && DECIDUOUS.includes(tint.kind));
     if (this.petals) this.petals.mesh.visible = look.falling !== null;
     this.applyQuality();
+  }
+
+  setPhoto(active: boolean, depthOfField: boolean, filter: number): void {
+    this.bokeh.enabled = active && depthOfField;
+    this.photoFilter = active ? filter : 0;
+  }
+
+  capture(): Promise<Blob | null> {
+    return new Promise((resolve) => (this.captureRequest = resolve));
   }
 
   setSound(enabled: boolean): void {
@@ -569,6 +582,9 @@ export class MeadowEngine {
     this.composer = new EffectComposer(this.renderer, target);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.composer.addPass(new ShaderPass(SANITIZE_SHADER));
+    this.bokeh = new BokehPass(this.scene, this.camera, { focus: 30, aperture: 0.0012, maxblur: 0.008 });
+    this.bokeh.enabled = false;
+    this.composer.addPass(this.bokeh);
     this.godrays = new ShaderPass(GODRAYS_SHADER);
     this.composer.addPass(this.godrays);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.65, 1.15);
@@ -887,7 +903,22 @@ export class MeadowEngine {
     grade['uWarmth'].value = smoothstep(0, 18, this.sky.elevation) * (1 - smoothstep(30, 55, this.sky.elevation));
     this.renderer.toneMappingExposure = lerp(1.05, 1.35, this.sky.night);
     this.updateGodrays();
+    grade['uFilter'].value = this.photoFilter;
+    if (this.bokeh.enabled) {
+      const focus =
+        this.mode === 'walk'
+          ? (raycastTerrain(new THREE.Ray(this.camera.position, this.camera.getWorldDirection(new THREE.Vector3())))?.distanceTo(
+              this.camera.position,
+            ) ?? 25)
+          : this.camera.position.distanceTo(this.target);
+      (this.bokeh.uniforms as Record<string, THREE.IUniform<number>>)['focus'].value = focus;
+    }
     this.composer.render(dt);
+    if (this.captureRequest) {
+      const resolve = this.captureRequest;
+      this.captureRequest = null;
+      this.canvas.toBlob((blob) => resolve(blob), 'image/png');
+    }
 
     this.telemetryTimer -= dt;
     if (this.telemetryTimer <= 0) {
