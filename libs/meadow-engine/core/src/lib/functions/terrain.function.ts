@@ -1,4 +1,4 @@
-import { DRY_FLOOR, DRY_SOFTNESS, HILL, LAKE, PATH } from '../data/layout.data';
+import { BRIDGE, DRY_FLOOR, DRY_SOFTNESS, HILL, LAKE, PATH, STREAM, STREAM_HALF_WIDTH } from '../data/layout.data';
 import { lerp, smoothstep } from './easing.function';
 import { fbm2 } from './noise.function';
 
@@ -13,6 +13,9 @@ export function terrainHeight(x: number, z: number): number {
   const toLake = Math.hypot(x - LAKE.x, z - LAKE.z);
   const bowl = LAKE.bottom + Math.pow(toLake / LAKE.radius, 2) * 3.4;
   h = lerp(h, Math.min(h, bowl), smoothstep(LAKE.radius * 1.7, LAKE.radius * 0.55, toLake));
+  const toStream = streamDistance(x, z);
+  const bed = LAKE.level - 0.85 + Math.pow(toStream / STREAM_HALF_WIDTH, 2) * 0.55;
+  h = lerp(h, Math.min(h, bed), 1 - smoothstep(STREAM_HALF_WIDTH * 0.9, STREAM_HALF_WIDTH * 2.6, toStream));
   return h;
 }
 
@@ -20,15 +23,38 @@ export function isUnderWater(x: number, z: number): boolean {
   return terrainHeight(x, z) < LAKE.level + 0.15;
 }
 
-export function pathDistance(x: number, z: number): number {
+export function polylineDistance(points: [number, number][], x: number, z: number): number {
   let best = Infinity;
-  for (let i = 0; i < PATH.length - 1; i++) {
-    const [ax, az] = PATH[i];
-    const [bx, bz] = PATH[i + 1];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [ax, az] = points[i];
+    const [bx, bz] = points[i + 1];
     const dx = bx - ax;
     const dz = bz - az;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
     best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
   }
   return best;
+}
+
+export function pathDistance(x: number, z: number): number {
+  return polylineDistance(PATH, x, z);
+}
+
+export function streamDistance(x: number, z: number): number {
+  return polylineDistance(STREAM, x, z);
+}
+
+export function bridgeDeck(x: number, z: number): number | null {
+  const along = (x - BRIDGE.x) * Math.cos(BRIDGE.angle) + (z - BRIDGE.z) * Math.sin(BRIDGE.angle);
+  const across = -(x - BRIDGE.x) * Math.sin(BRIDGE.angle) + (z - BRIDGE.z) * Math.cos(BRIDGE.angle);
+  if (Math.abs(along) > BRIDGE.length / 2 || Math.abs(across) > 1.4) return null;
+  const ends = Math.max(bridgeEndHeight(1), bridgeEndHeight(-1));
+  return ends + BRIDGE.arch * (1 - Math.pow((2 * along) / BRIDGE.length, 2));
+}
+
+function bridgeEndHeight(side: number): number {
+  return terrainHeight(
+    BRIDGE.x + Math.cos(BRIDGE.angle) * (BRIDGE.length / 2) * side,
+    BRIDGE.z + Math.sin(BRIDGE.angle) * (BRIDGE.length / 2) * side,
+  );
 }

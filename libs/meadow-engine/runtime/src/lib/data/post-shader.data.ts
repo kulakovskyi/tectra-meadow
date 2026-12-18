@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 export const SANITIZE_SHADER = {
   uniforms: { tDiffuse: { value: null } },
   vertexShader: `
@@ -50,6 +52,48 @@ export const GRADE_SHADER = {
       color = mix(vec3(luma), color, 1.08);
       color += (hash(vUv * vec2(1733.0, 977.0) + fract(uTime * 3.1)) - 0.5) * uGrain;
       gl_FragColor = vec4(color, 1.0);
+    }
+  `,
+};
+
+export const GODRAYS_SHADER = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uSun: { value: new THREE.Vector2(0.5, 0.5) },
+    uStrength: { value: 0 },
+    uTint: { value: new THREE.Color(1, 0.9, 0.75) },
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform sampler2D tDiffuse;
+    uniform vec2 uSun;
+    uniform float uStrength;
+    uniform vec3 uTint;
+    varying vec2 vUv;
+    void main() {
+      vec4 base = texture2D(tDiffuse, vUv);
+      if (uStrength <= 0.001) {
+        gl_FragColor = base;
+        return;
+      }
+      vec2 step = (vUv - uSun) / 36.0;
+      vec2 coord = vUv;
+      float decay = 1.0;
+      float light = 0.0;
+      for (int i = 0; i < 36; i++) {
+        coord -= step;
+        vec3 texel = texture2D(tDiffuse, clamp(coord, 0.0, 1.0)).rgb;
+        light += max(dot(texel, vec3(0.299, 0.587, 0.114)) - 0.75, 0.0) * decay;
+        decay *= 0.955;
+      }
+      float falloff = 1.0 - smoothstep(0.0, 0.9, length(vUv - uSun));
+      gl_FragColor = vec4(base.rgb + uTint * light * uStrength * 0.032 * falloff, base.a);
     }
   `,
 };

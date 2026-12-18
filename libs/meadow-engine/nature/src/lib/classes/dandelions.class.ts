@@ -1,6 +1,17 @@
 import * as THREE from 'three';
 import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
-import { createRng, HILL, LAKE, PATH_HALF_WIDTH, pathDistance, range, terrainHeight, TREE } from '@meadow-engine/core';
+import {
+  createRng,
+  HILL,
+  LAKE,
+  PATH_HALF_WIDTH,
+  pathDistance,
+  range,
+  STREAM_HALF_WIDTH,
+  streamDistance,
+  terrainHeight,
+  TREE,
+} from '@meadow-engine/core';
 import { DANDELION_COUNT, DANDELION_HEIGHT, DANDELION_REGROW, DANDELION_SPREAD } from '../data/interaction.data';
 import { ModelPool } from './model-pool.class';
 

@@ -25,6 +25,17 @@ export const PATH: [number, number][] = [
   [-6, -30],
 ];
 export const PATH_HALF_WIDTH = 0.95;
+export const STREAM: [number, number][] = [
+  [16, 7],
+  [6, 11],
+  [-6, 15],
+  [-24, 22],
+  [-50, 30],
+  [-90, 46],
+  [-140, 60],
+];
+export const STREAM_HALF_WIDTH = 1.9;
+export const BRIDGE = { x: 2.05, z: 12.32, angle: Math.atan2(12, -5), length: 9, arch: 1.05 };
 
 export const LOGS: Placement[] = [{ x: -16, z: 6, scale: 1.6, rotation: 0.9 }];
 

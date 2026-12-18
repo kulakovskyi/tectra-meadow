@@ -71,6 +71,7 @@ for (const name of ['Deer', 'Stag', 'Horse', 'Horse_White', 'Donkey', 'Alpaca', 
 
 MODELS.push({ input: 'pp-dl/814CINpG3H1.glb', output: 'creatures/butterfly.glb', ratio: '1', texture: '256' });
 MODELS.push({ input: 'pp-dl/eMNhHDZakYp.glb', output: 'creatures/gull.glb', ratio: '1', texture: '256' });
+MODELS.push({ input: 'pp-dl/bridge.glb', output: 'kit/bridge.glb', ratio: '1', texture: '256' });
 MODELS.push({ input: 'pp-dl/dandelion.glb', output: 'creatures/dandelion.glb', ratio: '0.3', texture: '256', dropNodes: ['Sphere001'] });
 
 if (!source || !existsSync(source)) {
@@ -113,7 +114,14 @@ async function prepare(input, { clips, dropNodes }) {
   const document = await io.read(input);
   if (clips) for (const animation of document.getRoot().listAnimations()) if (!clips.includes(animation.getName())) animation.dispose();
   if (dropNodes) for (const node of document.getRoot().listNodes()) if (dropNodes.includes(node.getName())) node.dispose();
-  const output = join(tmpdir(), `meadow-${Date.now()}-${input.split('/').pop().replace('.gltf', '.glb').replace(/\.glb$/, '-prepared.glb')}`);
+  const output = join(
+    tmpdir(),
+    `meadow-${Date.now()}-${input
+      .split('/')
+      .pop()
+      .replace('.gltf', '.glb')
+      .replace(/\.glb$/, '-prepared.glb')}`,
+  );
   await io.write(output, document);
   return output;
 }

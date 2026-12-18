@@ -106,6 +106,7 @@ export interface ForestModels {
   rocks: GLTF[];
   pebbles: GLTF[];
   pathStones: GLTF[];
+  bridge: GLTF[];
 }
 
 /** Live colour controls of one foliage material: a tint and how much of it replaces the painted colours. */

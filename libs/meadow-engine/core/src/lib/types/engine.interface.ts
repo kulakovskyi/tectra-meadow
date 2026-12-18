@@ -26,6 +26,8 @@ export type SeasonKind = 'spring' | 'summer' | 'autumn' | 'winter';
 export interface SoundState {
   wind: number;
   rain: number;
+  brook: number;
+  hour: number;
   night: number;
   walking: boolean;
   rustle: number;

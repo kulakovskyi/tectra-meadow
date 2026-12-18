@@ -70,3 +70,28 @@ function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   }
   return merged;
 }
+
+/** A flat ribbon along a polyline, for water that follows a stream bed. */
+export function ribbonGeometry(points: [number, number][], halfWidth: number): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  points.forEach(([x, z], i) => {
+    const [px, pz] = points[Math.max(0, i - 1)];
+    const [nx, nz] = points[Math.min(points.length - 1, i + 1)];
+    const dx = nx - px;
+    const dz = nz - pz;
+    const length = Math.hypot(dx, dz) || 1;
+    const sx = (-dz / length) * halfWidth;
+    const sz = (dx / length) * halfWidth;
+    positions.push(x + sx, 0, z + sz, x - sx, 0, z - sz);
+    if (i > 0) {
+      const a = (i - 1) * 2;
+      indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}

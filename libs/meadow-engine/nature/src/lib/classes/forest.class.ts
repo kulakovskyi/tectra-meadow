@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import {
+  BRIDGE,
+  STREAM_HALF_WIDTH,
+  streamDistance,
   createRng,
   HILL,
   LAKE,
@@ -45,6 +48,7 @@ export class Forest {
     this.plantGroves();
     this.plantMeadowEdges();
     this.layPath();
+    this.buildBridge();
     for (const [gltf, transforms] of this.placements) {
       const kind = (Object.keys(models) as Kind[]).find((key) => models[key].includes(gltf)) ?? 'rocks';
       const sway =
@@ -127,9 +131,27 @@ export class Forest {
         const side = range(this.rng, -0.35, 0.35) * PATH_HALF_WIDTH;
         const x = ax + (bx - ax) * t + ((bz - az) / length) * side;
         const z = az + (bz - az) * t - ((bx - ax) / length) * side;
-        this.add('pathStones', x, z, 0.03);
+        if (streamDistance(x, z) > STREAM_HALF_WIDTH * 2.2 && Math.hypot(x - BRIDGE.x, z - BRIDGE.z) > BRIDGE.length / 2 + 0.5)
+          this.add('pathStones', x, z, 0.03);
       }
     }
+  }
+
+  private buildBridge(): void {
+    const model = this.models.bridge[0];
+    if (!model) return;
+    const box = new THREE.Box3().setFromObject(model.scene);
+    const scale = BRIDGE.length / (box.max.x - box.min.x || 1);
+    const ends = Math.max(
+      terrainHeight(BRIDGE.x + Math.cos(BRIDGE.angle) * BRIDGE.length * 0.5, BRIDGE.z + Math.sin(BRIDGE.angle) * BRIDGE.length * 0.5),
+      terrainHeight(BRIDGE.x - Math.cos(BRIDGE.angle) * BRIDGE.length * 0.5, BRIDGE.z - Math.sin(BRIDGE.angle) * BRIDGE.length * 0.5),
+    );
+    const matrix = new THREE.Matrix4().compose(
+      new THREE.Vector3(BRIDGE.x, ends - box.min.y * scale - 0.38, BRIDGE.z),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -BRIDGE.angle),
+      new THREE.Vector3(scale, scale, scale),
+    );
+    this.placements.set(model, [matrix]);
   }
 
   private around(cx: number, cz: number, spread: number): [number, number] {
@@ -142,6 +164,7 @@ export class Forest {
     if (clearance >= 0) {
       if (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.radius + 3 + clearance) return;
       if (pathDistance(x, z) < PATH_HALF_WIDTH + clearance) return;
+      if (streamDistance(x, z) < STREAM_HALF_WIDTH * 1.8 + clearance) return;
       if (Math.hypot(x - TREE.x, z - TREE.z) < 6 + clearance) return;
     }
     this.add(kind, x, z, sink);

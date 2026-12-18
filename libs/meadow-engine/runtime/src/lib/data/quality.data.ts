@@ -74,6 +74,7 @@ export const FOREST_MODELS: Record<keyof ForestModels, string[]> = {
   rocks: kit('rock-medium-1', 'rock-medium-2', 'rock-medium-3'),
   pebbles: kit('pebble-round-1', 'pebble-round-2', 'pebble-round-3'),
   pathStones: kit('rockpath-round-small-1', 'rockpath-round-small-2', 'rockpath-round-small-3'),
+  bridge: kit('bridge'),
 };
 const GRAZE = ['Eating', 'Eating', 'Idle', 'Idle_Headlow', 'Idle_2'];
 export const ANIMALS: AnimalSpec[] = [

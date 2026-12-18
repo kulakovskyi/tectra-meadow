@@ -9,6 +9,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Soundscape } from '@meadow-engine/audio';
 import {
   BOULDERS,
+  bridgeDeck,
   clamp,
   damp,
   EngineEvents,
@@ -19,6 +20,9 @@ import {
   Placement,
   QualityLevel,
   smoothstep,
+  STREAM,
+  STREAM_HALF_WIDTH,
+  streamDistance,
   terrainHeight,
   TREE,
   SeasonKind,
@@ -28,6 +32,7 @@ import {
 import {
   KitBlossomTree,
   modelShape,
+  ribbonGeometry,
   addWingBeat,
   FOLIAGE_TINT_FRAGMENT,
   FOLIAGE_TINT_PARS,
@@ -86,7 +91,7 @@ import {
   WALK_LIMIT,
   WALK_SPEED,
 } from '../data/quality.data';
-import { GRADE_SHADER, SANITIZE_SHADER } from '../data/post-shader.data';
+import { GODRAYS_SHADER, GRADE_SHADER, SANITIZE_SHADER } from '../data/post-shader.data';
 import { raycastTerrain } from '../functions/terrain-ray.function';
 import { KitPlant, OrbitState, QualityPreset } from '../types/runtime.interface';
 import { Animal } from './animal.class';
@@ -121,6 +126,8 @@ export class MeadowEngine {
   private rainLevel = 0;
   private mistLevel = 0;
   private rainbowTimer = 0;
+  private godrays!: ShaderPass;
+  private readonly sunScreen = new THREE.Vector3();
   private season: SeasonKind = 'spring';
   private dandelions?: Dandelions;
   private planter?: Planter;
@@ -482,7 +489,14 @@ export class MeadowEngine {
     this.skyDome = new SkyDome(this.uniforms);
     this.rain = new Rain(this.uniforms, this.preset.level === 'low' ? 2500 : 6000);
     this.rainbow = new Rainbow();
-    this.scene.add(this.skyDome.mesh, new Mountains(this.uniforms).group, new Lake(this.context()).mesh, this.rain.mesh, this.rainbow.mesh);
+    this.scene.add(
+      this.skyDome.mesh,
+      new Mountains(this.uniforms).group,
+      new Lake(this.context()).mesh,
+      new Lake(this.context(), ribbonGeometry(STREAM, STREAM_HALF_WIDTH * 2.4)).mesh,
+      this.rain.mesh,
+      this.rainbow.mesh,
+    );
   }
 
   private async buildFauna(): Promise<void> {
@@ -555,6 +569,8 @@ export class MeadowEngine {
     this.composer = new EffectComposer(this.renderer, target);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.composer.addPass(new ShaderPass(SANITIZE_SHADER));
+    this.godrays = new ShaderPass(GODRAYS_SHADER);
+    this.composer.addPass(this.godrays);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.65, 1.15);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
@@ -711,6 +727,16 @@ export class MeadowEngine {
     this.gustAt(hit.x, hit.z, 1);
   };
 
+  private updateGodrays(): void {
+    const rays = this.godrays.uniforms as Record<string, THREE.IUniform>;
+    this.sunScreen.copy(this.camera.position).addScaledVector(this.uniforms.uSunDir.value, 800).project(this.camera);
+    const onScreen = this.sunScreen.z < 1 ? 1 - smoothstep(1.1, 1.9, Math.max(Math.abs(this.sunScreen.x), Math.abs(this.sunScreen.y))) : 0;
+    (rays['uSun'].value as THREE.Vector2).set(this.sunScreen.x * 0.5 + 0.5, this.sunScreen.y * 0.5 + 0.5);
+    rays['uStrength'].value =
+      onScreen * (1 - this.sky.night) * lerp(1, 0.45, smoothstep(12, 45, this.sky.elevation)) * (1 - this.rainLevel * 0.85);
+    (rays['uTint'].value as THREE.Color).copy(this.uniforms.uSunColor.value);
+  }
+
   private updateSeason(dt: number): void {
     const look = SEASONS[this.season];
     const tint = this.uniforms.uSeasonTint.value;
@@ -845,6 +871,9 @@ export class MeadowEngine {
 
     this.sound.update({
       rain: this.rainLevel * (1 - this.uniforms.uSnow.value),
+      brook:
+        (1 - smoothstep(5, 55, streamDistance(this.camera.position.x, this.camera.position.z))) * (1 - this.uniforms.uSnow.value * 0.8),
+      hour: this.hour,
       wind: this.uniforms.uWindStrength.value * 0.75 + this.gustLevel() * 0.4,
       night: this.sky.night,
       walking: this.mode === 'walk' && this.isMoving(),
@@ -857,6 +886,7 @@ export class MeadowEngine {
     grade['uTime'].value = this.time;
     grade['uWarmth'].value = smoothstep(0, 18, this.sky.elevation) * (1 - smoothstep(30, 55, this.sky.elevation));
     this.renderer.toneMappingExposure = lerp(1.05, 1.35, this.sky.night);
+    this.updateGodrays();
     this.composer.render(dt);
 
     this.telemetryTimer -= dt;
@@ -943,13 +973,17 @@ export class MeadowEngine {
     if (direction.lengthSq() > 1) direction.normalize();
     const nextX = this.walker.x + direction.x * speed * dt;
     const nextZ = this.walker.z + direction.y * speed * dt;
-    if (!isUnderWater(nextX, nextZ) && Math.hypot(nextX, nextZ) < WALK_LIMIT && !this.blocked(nextX, nextZ)) {
+    if (
+      (bridgeDeck(nextX, nextZ) !== null || !isUnderWater(nextX, nextZ)) &&
+      Math.hypot(nextX, nextZ) < WALK_LIMIT &&
+      !this.blocked(nextX, nextZ)
+    ) {
       this.walker.x = nextX;
       this.walker.z = nextZ;
     }
     const moving = direction.lengthSq() > 0.01;
     const bob = moving ? Math.sin(this.time * 9) * 0.035 : 0;
-    const ground = terrainHeight(this.walker.x, this.walker.z);
+    const ground = Math.max(terrainHeight(this.walker.x, this.walker.z), bridgeDeck(this.walker.x, this.walker.z) ?? -Infinity);
     this.walker.y = ground;
     this.camera.position.x = damp(this.camera.position.x, this.walker.x, 12, dt);
     this.camera.position.z = damp(this.camera.position.z, this.walker.z, 12, dt);

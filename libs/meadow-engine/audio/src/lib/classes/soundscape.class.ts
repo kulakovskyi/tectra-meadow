@@ -1,5 +1,5 @@
 import { SoundState } from '@meadow-engine/core';
-import { MASTER_VOLUME, NIGHT_PENTATONIC, PENTATONIC } from '../data/soundscape.data';
+import { DAWN_SCALE, DUSK_SCALE, MASTER_VOLUME, NIGHT_PENTATONIC, PENTATONIC } from '../data/soundscape.data';
 
 /** Synthesized ambience: wind, grass rustle, birds by day, crickets by night and a slow generative melody. */
 export class Soundscape {
@@ -11,6 +11,8 @@ export class Soundscape {
   private rustleGain!: GainNode;
   private cricketGain!: GainNode;
   private rainGain!: GainNode;
+  private brookGain!: GainNode;
+  private hour = 12;
   private enabled = true;
   private night = 0;
   private timers: number[] = [];
@@ -58,6 +60,23 @@ export class Soundscape {
     this.rainGain.gain.value = 0;
     rain.connect(rainHigh).connect(rainLow).connect(this.rainGain).connect(this.master);
     rain.start();
+    const brook = context.createBufferSource();
+    brook.buffer = this.whiteNoise(context, 4);
+    brook.loop = true;
+    const brookFilter = context.createBiquadFilter();
+    brookFilter.type = 'bandpass';
+    brookFilter.frequency.value = 1300;
+    brookFilter.Q.value = 1.1;
+    const bubble = context.createOscillator();
+    bubble.frequency.value = 0.7;
+    const bubbleDepth = context.createGain();
+    bubbleDepth.gain.value = 450;
+    bubble.connect(bubbleDepth).connect(brookFilter.frequency);
+    bubble.start();
+    this.brookGain = context.createGain();
+    this.brookGain.gain.value = 0;
+    brook.connect(brookFilter).connect(this.brookGain).connect(this.master);
+    brook.start();
 
     const hiss = context.createBufferSource();
     hiss.buffer = this.whiteNoise(context, 2);
@@ -104,6 +123,8 @@ export class Soundscape {
     this.rustleGain.gain.setTargetAtTime(Math.min(0.08, state.rustle * 0.05 + (state.walking ? 0.02 : 0)), now, 0.08);
     this.cricketGain.gain.setTargetAtTime(state.night * 0.012 * (0.6 + 0.4 * Math.sin(now * 0.7)) * (1 - state.rain), now, 0.6);
     this.rainGain.gain.setTargetAtTime(state.rain * 0.22, now, 0.8);
+    this.brookGain.gain.setTargetAtTime(state.brook * 0.16, now, 0.6);
+    this.hour = state.hour;
   }
 
   whoosh(strength: number): void {
@@ -142,7 +163,7 @@ export class Soundscape {
 
   private playNote(): void {
     if (!this.context) return;
-    const scale = this.night > 0.5 ? NIGHT_PENTATONIC : PENTATONIC;
+    const scale = this.night > 0.5 ? NIGHT_PENTATONIC : this.hour < 9 ? DAWN_SCALE : this.hour > 17 ? DUSK_SCALE : PENTATONIC;
     const now = this.context.currentTime;
     const notes = Math.random() < 0.35 ? 2 : 1;
     for (let n = 0; n < notes; n++) {

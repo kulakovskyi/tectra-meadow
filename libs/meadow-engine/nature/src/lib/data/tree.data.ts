@@ -14,6 +14,7 @@ export const FOREST_SCALES = {
   rocks: [0.6, 1.6],
   pebbles: [0.25, 0.6],
   pathStones: [0.7, 1.0],
+  bridge: [1, 1],
 } as const;
 export const FOREST_SWAY = { trees: 0.012, bushes: 0.03, ferns: 0.05, ground: 0.05 };
 export const PATH_STONE_STEP = 0.8;
