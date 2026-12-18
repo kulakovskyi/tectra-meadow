@@ -40,7 +40,7 @@ export class ExperienceContextService {
   readonly hour = signal(START_HOUR);
   readonly timeFlows = signal(false);
   readonly wind = signal(0.5);
-  readonly sound = signal(true);
+  readonly sound = signal(false);
   readonly weather = signal<WeatherKind>('clear');
   readonly season = signal<SeasonKind>('spring');
   readonly photo = signal(false);

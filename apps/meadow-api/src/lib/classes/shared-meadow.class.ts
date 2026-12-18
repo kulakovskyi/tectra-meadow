@@ -6,6 +6,8 @@ import {
   DAILY_FLOWERS,
   DAILY_LANTERNS,
   FLOWER_KEEP,
+  TEST_FLOWERS_BEFORE,
+  TEST_PLACE,
   LANTERN_GAP_MS,
   PLACE_HEADER,
   PLANT_PER_MINUTE,
@@ -28,6 +30,7 @@ export class SharedMeadow extends DurableObject<MeadowEnv> {
     this.ctx.storage.sql.exec(
       'CREATE TABLE IF NOT EXISTS daily (day TEXT NOT NULL, kind TEXT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY (day, kind))',
     );
+    this.ctx.storage.sql.exec('DELETE FROM flowers WHERE place = ? AND at < ?', TEST_PLACE, TEST_FLOWERS_BEFORE);
   }
 
   override async fetch(request: Request): Promise<Response> {

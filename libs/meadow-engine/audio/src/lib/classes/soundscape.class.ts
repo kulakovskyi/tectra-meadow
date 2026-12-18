@@ -15,7 +15,7 @@ export class Soundscape {
   private hour = 12;
   private fire = 0;
   private frogs = 0;
-  private enabled = true;
+  private enabled = false;
   private night = 0;
   private timers: number[] = [];
 
@@ -30,7 +30,7 @@ export class Soundscape {
     this.context = context;
     this.master = context.createGain();
     this.master.gain.value = 0;
-    this.master.gain.setTargetAtTime(this.enabled ? MASTER_VOLUME : 0, context.currentTime, 1.5);
+    this.master.gain.setTargetAtTime(this.enabled ? MASTER_VOLUME : 0, context.currentTime, 3);
     this.master.connect(context.destination);
     this.reverb = context.createConvolver();
     this.reverb.buffer = this.impulse(context, 4.5);
@@ -57,22 +57,22 @@ export class Soundscape {
     rainHigh.frequency.value = 900;
     const rainLow = context.createBiquadFilter();
     rainLow.type = 'lowpass';
-    rainLow.frequency.value = 7000;
+    rainLow.frequency.value = 4500;
     this.rainGain = context.createGain();
     this.rainGain.gain.value = 0;
     rain.connect(rainHigh).connect(rainLow).connect(this.rainGain).connect(this.master);
     rain.start();
     const brook = context.createBufferSource();
-    brook.buffer = this.whiteNoise(context, 4);
+    brook.buffer = this.brownNoise(context, 4);
     brook.loop = true;
     const brookFilter = context.createBiquadFilter();
-    brookFilter.type = 'bandpass';
-    brookFilter.frequency.value = 1300;
-    brookFilter.Q.value = 1.1;
+    brookFilter.type = 'lowpass';
+    brookFilter.frequency.value = 900;
+    brookFilter.Q.value = 0.7;
     const bubble = context.createOscillator();
     bubble.frequency.value = 0.7;
     const bubbleDepth = context.createGain();
-    bubbleDepth.gain.value = 450;
+    bubbleDepth.gain.value = 250;
     bubble.connect(bubbleDepth).connect(brookFilter.frequency);
     bubble.start();
     this.brookGain = context.createGain();
@@ -109,7 +109,7 @@ export class Soundscape {
 
     this.schedule(() => this.playNote(), 2200, 5200);
     this.schedule(() => this.chirp(), 1500, 4500);
-    this.schedule(() => this.crackle(), 60, 320);
+    this.schedule(() => this.crackle(), 180, 900);
     this.schedule(() => this.ribbit(), 700, 2600);
     this.schedule(() => this.hoot(), 9000, 21000);
   }
@@ -125,10 +125,10 @@ export class Soundscape {
     this.night = state.night;
     this.windGain.gain.setTargetAtTime(0.08 + state.wind * 0.32, now, 0.4);
     this.windFilter.frequency.setTargetAtTime(260 + state.wind * 700, now, 0.5);
-    this.rustleGain.gain.setTargetAtTime(Math.min(0.08, state.rustle * 0.05 + (state.walking ? 0.02 : 0)), now, 0.08);
+    this.rustleGain.gain.setTargetAtTime(Math.min(0.03, state.rustle * 0.02 + (state.walking ? 0.01 : 0)), now, 0.15);
     this.cricketGain.gain.setTargetAtTime(state.night * 0.012 * (0.6 + 0.4 * Math.sin(now * 0.7)) * (1 - state.rain), now, 0.6);
-    this.rainGain.gain.setTargetAtTime(state.rain * 0.22, now, 0.8);
-    this.brookGain.gain.setTargetAtTime(state.brook * 0.16, now, 0.6);
+    this.rainGain.gain.setTargetAtTime(state.rain * 0.1, now, 0.8);
+    this.brookGain.gain.setTargetAtTime(state.brook * 0.12, now, 0.6);
     this.hour = state.hour;
     this.fire = state.fire;
     this.frogs = state.frogs;
@@ -227,15 +227,15 @@ export class Soundscape {
   }
 
   private crackle(): void {
-    if (!this.context || this.fire < 0.03) return;
+    if (!this.context || this.fire < 0.2 || Math.random() > this.fire) return;
     const now = this.context.currentTime;
     const source = this.context.createBufferSource();
     source.buffer = this.whiteNoise(this.context, 0.06);
     const filter = this.context.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.value = 1800 + Math.random() * 2500;
+    filter.type = 'bandpass';
+    filter.frequency.value = 900 + Math.random() * 1400;
     const gain = this.context.createGain();
-    gain.gain.setValueAtTime(this.fire * (0.04 + Math.random() * 0.08), now);
+    gain.gain.setValueAtTime(this.fire * (0.01 + Math.random() * 0.025), now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05 + Math.random() * 0.04);
     source.connect(filter).connect(gain).connect(this.master);
     source.start(now);

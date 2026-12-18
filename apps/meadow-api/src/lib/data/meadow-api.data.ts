@@ -1,4 +1,6 @@
 export const FLOWER_KEEP = 400;
+export const TEST_PLACE = 'Benidorm, ES';
+export const TEST_FLOWERS_BEFORE = Date.UTC(2026, 11, 18, 18, 0);
 export const WORLD_LIMIT = 190;
 export const PLANT_PER_MINUTE = 20;
 export const LANTERN_GAP_MS = 1500;

@@ -7,7 +7,7 @@ import { SharedUniforms } from '../types/nature.interface';
 export class Mountains {
   readonly group = new THREE.Group();
 
-  constructor(uniforms: SharedUniforms) {
+  constructor(uniforms: SharedUniforms, fogColor: THREE.Color) {
     const layers: [number, number, number, string][] = [
       [560, 70, 0.0, '#4d6b52'],
       [720, 120, 0.45, '#56708a'],
@@ -46,6 +46,7 @@ export class Mountains {
           uNight: uniforms.uNight,
           uDepth: { value: depth },
           uTint: { value: new THREE.Color(tint) },
+          uFogColor: { value: fogColor },
         },
         vertexShader: MOUNTAIN_VERTEX,
         fragmentShader: MOUNTAIN_FRAGMENT,

@@ -685,7 +685,7 @@ export class MeadowEngine {
     this.rainbow = new Rainbow();
     this.scene.add(
       this.skyDome.mesh,
-      new Mountains(this.uniforms).group,
+      new Mountains(this.uniforms, this.sky.fog.color).group,
       new Lake(this.context()).mesh,
       new Lake(this.context(), ribbonGeometry(STREAM, STREAM_HALF_WIDTH * 2.4)).mesh,
       this.rain.mesh,
@@ -1109,9 +1109,9 @@ export class MeadowEngine {
     this.sound.update({
       rain: this.rainLevel * (1 - this.uniforms.uSnow.value),
       brook:
-        (1 - smoothstep(5, 55, streamDistance(this.camera.position.x, this.camera.position.z))) * (1 - this.uniforms.uSnow.value * 0.8),
+        (1 - smoothstep(4, 22, streamDistance(this.camera.position.x, this.camera.position.z))) * (1 - this.uniforms.uSnow.value * 0.8),
       hour: this.hour,
-      fire: this.homestead ? 1 - smoothstep(4, 30, this.camera.position.distanceTo(this.homestead.fire)) : 0,
+      fire: this.homestead ? 1 - smoothstep(3, 14, this.camera.position.distanceTo(this.homestead.fire)) : 0,
       frogs:
         this.sky.night *
         (1 -

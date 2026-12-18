@@ -21,6 +21,7 @@ export const MOUNTAIN_FRAGMENT = `
   uniform float uNight;
   uniform float uDepth;
   uniform vec3 uTint;
+  uniform vec3 uFogColor;
   varying float vHeight;
   varying vec3 vWorld;
   ${SIMPLEX_GLSL}
@@ -31,6 +32,7 @@ export const MOUNTAIN_FRAGMENT = `
     float mistAmount = mix(0.35, 0.82, uDepth) + (1.0 - vHeight) * 0.3;
     vec3 col = mix(body, haze, clamp(mistAmount, 0.0, 1.0));
     col *= 1.0 - uNight * 0.55;
+    col = mix(col, uFogColor, 1.0 - smoothstep(0.05, 0.6, vHeight));
     gl_FragColor = vec4(col, 1.0);
   }
 `;
