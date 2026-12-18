@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { QualityLevel } from '@meadow-engine/core';
 
 export interface QualityPreset {
@@ -61,5 +62,15 @@ export interface CinemaShot {
   to: number;
   elevation: number;
   distance: number;
+  seconds: number;
+}
+
+/** An eased camera move from where the view is to a new place to look at. */
+export interface CameraFlight {
+  fromTarget: THREE.Vector3;
+  fromPosition: THREE.Vector3;
+  toOrbit: { azimuth: number; elevation: number; distance: number };
+  lift: number;
+  time: number;
   seconds: number;
 }

@@ -33,7 +33,8 @@ export class TourOverlayComponent {
       let frame = 0;
       const follow = () => {
         frame = view.requestAnimationFrame(follow);
-        this.marker.set(this.pointAt());
+        const next = this.pointAt();
+        if (next !== this.marker()) this.marker.set(next);
       };
       follow();
       destroyRef.onDestroy(() => view.cancelAnimationFrame(frame));
@@ -43,16 +44,16 @@ export class TourOverlayComponent {
   private pointAt(): { x: number; y: number } | null {
     const step = this.experienceContextService.tourStep();
     if (!step || this.experienceContextService.tourDone()) return null;
+    let point: { x: number; y: number } | null = null;
     if (step.anchor) {
-      const element = this.document.querySelector(step.anchor);
-      if (!element) return null;
-      const rect = element.getBoundingClientRect();
-      return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) };
+      const rect = this.document.querySelector(step.anchor)?.getBoundingClientRect();
+      if (rect) point = { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) };
+    } else {
+      const screen = this.experienceContextService.tourPoint();
+      if (screen?.visible) point = { x: Math.round(screen.x * 2) / 2, y: Math.round(screen.y * 2) / 2 };
     }
-    const point = this.experienceContextService.tourPoint();
-    if (!point?.visible) return null;
     const current = this.marker();
-    if (current && Math.abs(current.x - point.x) < 0.5 && Math.abs(current.y - point.y) < 0.5) return current;
-    return { x: point.x, y: point.y };
+    if (point && current && current.x === point.x && current.y === point.y) return current;
+    return point;
   }
 }

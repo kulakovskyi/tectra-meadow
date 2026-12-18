@@ -213,3 +213,9 @@ export const CINEMA_SHOTS: CinemaShot[] = [
   { x: 0, z: -4, lift: 3, from: -0.6, to: 0.5, elevation: 0.34, distance: 70, seconds: 20 },
 ];
 export const CINEMA_FOLLOW = 0.7;
+export const FLIGHT_MIN_SECONDS = 1.8;
+export const FLIGHT_MAX_SECONDS = 4.2;
+export const FLIGHT_SAMPLES = 24;
+export const FLIGHT_CLEARANCE = 1.6;
+export const CAMERA_FLOOR = 1.3;
+export const CAMERA_FLOOR_SOFTNESS = 0.8;

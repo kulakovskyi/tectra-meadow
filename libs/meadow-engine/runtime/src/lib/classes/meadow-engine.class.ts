@@ -100,6 +100,12 @@ import {
   PROP_MODELS,
   CINEMA_SHOTS,
   CINEMA_FOLLOW,
+  FLIGHT_MIN_SECONDS,
+  FLIGHT_MAX_SECONDS,
+  FLIGHT_SAMPLES,
+  FLIGHT_CLEARANCE,
+  CAMERA_FLOOR,
+  CAMERA_FLOOR_SOFTNESS,
   SMOKE,
   SPARKS,
   KIT_FLOWERS,
@@ -112,7 +118,8 @@ import {
 } from '../data/quality.data';
 import { GODRAYS_SHADER, GRADE_SHADER, SANITIZE_SHADER } from '../data/post-shader.data';
 import { raycastTerrain } from '../functions/terrain-ray.function';
-import { KitPlant, OrbitState, QualityPreset } from '../types/runtime.interface';
+import { CameraFlight, KitPlant, OrbitState, QualityPreset } from '../types/runtime.interface';
+import { orbitPosition } from '../functions/orbit.function';
 import { Animal } from './animal.class';
 import { DECIDUOUS, SEASONS } from '../data/season.data';
 import { SkyCycle } from './sky-cycle.class';
@@ -164,6 +171,7 @@ export class MeadowEngine {
   private cinemaTime = 0;
   private cinemaFlowed = false;
   private readonly rig = new THREE.Group();
+  private flight: CameraFlight | null = null;
   private readonly footprints = new Footprints();
   private planter?: Planter;
   private seeds!: Seeds;
@@ -397,10 +405,10 @@ export class MeadowEngine {
 
   screenPoint(world: THREE.Vector3): ScreenPoint {
     const projected = world.clone().project(this.camera);
-    const rect = this.canvas.getBoundingClientRect();
+    const size = this.renderer.getSize(new THREE.Vector2());
     return {
-      x: rect.left + ((projected.x + 1) / 2) * rect.width,
-      y: rect.top + ((1 - projected.y) / 2) * rect.height,
+      x: ((projected.x + 1) / 2) * size.x,
+      y: ((1 - projected.y) / 2) * size.y,
       visible: projected.z < 1 && Math.abs(projected.x) < 1.05 && Math.abs(projected.y) < 1.05,
     };
   }
@@ -417,6 +425,15 @@ export class MeadowEngine {
     this.orbitGoal.azimuth = this.orbit.azimuth + wrapAngle(toPoint - this.orbit.azimuth);
     this.orbitGoal.elevation = name === 'lake' ? 0.32 : name === 'campfire' ? 0.22 : 0.42;
     this.orbitGoal.distance = close;
+    const travel = this.target.distanceTo(this.targetGoal);
+    this.flight = {
+      fromTarget: this.target.clone(),
+      fromPosition: this.camera.position.clone(),
+      toOrbit: { ...this.orbitGoal },
+      lift: this.flightLift(this.camera.position, orbitPosition(this.targetGoal, this.orbitGoal), travel),
+      time: 0,
+      seconds: clamp(1.8 + travel / 22, FLIGHT_MIN_SECONDS, FLIGHT_MAX_SECONDS),
+    };
     this.idleTime = 0;
   }
 
@@ -818,6 +835,11 @@ export class MeadowEngine {
   };
 
   private readonly onPointerDown = (event: PointerEvent): void => {
+    if (this.flight) {
+      Object.assign(this.orbitGoal, this.orbit);
+      this.targetGoal.copy(this.target);
+      this.flight = null;
+    }
     if (this.mode === 'cinema') {
       this.exitCinema();
       return;
@@ -1193,6 +1215,23 @@ export class MeadowEngine {
       this.target.x = damp(this.target.x, this.targetGoal.x, CINEMA_FOLLOW, dt);
       this.target.y = damp(this.target.y, this.targetGoal.y, CINEMA_FOLLOW, dt);
       this.target.z = damp(this.target.z, this.targetGoal.z, CINEMA_FOLLOW, dt);
+    } else if (this.mode === 'explore' && this.flight) {
+      const flight = this.flight;
+      flight.time += dt;
+      const t = Math.min(1, flight.time / flight.seconds);
+      const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      this.target.lerpVectors(flight.fromTarget, this.targetGoal, ease);
+      const position = new THREE.Vector3().lerpVectors(flight.fromPosition, orbitPosition(this.targetGoal, flight.toOrbit), ease);
+      position.y += Math.pow(Math.sin(ease * Math.PI), 2) * flight.lift;
+      const offset = position.sub(this.target);
+      const distance = Math.max(offset.length(), 0.5);
+      this.orbit.distance = distance;
+      this.orbit.elevation = Math.asin(clamp(offset.y / distance, -0.99, 0.99));
+      this.orbit.azimuth += wrapAngle(Math.atan2(offset.x, offset.z) - this.orbit.azimuth);
+      if (t >= 1) {
+        Object.assign(this.orbit, flight.toOrbit);
+        this.flight = null;
+      }
     } else if (this.mode === 'explore') {
       this.idleTime += dt;
       if (this.idleTime > 9) this.orbitGoal.azimuth += dt * 0.025;
@@ -1210,8 +1249,8 @@ export class MeadowEngine {
       Math.cos(azimuth) * Math.cos(elevation),
     ).multiplyScalar(distance);
     const position = this.target.clone().add(offset);
-    const ground = groundHeight(position.x, position.z);
-    position.y = Math.max(position.y, ground + 1.3);
+    const floor = groundHeight(position.x, position.z) + CAMERA_FLOOR;
+    position.y = floor + CAMERA_FLOOR_SOFTNESS * Math.log1p(Math.exp((position.y - floor) / CAMERA_FLOOR_SOFTNESS));
     this.camera.position.copy(position);
     this.camera.lookAt(this.target);
   }
@@ -1282,6 +1321,18 @@ export class MeadowEngine {
     }
     const view = this.renderer.xr.getCamera().getWorldDirection(new THREE.Vector3());
     return { x, y, heading: Math.atan2(-view.x, -view.z) };
+  }
+
+  private flightLift(from: THREE.Vector3, to: THREE.Vector3, travel: number): number {
+    let lift = Math.min(8, travel * 0.15);
+    for (let i = 1; i < FLIGHT_SAMPLES; i++) {
+      const along = i / FLIGHT_SAMPLES;
+      const point = new THREE.Vector3().lerpVectors(from, to, along);
+      const shape = Math.pow(Math.sin(along * Math.PI), 2);
+      const deficit = groundHeight(point.x, point.z) + FLIGHT_CLEARANCE - point.y;
+      if (deficit > 0 && shape > 0.05) lift = Math.max(lift, deficit / shape);
+    }
+    return Math.min(lift, 12);
   }
 
   private blocked(x: number, z: number): boolean {
