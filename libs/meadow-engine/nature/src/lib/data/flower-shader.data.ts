@@ -37,17 +37,17 @@ export const FLOWER_VERTEX = `
     vec2 bend = windField(base, aParams.w, gust);
     float amount = min(length(bend), 1.2);
     vec2 dir = amount > 0.0001 ? normalize(bend) : vec2(0.0, 1.0);
-    vec2 lean = dir * amount * h * 0.7;
+    vec2 lean = dir * amount * h * 0.32;
     vec3 local;
     if (aPart < 0.5) {
-      local = stemPoint(position.y * 0.98, h, lean) + vec3(position.x, 0.0, position.z) * 0.024 * fade;
+      local = stemPoint(position.y, h, lean) + vec3(position.x, 0.0, position.z) * (0.016 - 0.005 * position.y) * fade;
     } else {
       float size = aParams.y * fade;
       float c = cos(aParams.z);
       float s = sin(aParams.z);
       vec3 head = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c) * size;
       vec3 tiltAxis = normalize(vec3(dir.y, 0.0, -dir.x));
-      float tilt = 0.25 + amount * 0.45 + (aParams.w - 0.5) * 0.4;
+      float tilt = 0.3 + amount * 0.2 + (aParams.w - 0.5) * 0.7;
       head = rotateAxis(head, tiltAxis, -tilt);
       local = stemPoint(1.0, h, lean) + head;
     }
@@ -74,19 +74,23 @@ export const FLOWER_FRAGMENT = `
   #include <fog_pars_fragment>
   void main() {
     vec3 albedo;
+    vec3 green = mix(uGrassRoot, uGrassTip, 0.45);
     if (vPart < 0.5) {
-      albedo = mix(uGrassRoot, uGrassTip, 0.45) * 0.9;
+      albedo = mix(green * 0.85, green * 1.15, vUv.y);
     } else if (vPart < 1.5) {
       float v = vUv.y;
       float halfWidth = 0.5 * pow(sin(3.14159 * clamp(v * 0.92 + 0.06, 0.0, 1.0)), 0.65);
       if (abs(vUv.x - 0.5) > halfWidth) discard;
       float vein = 1.0 - 0.12 * smoothstep(0.06, 0.0, abs(vUv.x - 0.5));
       albedo = vColor * (0.72 + 0.28 * smoothstep(0.0, 0.8, v)) * vein;
-    } else {
+      if (!gl_FrontFacing) albedo *= 0.8;
+    } else if (vPart < 2.5) {
       albedo = mix(vec3(0.95, 0.62, 0.12), vec3(1.0, 0.84, 0.3), vUv.y);
+    } else {
+      albedo = green * 0.9;
     }
-    float shade = treeShadow(vWorld.xz);
-    float lift = vPart < 0.5 ? 0.6 : 0.8 + 0.25 * vFacing;
+    float shade = treeShadow(vWorld.xz) * cloudShadow(vWorld.xz);
+    float lift = vPart < 0.5 || vPart > 2.5 ? 0.75 : 0.8 + 0.25 * vFacing;
     vec3 color = albedo * (uAmbient + uSunColor * 0.75 * shade * lift);
     gl_FragColor = vec4(color, 1.0);
     #include <fog_fragment>

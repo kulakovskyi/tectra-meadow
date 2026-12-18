@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createRng, LAKE, pick, range } from '@meadow-engine/core';
-import { FLOWER_COLORS, PETAL_ROWS, PETAL_WIDTH, PETALS, STEM_SEGMENTS } from '../data/flower.data';
+import { FLOWER_COLORS, PETAL_ROWS, PETAL_WIDTH, PETALS, STEM_SEGMENTS, STEM_SIDES } from '../data/flower.data';
 import { FLOWER_FRAGMENT, FLOWER_VERTEX } from '../data/flower-shader.data';
 import { NatureContext } from '../types/nature.interface';
 
@@ -64,16 +64,21 @@ export class FlowerField {
       parts.push(part);
       return positions.length / 3 - 1;
     };
-    for (const angle of [0, Math.PI / 2]) {
-      const cx = Math.cos(angle);
-      const cz = Math.sin(angle);
-      const rows: number[][] = [];
-      for (let i = 0; i <= STEM_SEGMENTS; i++) {
-        const t = i / STEM_SEGMENTS;
-        rows.push([vertex(-cx, t, -cz, 0, t, 0), vertex(cx, t, cz, 1, t, 0)]);
+    const rings: number[][] = [];
+    for (let i = 0; i <= STEM_SEGMENTS; i++) {
+      const t = i / STEM_SEGMENTS;
+      const ring: number[] = [];
+      for (let k = 0; k < STEM_SIDES; k++) {
+        const angle = (k / STEM_SIDES) * Math.PI * 2;
+        ring.push(vertex(Math.cos(angle), t, Math.sin(angle), k / STEM_SIDES, t, 0));
       }
-      for (let i = 0; i < STEM_SEGMENTS; i++)
-        indices.push(rows[i][0], rows[i][1], rows[i + 1][1], rows[i][0], rows[i + 1][1], rows[i + 1][0]);
+      rings.push(ring);
+    }
+    for (let i = 0; i < STEM_SEGMENTS; i++) {
+      for (let k = 0; k < STEM_SIDES; k++) {
+        const next = (k + 1) % STEM_SIDES;
+        indices.push(rings[i][k], rings[i + 1][k], rings[i][next], rings[i][next], rings[i + 1][k], rings[i + 1][next]);
+      }
     }
     for (let k = 0; k < PETALS; k++) {
       const angle = (k / PETALS) * Math.PI * 2;
@@ -92,6 +97,13 @@ export class FlowerField {
       for (let i = 0; i < rows.length - 1; i++)
         indices.push(rows[i][0], rows[i][1], rows[i + 1][1], rows[i][0], rows[i + 1][1], rows[i + 1][0]);
     }
+    const sepalTip = vertex(0, -0.12, 0, 0.5, 0, 3);
+    const sepal: number[] = [];
+    for (let k = 0; k < 5; k++) {
+      const angle = (k / 5) * Math.PI * 2;
+      sepal.push(vertex(Math.cos(angle) * 0.15, 0.02, Math.sin(angle) * 0.15, 0.5, 1, 3));
+    }
+    for (let k = 0; k < 5; k++) indices.push(sepalTip, sepal[(k + 1) % 5], sepal[k]);
     const top = vertex(0, 0.09, 0, 0.5, 1, 2);
     const ring: number[] = [];
     for (let k = 0; k < 7; k++) {

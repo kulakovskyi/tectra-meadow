@@ -33,6 +33,7 @@ import {
   FlowerField,
   GrassField,
   Lake,
+  Grove,
   Mountains,
   NatureContext,
   SharedUniforms,
@@ -289,7 +290,7 @@ export class MeadowEngine {
   }
 
   private buildLand(): void {
-    this.terrain = new Terrain();
+    this.terrain = new Terrain(this.uniforms);
     this.scene.add(this.terrain.mesh);
     this.sky = new SkyCycle(this.renderer, this.scene, this.uniforms);
   }
@@ -300,7 +301,7 @@ export class MeadowEngine {
       {
         count: QUALITY_PRESETS.high.nearGrass,
         tile: NEAR_TILE,
-        fadeStart: NEAR_TILE * 0.32,
+        fadeStart: NEAR_TILE * 0.4,
         fadeInner: 0,
         height: [0.42, 0.95],
         width: [0.06, 0.1],
@@ -312,11 +313,13 @@ export class MeadowEngine {
       {
         count: QUALITY_PRESETS.high.midGrass,
         tile: MID_TILE,
-        fadeStart: MID_TILE * 0.34,
-        fadeInner: NEAR_TILE * 0.34,
-        height: [0.45, 0.9],
-        width: [0.07, 0.11],
-        softRoot: 0.7,
+        fadeStart: MID_TILE * 0.3,
+        fadeInner: NEAR_TILE * 0.42,
+        height: [0.2, 0.38],
+        width: [0.11, 0.17],
+        softRoot: 1,
+        flatten: 0.5,
+        taper: 0.4,
         tuft: MID_TUFT,
         segments: 3,
       },
@@ -338,7 +341,7 @@ export class MeadowEngine {
 
   private buildSky(): void {
     this.skyDome = new SkyDome(this.uniforms);
-    this.scene.add(this.skyDome.mesh, new Mountains(this.uniforms).group, new Lake(this.context()).mesh);
+    this.scene.add(this.skyDome.mesh, new Mountains(this.uniforms).group, new Grove().group, new Lake(this.context()).mesh);
   }
 
   private buildFauna(): void {
@@ -541,7 +544,6 @@ export class MeadowEngine {
     this.updateUniformArrays();
     this.sky.update(this.hour, this.mode === 'walk' ? this.camera.position : this.target);
     this.updateTreeShadow();
-    this.terrain.grassColor.value.copy(this.uniforms.uGrassRoot.value).lerp(this.uniforms.uGrassTip.value, 0.88).multiplyScalar(1.06);
     this.skyDome.follow(this.camera);
     this.nearGrass.update(this.camera);
     this.midGrass.update(this.camera);

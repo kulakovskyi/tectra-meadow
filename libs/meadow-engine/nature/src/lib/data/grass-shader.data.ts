@@ -18,6 +18,21 @@ export const LIGHT_GLSL = `
   uniform vec3 uGrassRoot;
   uniform vec3 uGrassTip;
   uniform vec4 uTreeShadow;
+  uniform float uTime;
+  uniform vec2 uWindDir;
+  uniform float uWindStrength;
+  vec3 meadowTint(vec2 xz) {
+    float broad = snoise(xz * 0.011) * 0.5 + 0.5;
+    float patches = snoise(xz * 0.043 + 7.3) * 0.5 + 0.5;
+    vec3 tint = mix(vec3(0.74, 1.0, 0.7), vec3(1.06, 1.06, 0.8), smoothstep(0.28, 0.72, broad));
+    tint = mix(tint, vec3(1.2, 1.04, 0.62), smoothstep(0.64, 0.86, patches) * 0.75);
+    return mix(tint, vec3(0.66, 0.9, 0.66), smoothstep(0.7, 0.2, patches) * 0.35);
+  }
+  float cloudShadow(vec2 xz) {
+    vec2 p = xz * 0.0045 - uWindDir * uTime * 0.014;
+    float cover = snoise(p) * 0.65 + snoise(p * 2.3 + 3.1) * 0.35;
+    return mix(1.0, 0.42, smoothstep(0.12, 0.5, cover) * (1.0 - uNight));
+  }
   float treeShadow(vec2 xz) {
     vec2 d = xz - uTreeShadow.xy;
     float shape = length(d) + snoise(xz * 0.35) * 1.2;
@@ -35,6 +50,8 @@ export const GRASS_VERTEX = `
   uniform float uFadeInner;
   uniform float uWaterLevel;
   uniform float uSoftRoot;
+  uniform float uFlatten;
+  uniform float uTaper;
   varying float vT;
   varying float vSeed;
   varying float vGust;
@@ -56,14 +73,15 @@ export const GRASS_VERTEX = `
     fade *= smoothstep(uWaterLevel + 0.05, uWaterLevel + 0.5, ground);
     fade *= obstacleMask(base);
     float clump = snoise(base * 0.045) * 0.5 + 0.5;
-    float h = aParams.x * aTuft.z * fade * (0.62 + clump * 0.6);
+    float flatten = mix(1.0, 1.0 - uFlatten, smoothstep(uFadeInner, uTile * 0.42, d));
+    float h = aParams.x * aTuft.z * fade * flatten * (0.62 + clump * 0.6);
     float t = position.y;
     float gust;
     vec2 bend = windField(base, fract(aParams.w + aTuft.z), gust);
     float amount = min(length(bend), 1.35);
     vec2 bendDir = amount > 0.0001 ? normalize(bend) : vec2(0.0, 1.0);
     vec2 across = vec2(cos(aParams.z + aTuft.w), sin(aParams.z + aTuft.w));
-    float width = aParams.y * (1.0 - t * t * 0.78) * (1.0 + d * 0.012);
+    float width = aParams.y * (1.0 - pow(t, 1.6) * uTaper) * (1.0 + d * 0.012);
     float curve = t * t;
     vec3 local;
     local.xz = across * position.x * width + bendDir * curve * amount * h * 0.92;
@@ -94,19 +112,19 @@ export const GRASS_FRAGMENT = `
   void main() {
     vec3 N = normalize(vNormalW);
     if (!gl_FrontFacing) N = -N;
+    N = normalize(N + vec3(0.0, 0.55, 0.0));
     vec3 V = normalize(cameraPosition - vWorld);
     float variation = fract(vSeed * 13.7);
-    float dry = smoothstep(0.35, 0.95, snoise(vWorld.xz * 0.02) * 0.5 + 0.5);
-    vec3 tip = mix(uGrassTip, uGrassTip * vec3(1.2, 1.1, 0.7), dry * 0.4 + variation * 0.1);
+    vec3 tip = uGrassTip * meadowTint(vWorld.xz) * (0.94 + variation * 0.12);
     vec3 albedo = mix(mix(uGrassRoot, tip, uSoftRoot * 0.55), tip, smoothstep(0.0, 0.95, vT));
     albedo *= 0.82 + variation * 0.34;
-    float ao = mix(mix(0.32, 0.82, uSoftRoot), 1.0, smoothstep(0.0, 0.75, vT));
-    float shade = treeShadow(vWorld.xz);
-    float diffuse = max(dot(N, uSunDir), 0.0) * 0.6 + 0.4;
+    float ao = mix(mix(0.45, 0.82, uSoftRoot), 1.0, smoothstep(0.0, 0.7, vT));
+    float shade = treeShadow(vWorld.xz) * cloudShadow(vWorld.xz);
+    float diffuse = max(dot(N, uSunDir), 0.0) * 0.5 + 0.5;
     float back = pow(max(dot(V, -uSunDir), 0.0), 3.0) * smoothstep(0.2, 1.0, vT);
     vec3 color = albedo * (uAmbient + uSunColor * diffuse * shade) * ao;
     color += albedo * uSunColor * back * 1.4 * shade;
-    color += albedo * vGust * 0.22 * vT * (1.0 - uNight * 0.8);
+    color += albedo * vGust * 0.5 * vT * vT * (1.0 - uNight * 0.8);
     gl_FragColor = vec4(color, 1.0);
     #include <fog_fragment>
   }

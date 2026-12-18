@@ -31,6 +31,8 @@ export interface GrassLayerOptions {
   height: [number, number];
   width: [number, number];
   softRoot?: number;
+  flatten?: number;
+  taper?: number;
   tuft?: number;
   segments?: number;
 }

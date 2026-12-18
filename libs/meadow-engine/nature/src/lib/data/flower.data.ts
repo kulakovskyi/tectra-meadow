@@ -3,3 +3,4 @@ export const PETALS = 6;
 export const PETAL_ROWS = [0.06, 0.3, 0.52];
 export const PETAL_WIDTH = 0.3;
 export const STEM_SEGMENTS = 4;
+export const STEM_SIDES = 5;

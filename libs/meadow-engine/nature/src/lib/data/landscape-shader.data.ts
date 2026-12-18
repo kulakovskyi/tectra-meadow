@@ -1,5 +1,5 @@
 import { SIMPLEX_GLSL, WIND_GLSL } from '@meadow-engine/core';
-import { HEIGHT_GLSL } from './grass-shader.data';
+import { HEIGHT_GLSL, LIGHT_GLSL } from './grass-shader.data';
 import { SKY_FUNCTION_GLSL } from './sky-shader.data';
 
 export const MOUNTAIN_VERTEX = `
@@ -93,4 +93,47 @@ export const WATER_FRAGMENT = `
     gl_FragColor = vec4(col, alpha);
     #include <fog_fragment>
   }
+`;
+
+export const CARPET_VERTEX_PARS = `
+  attribute float aGrass;
+  varying float vGrass;
+  varying vec3 vCarpetWorld;
+  varying vec3 vCarpetNormal;
+`;
+
+export const CARPET_VERTEX = `
+  vGrass = aGrass;
+  vCarpetWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  vCarpetNormal = normalize(mat3(modelMatrix) * objectNormal);
+`;
+
+export const CARPET_FRAGMENT_PARS = `
+  varying float vGrass;
+  varying vec3 vCarpetWorld;
+  varying vec3 vCarpetNormal;
+  ${SIMPLEX_GLSL}
+  ${LIGHT_GLSL}
+  vec3 grassCarpet(vec3 world, vec3 normal) {
+    vec3 tip = uGrassTip * meadowTint(world.xz);
+    float streak = snoise(vec2(world.x * 1.7 + world.z * 0.4, world.z * 0.35)) * 0.5 + 0.5;
+    float clumps = snoise(world.xz * 0.21) * 0.5 + 0.5;
+    float wave = smoothstep(-0.2, 0.9, snoise(world.xz * 0.028 - uWindDir * uTime * 0.55));
+    float tone = 0.8 + 0.12 * streak + 0.1 * clumps;
+    vec3 albedo = mix(uGrassRoot, tip, 0.66 + 0.12 * clumps) * tone;
+    vec3 N = normalize(normal);
+    vec3 V = normalize(cameraPosition - world);
+    float shade = treeShadow(world.xz) * cloudShadow(world.xz);
+    float diffuse = max(dot(N, uSunDir), 0.0) * 0.45 + 0.55;
+    float back = pow(max(dot(V, -uSunDir), 0.0), 3.0);
+    vec3 color = albedo * (uAmbient + uSunColor * diffuse * shade);
+    color += albedo * uSunColor * back * 0.7 * shade;
+    color += albedo * wave * 0.3 * min(uWindStrength, 1.3) * (1.0 - uNight * 0.8);
+    return color;
+  }
+`;
+
+export const CARPET_FRAGMENT = `
+  outgoingLight = mix(outgoingLight, grassCarpet(vCarpetWorld, vCarpetNormal), clamp(vGrass * 1.15, 0.0, 1.0));
+  #include <opaque_fragment>
 `;

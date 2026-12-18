@@ -6,6 +6,8 @@ export const HEIGHTMAP_SEGMENTS = 256;
 export const HILL = { x: -6, z: -36, radius: 48, height: 8.5 };
 export const TREE: Circle = { x: -6, z: -36, radius: 1.6 };
 export const LAKE = { x: 40, z: 4, radius: 26, level: -0.4, bottom: -3.4 };
+export const DRY_FLOOR = LAKE.level + 1.2;
+export const DRY_SOFTNESS = 1.4;
 
 export const BOULDERS: Placement[] = [
   { x: 22, z: -12, scale: 2.1, rotation: 0.4 },

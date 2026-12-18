@@ -17,6 +17,7 @@ export * from './lib/classes/sky-dome.class';
 export * from './lib/classes/mountains.class';
 export * from './lib/classes/lake.class';
 export * from './lib/classes/blossom-tree.class';
+export * from './lib/classes/grove.class';
 export * from './lib/classes/falling-petals.class';
 export * from './lib/classes/butterflies.class';
 export * from './lib/classes/fireflies.class';

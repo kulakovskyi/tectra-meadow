@@ -59,10 +59,11 @@
 
 Everything you see except three models is generated in code at start-up — no textures to download, no baked scenes.
 
-- **Grass** — two instanced layers that travel with the camera in a wrapping tile: single curved blades up close, tufts of five thin blades further away. Height comes from a half-float heightmap texture; bending, gusts, the cursor and obstacles are one wind field evaluated in the vertex shader.
-- **Flowers** — six-petal cups on curved stems, swaying with the same wind.
+- **Grass** — two instanced layers that travel with the camera in a wrapping tile: single curved blades up close, a low, soft fuzz of five-blade tufts further away that lies lower with distance. The ground under them is shaded with the same colour, light and wind waves as the blades, so the meadow runs unbroken to the mountains. Height comes from a half-float heightmap texture; bending, gusts, the cursor and obstacles are one wind field evaluated in the vertex shader.
+- **Flowers** — six-petal cups with a sepal on thin round stems, swaying with the same wind.
 - **Tree** — a recursive branch generator ends every branch in sprigs; blossoms and leaves grow on those sprigs, and wood and foliage share one sway function so nothing floats.
 - **Sky** — a single shader: gradient, sun and moon discs, drifting clouds, stars; the sun drives the directional light, the hemisphere light, fog and a PMREM environment.
+- **Light and depth** — broad patches of lush, lime and golden grass, cloud shadows drifting with the wind, and groves of round trees on the plains around the hill.
 - **Life** — butterflies, birds, falling petals and fireflies are instanced sprites; the fox is a rigged glTF model with an `AnimationMixer`.
 - **Post** — MSAA, a NaN-safe clamp, bloom and a colour grade with vignette and film grain.
 - **Quality** — three presets; the engine steps down by itself when the frame rate drops.

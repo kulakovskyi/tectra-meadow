@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { fbm2, HEIGHTMAP_SEGMENTS, LAKE, smoothstep, terrainHeight, WORLD_SIZE } from '@meadow-engine/core';
+import { CARPET_FRAGMENT, CARPET_FRAGMENT_PARS, CARPET_VERTEX, CARPET_VERTEX_PARS } from '../data/landscape-shader.data';
+import { SharedUniforms } from '../types/nature.interface';
 
-/** Ground mesh of the meadow and the height map that grass, flowers and water sample in their shaders. */
+/** Ground mesh of the meadow, shaded like grass where grass grows, and the height map that grass, flowers and water sample. */
 export class Terrain {
   readonly mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
   readonly heightMap: THREE.DataTexture;
-  readonly grassColor = { value: new THREE.Color('#6f9a3c') };
-
-  constructor() {
+  constructor(uniforms: SharedUniforms) {
     const segments = HEIGHTMAP_SEGMENTS;
     const size = segments + 1;
     const geometry = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, segments, segments);
@@ -46,16 +46,13 @@ export class Terrain {
     geometry.computeVertexNormals();
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, envMapIntensity: 0.35 });
     material.onBeforeCompile = (shader) => {
-      shader.uniforms['uGroundGrass'] = this.grassColor;
+      Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float aGrass;\nvarying float vGrass;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrass = aGrass;');
+        .replace('#include <common>', `#include <common>\n${CARPET_VERTEX_PARS}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\n${CARPET_VERTEX}`);
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 uGroundGrass;\nvarying float vGrass;')
-        .replace(
-          '#include <color_fragment>',
-          '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uGroundGrass * (0.9 + vGrass * 0.12), clamp(vGrass * 1.15, 0.0, 1.0));',
-        );
+        .replace('#include <common>', `#include <common>\n${CARPET_FRAGMENT_PARS}`)
+        .replace('#include <opaque_fragment>', CARPET_FRAGMENT);
     };
     this.mesh = new THREE.Mesh(geometry, material);
     this.mesh.receiveShadow = true;

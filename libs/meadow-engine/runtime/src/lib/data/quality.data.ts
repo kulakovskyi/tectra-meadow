@@ -2,21 +2,30 @@ import { QualityLevel } from '@meadow-engine/core';
 import { QualityPreset } from '../types/runtime.interface';
 
 export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
-  high: { level: 'high', pixelRatio: 1.75, nearGrass: 240000, midGrass: 110000, flowers: 9000, leaves: 24000, shadowMap: 2048, samples: 4 },
+  high: {
+    level: 'high',
+    pixelRatio: 1.75,
+    nearGrass: 340000,
+    midGrass: 110000,
+    flowers: 13000,
+    leaves: 24000,
+    shadowMap: 2048,
+    samples: 4,
+  },
   medium: {
     level: 'medium',
     pixelRatio: 1.25,
-    nearGrass: 130000,
+    nearGrass: 190000,
     midGrass: 80000,
-    flowers: 5000,
+    flowers: 7500,
     leaves: 16000,
     shadowMap: 1024,
     samples: 4,
   },
-  low: { level: 'low', pixelRatio: 1, nearGrass: 60000, midGrass: 22000, flowers: 2500, leaves: 9000, shadowMap: 0, samples: 0 },
+  low: { level: 'low', pixelRatio: 1, nearGrass: 90000, midGrass: 22000, flowers: 3800, leaves: 9000, shadowMap: 0, samples: 0 },
 };
 
-export const NEAR_TILE = 70;
+export const NEAR_TILE = 86;
 export const MID_TUFT = 5;
 export const MID_TILE = 230;
 export const START_HOUR = 17.6;

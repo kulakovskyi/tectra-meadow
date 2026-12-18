@@ -40,6 +40,8 @@ export class GrassField {
         uFadeStart: { value: options.fadeStart },
         uFadeInner: { value: options.fadeInner },
         uSoftRoot: { value: options.softRoot ?? 0 },
+        uFlatten: { value: options.flatten ?? 0 },
+        uTaper: { value: options.taper ?? 0.97 },
         uWaterLevel: { value: LAKE.level },
       },
       vertexShader: GRASS_VERTEX,
@@ -65,19 +67,15 @@ export class GrassField {
       const radius = blades === 1 ? 0 : range(rng, 0.08, TUFT_RADIUS);
       const tuft = [Math.cos(angle) * radius, Math.sin(angle) * radius, blades === 1 ? 1 : range(rng, 0.65, 1.15), range(rng, -1.2, 1.2)];
       const start = positions.length / 3;
-      for (let i = 0; i < segments; i++) {
+      for (let i = 0; i <= segments; i++) {
         const t = i / segments;
         positions.push(-0.5, t, 0, 0.5, t, 0);
         tufts.push(...tuft, ...tuft);
       }
-      positions.push(0, 1, 0);
-      tufts.push(...tuft);
-      for (let i = 0; i < segments - 1; i++) {
+      for (let i = 0; i < segments; i++) {
         const a = start + i * 2;
         indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
       }
-      const last = start + (segments - 1) * 2;
-      indices.push(last, last + 1, start + segments * 2);
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
