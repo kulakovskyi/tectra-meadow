@@ -145,7 +145,8 @@ export const CARPET_FRAGMENT_PARS = `
     vec3 color = albedo * (uAmbient + uSunColor * diffuse * shade);
     color += albedo * uSunColor * back * 0.7 * shade;
     color += albedo * wave * 0.12 * min(uWindStrength, 1.3) * (1.0 - uNight * 0.8);
-    return color * (1.0 - uRain * 0.2);
+    vec3 snow = vec3(0.9, 0.93, 1.0) * (0.85 + 0.15 * streak) * (uAmbient * 1.25 + uSunColor * diffuse * shade * 0.95);
+    return mix(color * (1.0 - uRain * 0.2), snow, uSnow * 0.95);
   }
 `;
 
@@ -153,6 +154,7 @@ export const CARPET_FRAGMENT = `
   float onPath = 1.0 - smoothstep(${(PATH_HALF_WIDTH * 0.75).toFixed(2)}, ${(PATH_HALF_WIDTH * 1.6).toFixed(2)}, pathDistance(vCarpetWorld.xz) + snoise(vCarpetWorld.xz * 0.9) * 0.18);
   outgoingLight = mix(outgoingLight, grassCarpet(vCarpetWorld, vCarpetNormal), clamp(vGrass * 1.15, 0.0, 1.0) * (1.0 - onPath));
   vec3 trodden = vec3(0.36, 0.27, 0.16) * (0.85 + 0.15 * snoise(vCarpetWorld.xz * 2.3));
+  trodden = mix(trodden, vec3(0.8, 0.83, 0.88), uSnow * 0.85);
   outgoingLight = mix(outgoingLight, trodden * (uAmbient + uSunColor * (max(dot(normalize(vCarpetNormal), uSunDir), 0.0) * 0.5 + 0.5) * treeShadow(vCarpetWorld.xz) * cloudShadow(vCarpetWorld.xz)), onPath);
   #include <opaque_fragment>
 `;

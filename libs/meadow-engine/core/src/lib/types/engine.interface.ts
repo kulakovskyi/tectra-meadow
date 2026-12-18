@@ -20,6 +20,8 @@ export type InteractionKind = 'touch' | 'gust' | 'drag' | 'walk' | 'pet';
 
 export type WeatherKind = 'clear' | 'rain' | 'mist';
 
+export type SeasonKind = 'spring' | 'summer' | 'autumn' | 'winter';
+
 export interface SoundState {
   wind: number;
   rain: number;

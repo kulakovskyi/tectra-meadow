@@ -21,6 +21,7 @@ import {
   smoothstep,
   terrainHeight,
   TREE,
+  SeasonKind,
   ViewMode,
   WeatherKind,
 } from '@meadow-engine/core';
@@ -82,6 +83,7 @@ import { GRADE_SHADER, SANITIZE_SHADER } from '../data/post-shader.data';
 import { raycastTerrain } from '../functions/terrain-ray.function';
 import { KitPlant, OrbitState, QualityPreset } from '../types/runtime.interface';
 import { Animal } from './animal.class';
+import { DECIDUOUS, SEASONS } from '../data/season.data';
 import { SkyCycle } from './sky-cycle.class';
 
 /** The meadow: renders the world, runs the day, the wind and the animals, and turns pointer, keys and touch into interaction. */
@@ -112,6 +114,9 @@ export class MeadowEngine {
   private rainLevel = 0;
   private mistLevel = 0;
   private rainbowTimer = 0;
+  private season: SeasonKind = 'spring';
+  private readonly petalTint = { value: new THREE.Color(PETAL_TINT) };
+  private readonly seasonColor = new THREE.Color();
   private tree!: KitBlossomTree;
   private petalShape!: { geometry: THREE.BufferGeometry; material: THREE.Material };
   private petals!: FallingPetals;
@@ -177,6 +182,8 @@ export class MeadowEngine {
       },
       uRain: { value: 0 },
       uMist: { value: 0 },
+      uSeasonTint: { value: new THREE.Color(1, 1, 1) },
+      uSnow: { value: 0 },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) },
       uSunColor: { value: new THREE.Color() },
       uAmbient: { value: new THREE.Color() },
@@ -256,6 +263,14 @@ export class MeadowEngine {
   setWeather(kind: WeatherKind): void {
     if (this.weather === 'rain' && kind !== 'rain' && this.sky.elevation > 2) this.rainbowTimer = RAINBOW_SECONDS;
     this.weather = kind;
+  }
+
+  setSeason(kind: SeasonKind): void {
+    this.season = kind;
+    const look = SEASONS[kind];
+    if (this.forest) for (const tint of this.forest.foliage) tint.material.visible = !(look.bare && DECIDUOUS.includes(tint.kind));
+    if (this.petals) this.petals.mesh.visible = look.falling !== null;
+    this.applyQuality();
   }
 
   setSound(enabled: boolean): void {
@@ -441,7 +456,7 @@ export class MeadowEngine {
     material.color.set('#ffffff');
     material.emissive.set('#3a1c24');
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uFoliageTint: { value: new THREE.Color(PETAL_TINT) }, uFoliageMix: { value: 1 } });
+      Object.assign(shader.uniforms, { uFoliageTint: this.petalTint, uFoliageMix: { value: 1 } });
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${FOLIAGE_TINT_PARS}`)
         .replace('#include <map_fragment>', FOLIAGE_TINT_FRAGMENT);
@@ -528,7 +543,7 @@ export class MeadowEngine {
     if (this.midGrass) this.midGrass.mesh.geometry.instanceCount = this.preset.midGrass;
     for (const { field, plant } of this.plants) {
       field.mesh.geometry.instanceCount = plant.share
-        ? Math.round(plant.share * this.preset.flowers)
+        ? Math.round(plant.share * this.preset.flowers * SEASONS[this.season].flowers)
         : Math.round((plant.count ?? 0) * this.preset.clumps);
     }
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.preset.pixelRatio));
@@ -646,6 +661,22 @@ export class MeadowEngine {
     if (hit) this.gustAt(hit.x, hit.z, 1);
   };
 
+  private updateSeason(dt: number): void {
+    const look = SEASONS[this.season];
+    const tint = this.uniforms.uSeasonTint.value;
+    tint.setRGB(damp(tint.r, look.grass[0], 1.2, dt), damp(tint.g, look.grass[1], 1.2, dt), damp(tint.b, look.grass[2], 1.2, dt));
+    this.uniforms.uSnow.value = damp(this.uniforms.uSnow.value, look.snow, 1.2, dt);
+    const blend = 1 - Math.exp(-1.5 * dt);
+    this.tree.crownTint.value.lerp(this.seasonColor.set(look.crown), blend);
+    this.tree.crownMix.value = damp(this.tree.crownMix.value, look.crownMix, 1.5, dt);
+    this.tree.crown.visible = look.crownVisible || this.uniforms.uSnow.value < 0.4;
+    if (look.falling) this.petalTint.value.lerp(this.seasonColor.set(look.falling), blend);
+    this.forest?.foliage.forEach((foliage, index) => {
+      foliage.tint.value.lerp(this.seasonColor.set(look.foliage[index % look.foliage.length]), blend);
+      foliage.mix.value = damp(foliage.mix.value, look.foliageMix, 1.5, dt);
+    });
+  }
+
   private updateWeather(dt: number): void {
     const h = this.hour;
     const dawn = smoothstep(4.6, 5.6, h) * (1 - smoothstep(7.4, 8.8, h)) * 0.75;
@@ -707,7 +738,8 @@ export class MeadowEngine {
     this.updateUniformArrays();
     this.updateWeather(dt);
     this.sky.update(this.hour, this.mode === 'walk' ? this.camera.position : this.target, this.rainLevel, this.mistLevel);
-    this.rain.update(this.camera, this.rainLevel);
+    this.updateSeason(dt);
+    this.rain.update(this.camera, this.rainLevel, this.uniforms.uSnow.value);
     this.rainbowTimer = Math.max(0, this.rainbowTimer - dt);
     const rainbow =
       smoothstep(0, 4, RAINBOW_SECONDS - this.rainbowTimer) *
@@ -732,13 +764,13 @@ export class MeadowEngine {
       gusts: this.gusts.map((g) => ({ x: g.x, z: g.z, age: this.time - g.start, strength: g.strength })).filter((g) => g.age < 5),
     };
     this.petals.update(frame);
-    this.butterflies.update(frame);
+    this.butterflies.update({ ...frame, night: Math.max(frame.night, this.uniforms.uSnow.value) });
     this.fireflies.update(frame);
     this.birds.update(frame);
     for (const animal of this.animals) animal.update(dt, this.mode === 'walk' ? this.walker : null);
 
     this.sound.update({
-      rain: this.rainLevel,
+      rain: this.rainLevel * (1 - this.uniforms.uSnow.value),
       wind: this.uniforms.uWindStrength.value * 0.75 + this.gustLevel() * 0.4,
       night: this.sky.night,
       walking: this.mode === 'walk' && this.isMoving(),

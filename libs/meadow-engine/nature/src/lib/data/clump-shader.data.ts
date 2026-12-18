@@ -73,7 +73,8 @@ const CLUMP_LIGHT = `
     color += glow * uSunColor * through * t * shade * (1.0 - uNight);
     vec3 H = normalize(uSunDir + V);
     color += uSunColor * pow(max(dot(N, H), 0.0), 28.0) * (0.14 + uRain * 0.45) * t * shade * (1.0 - uNight);
-    return color * (1.0 - uRain * 0.16);
+    vec3 snow = vec3(0.9, 0.93, 1.0) * (uAmbient * 1.2 + uSunColor * diffuse * shade * 0.9);
+    return mix(color * (1.0 - uRain * 0.16), snow, uSnow * smoothstep(0.2, 0.9, t) * 0.8);
   }
 `;
 

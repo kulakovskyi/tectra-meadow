@@ -22,6 +22,9 @@ export class KitBlossomTree {
   readonly clusters: THREE.Sphere[] = [];
   readonly canopyCenter = new THREE.Vector3();
   readonly canopyRadius: number;
+  readonly crown = new THREE.Group();
+  readonly crownTint = { value: new THREE.Color(BLOSSOM_TINT) };
+  readonly crownMix = { value: 0.55 };
 
   constructor(gltf: GLTF, atlas: THREE.Texture | null, uniforms: SharedUniforms) {
     const box = new THREE.Box3().setFromObject(gltf.scene);
@@ -57,9 +60,10 @@ export class KitBlossomTree {
     const rng = createRng(4);
     for (let i = 0; i < 24 && branches.length; i++)
       this.clusters.push(new THREE.Sphere(branches[Math.floor(rng() * branches.length)], 1.4));
+    this.group.add(this.crown);
     if (atlas && branches.length)
       for (const cell of BLOSSOM_CELLS)
-        this.group.add(this.blossoms(atlas, FLOWER_CELLS[cell], branches, Math.round(BLOSSOM_COUNT / BLOSSOM_CELLS.length), rng));
+        this.crown.add(this.blossoms(atlas, FLOWER_CELLS[cell], branches, Math.round(BLOSSOM_COUNT / BLOSSOM_CELLS.length), rng));
   }
 
   private blossoms(
@@ -84,7 +88,7 @@ export class KitBlossomTree {
       emissive: new THREE.Color('#2a1218'),
     });
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uFoliageTint: { value: new THREE.Color(BLOSSOM_TINT) }, uFoliageMix: { value: 0.55 } });
+      Object.assign(shader.uniforms, { uFoliageTint: this.crownTint, uFoliageMix: this.crownMix });
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nattribute vec3 aOutward;')
         .replace(

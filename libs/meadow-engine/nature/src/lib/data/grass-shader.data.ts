@@ -22,12 +22,14 @@ export const LIGHT_GLSL = `
   uniform vec2 uWindDir;
   uniform float uWindStrength;
   uniform float uRain;
+  uniform vec3 uSeasonTint;
+  uniform float uSnow;
   vec3 meadowTint(vec2 xz) {
     float broad = snoise(xz * 0.011) * 0.5 + 0.5;
     float patches = snoise(xz * 0.043 + 7.3) * 0.5 + 0.5;
     vec3 tint = mix(vec3(0.74, 1.0, 0.7), vec3(1.06, 1.06, 0.8), smoothstep(0.28, 0.72, broad));
     tint = mix(tint, vec3(1.2, 1.04, 0.62), smoothstep(0.64, 0.86, patches) * 0.75);
-    return mix(tint, vec3(0.66, 0.9, 0.66), smoothstep(0.7, 0.2, patches) * 0.35);
+    return mix(tint, vec3(0.66, 0.9, 0.66), smoothstep(0.7, 0.2, patches) * 0.35) * uSeasonTint;
   }
   float cloudShadow(vec2 xz) {
     vec2 p = xz * 0.0045 - uWindDir * uTime * 0.014;
@@ -136,6 +138,8 @@ export const GRASS_FRAGMENT = `
     vec3 H = normalize(uSunDir + V);
     color += uSunColor * pow(max(dot(N, H), 0.0), 28.0) * (0.18 + uRain * 0.5) * vT * shade * (1.0 - uNight);
     color *= 1.0 - uRain * 0.16;
+    vec3 snow = vec3(0.9, 0.93, 1.0) * (uAmbient * 1.2 + uSunColor * diffuse * shade * 0.9);
+    color = mix(color, snow, uSnow * smoothstep(0.25, 0.9, vT) * 0.85);
     color += albedo * vGust * 0.22 * vT * vT * (1.0 - uNight * 0.8);
     gl_FragColor = vec4(color, 1.0);
     #include <fog_fragment>

@@ -1,4 +1,4 @@
-import { WeatherKind } from '@meadow-engine/core';
+import { SeasonKind, WeatherKind } from '@meadow-engine/core';
 import { CreditItem, HintItem } from '../types/experience.interface';
 
 export const EXPLORE_HINTS: HintItem[] = [
@@ -34,4 +34,11 @@ export const WEATHER_OPTIONS: { label: string; value: WeatherKind }[] = [
   { label: 'Clear', value: 'clear' },
   { label: 'Rain', value: 'rain' },
   { label: 'Mist', value: 'mist' },
+];
+
+export const SEASON_OPTIONS: { label: string; value: SeasonKind }[] = [
+  { label: 'Spring', value: 'spring' },
+  { label: 'Summer', value: 'summer' },
+  { label: 'Autumn', value: 'autumn' },
+  { label: 'Winter', value: 'winter' },
 ];

@@ -38,3 +38,24 @@ export const FLAP_VERTEX = `
   float flapSin = sin(flapAngle);
   transformed.xy = vec2(transformed.x * flapCos - transformed.y * flapSin, transformed.x * flapSin + transformed.y * flapCos);
 `;
+
+export const KIT_SNOW_VERTEX_PARS = `
+  varying float vKitUp;
+`;
+
+export const KIT_SNOW_VERTEX = `
+  #ifdef USE_INSTANCING
+    vKitUp = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal).y;
+  #else
+    vKitUp = normalize(mat3(modelMatrix) * objectNormal).y;
+  #endif
+`;
+
+export const KIT_SNOW_FRAGMENT_PARS = `
+  uniform float uSnow;
+  varying float vKitUp;
+`;
+
+export const KIT_SNOW_FRAGMENT = `
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.94, 0.98), uSnow * smoothstep(0.25, 0.7, vKitUp) * 0.9);
+`;

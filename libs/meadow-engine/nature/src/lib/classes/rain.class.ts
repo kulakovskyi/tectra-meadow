@@ -4,10 +4,11 @@ import { RAIN_BOX, RAIN_HEIGHT } from '../data/weather.data';
 import { RAIN_FRAGMENT, RAIN_VERTEX } from '../data/weather-shader.data';
 import { SharedUniforms } from '../types/nature.interface';
 
-/** Rain streaks that fall around the camera, slanted by the wind and faded in by the rain amount. */
+/** Rain streaks (or slow snowflakes in winter) that fall around the camera, slanted by the wind and faded in by the rain amount. */
 export class Rain {
   readonly mesh: THREE.LineSegments<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly cameraUniform = new THREE.Vector3();
+  private readonly snowfall = { value: 0 };
 
   constructor(uniforms: SharedUniforms, count: number) {
     const rng = createRng(73);
@@ -32,6 +33,7 @@ export class Rain {
         uWindStrength: uniforms.uWindStrength,
         uBox: { value: RAIN_BOX },
         uHeight: { value: RAIN_HEIGHT },
+        uSnowfall: this.snowfall,
       },
       vertexShader: RAIN_VERTEX,
       fragmentShader: RAIN_FRAGMENT,
@@ -43,8 +45,9 @@ export class Rain {
     this.mesh.visible = false;
   }
 
-  update(camera: THREE.Camera, rain: number): void {
+  update(camera: THREE.Camera, rain: number, snowfall: number): void {
     this.cameraUniform.copy(camera.position);
+    this.snowfall.value = snowfall;
     this.mesh.visible = rain > 0.01;
   }
 }

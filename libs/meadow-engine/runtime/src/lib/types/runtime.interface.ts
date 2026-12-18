@@ -37,3 +37,17 @@ export interface KitPlant {
   count?: number;
   share?: number;
 }
+
+/** How the meadow looks in one season: grass tint, snow, the cherry crown, forest foliage, flowers and what falls from the tree. */
+export interface SeasonLook {
+  grass: [number, number, number];
+  snow: number;
+  crown: string;
+  crownMix: number;
+  crownVisible: boolean;
+  foliage: string[];
+  foliageMix: number;
+  flowers: number;
+  falling: string | null;
+  bare: boolean;
+}

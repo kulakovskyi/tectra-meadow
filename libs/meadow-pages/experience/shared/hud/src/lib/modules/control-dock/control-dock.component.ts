@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { WeatherKind } from '@meadow-engine/core';
-import { ExperienceContextService, WEATHER_OPTIONS } from '@meadow-pages/experience/shared/experience-context';
+import { SeasonKind, WeatherKind } from '@meadow-engine/core';
+import { ExperienceContextService, SEASON_OPTIONS, WEATHER_OPTIONS } from '@meadow-pages/experience/shared/experience-context';
 import { TxIcon } from '@tectra-ng/icons';
 import { TxButton } from '@tectra-ng/ui/button';
 import { TxSelectButton } from '@tectra-ng/ui/select-button';
@@ -22,6 +22,7 @@ export class ControlDockComponent {
   protected clock = computed(() => formatClock(this.experienceContextService.telemetry()?.hour ?? this.experienceContextService.hour()));
   protected expanded = signal(false);
   protected weatherOptions = WEATHER_OPTIONS;
+  protected seasonOptions = SEASON_OPTIONS;
   protected walking = computed(() => this.experienceContextService.mode() === 'walk');
 
   protected changeHour(value: unknown): void {
@@ -36,6 +37,10 @@ export class ControlDockComponent {
 
   protected changeWeather(value: unknown): void {
     if (WEATHER_OPTIONS.some((option) => option.value === value)) this.experienceContextService.weather.set(value as WeatherKind);
+  }
+
+  protected changeSeason(value: unknown): void {
+    if (SEASON_OPTIONS.some((option) => option.value === value)) this.experienceContextService.season.set(value as SeasonKind);
   }
 
   protected toggleSound(): void {

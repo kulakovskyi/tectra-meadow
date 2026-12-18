@@ -8,22 +8,27 @@ export const RAIN_VERTEX = `
   uniform float uWindStrength;
   uniform float uBox;
   uniform float uHeight;
+  uniform float uSnowfall;
   varying float vAlpha;
+  varying float vSnow;
   void main() {
     vec2 xz = uCamera.xz + mod(aDrop.xy - uCamera.xz + uBox * 0.5, uBox) - uBox * 0.5;
-    float y = uCamera.y + uHeight * 0.45 - mod(aDrop.z * uHeight + uTime * aDrop.w, uHeight);
+    float y = uCamera.y + uHeight * 0.45 - mod(aDrop.z * uHeight + uTime * aDrop.w * mix(1.0, 0.09, uSnowfall), uHeight);
+    xz += vec2(sin(uTime * 1.3 + aDrop.z * 40.0), cos(uTime * 1.1 + aDrop.z * 23.0)) * 0.5 * uSnowfall;
     vec3 fall = normalize(vec3(-uWindDir.x * uWindStrength * 0.35, -1.0, -uWindDir.y * uWindStrength * 0.35));
-    vec3 world = vec3(xz.x, y, xz.y) - fall * 0.85 * aEnd;
+    vec3 world = vec3(xz.x, y, xz.y) - fall * mix(0.85, 0.07, uSnowfall) * aEnd;
+    vSnow = uSnowfall;
     float distance = length(world - uCamera);
-    vAlpha = uRain * (0.22 + 0.34 * aEnd) * (1.0 - smoothstep(uBox * 0.3, uBox * 0.5, distance));
+    vAlpha = uRain * mix(0.22 + 0.34 * aEnd, 0.85, uSnowfall) * (1.0 - smoothstep(uBox * 0.3, uBox * 0.5, distance));
     gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
   }
 `;
 
 export const RAIN_FRAGMENT = `
   varying float vAlpha;
+  varying float vSnow;
   void main() {
-    gl_FragColor = vec4(0.78, 0.82, 0.9, vAlpha);
+    gl_FragColor = vec4(mix(vec3(0.78, 0.82, 0.9), vec3(1.0), vSnow), vAlpha);
   }
 `;
 

@@ -41,6 +41,18 @@
       [value]="experienceContextService.weather()"
       (valueChange)="changeWeather($event)"
     />
+    <div class="dock__row dock__row--spaced">
+      <span class="dock__label"><tx-icon name="leaf" /> Season</span>
+    </div>
+    <tx-select-button
+      size="small"
+      fluid
+      [allowEmpty]="false"
+      ariaLabel="Season"
+      [options]="seasonOptions"
+      [value]="experienceContextService.season()"
+      (valueChange)="changeSeason($event)"
+    />
   </div>
 </div>
 <div class="dock__actions">

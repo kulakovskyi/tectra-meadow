@@ -22,6 +22,8 @@ export interface LightUniforms {
   uGrassRoot: THREE.IUniform<THREE.Color>;
   uGrassTip: THREE.IUniform<THREE.Color>;
   uTreeShadow: THREE.IUniform<THREE.Vector4>;
+  uSeasonTint: THREE.IUniform<THREE.Color>;
+  uSnow: THREE.IUniform<number>;
 }
 
 export interface SharedUniforms extends WindUniforms, LightUniforms {}

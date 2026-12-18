@@ -1,7 +1,14 @@
 import * as THREE from 'three';
 import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { FOLIAGE_TINT_FRAGMENT, FOLIAGE_TINT_PARS } from '../data/foliage-shader.data';
-import { KIT_SWAY_PARS, KIT_SWAY_VERTEX } from '../data/kit-shader.data';
+import {
+  KIT_SNOW_FRAGMENT,
+  KIT_SNOW_FRAGMENT_PARS,
+  KIT_SNOW_VERTEX,
+  KIT_SNOW_VERTEX_PARS,
+  KIT_SWAY_PARS,
+  KIT_SWAY_VERTEX,
+} from '../data/kit-shader.data';
 import { floatGeometry } from '../functions/float-geometry.function';
 import { FoliageTint, SharedUniforms } from '../types/nature.interface';
 
@@ -44,6 +51,13 @@ export class KitScatter {
             .replace('#include <common>', `#include <common>\n${FOLIAGE_TINT_PARS}`)
             .replace('#include <map_fragment>', FOLIAGE_TINT_FRAGMENT);
         }
+        Object.assign(shader.uniforms, { uSnow: uniforms.uSnow });
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `#include <common>\n${KIT_SNOW_VERTEX_PARS}`)
+          .replace('#include <defaultnormal_vertex>', `#include <defaultnormal_vertex>\n${KIT_SNOW_VERTEX}`);
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `#include <common>\n${KIT_SNOW_FRAGMENT_PARS}`)
+          .replace('#include <color_fragment>', `#include <color_fragment>\n${KIT_SNOW_FRAGMENT}`);
       };
       this.materials.push(material);
       const instanced = new THREE.InstancedMesh(floatGeometry(mesh), material, transforms.length);
