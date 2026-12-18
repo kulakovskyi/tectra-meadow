@@ -1,0 +1,164 @@
+import * as THREE from 'three';
+import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import {
+  createRng,
+  HILL,
+  LAKE,
+  LOGS,
+  BOULDERS,
+  PATH,
+  PATH_HALF_WIDTH,
+  pathDistance,
+  pick,
+  range,
+  Rng,
+  terrainHeight,
+  TREE,
+} from '@meadow-engine/core';
+import {
+  FOREST_SCALES,
+  FOREST_SWAY,
+  GROVE_COUNT,
+  GROVE_DISTANCE,
+  GROVE_SPREAD,
+  GROVE_TREES,
+  LONE_TREES,
+  PATH_STONE_STEP,
+} from '../data/tree.data';
+import { ForestModels, SharedUniforms } from '../types/nature.interface';
+import { KitScatter } from './kit-scatter.class';
+
+type Kind = keyof ForestModels;
+
+/** Groves of ready-made trees with bushes, ferns, mushrooms, rocks and a stone path, planted around the hill and drawn with instancing. */
+export class Forest {
+  readonly group = new THREE.Group();
+  readonly foliage: THREE.MeshStandardMaterial[] = [];
+  private readonly rng: Rng = createRng(917);
+  private readonly placements = new Map<GLTF, THREE.Matrix4[]>();
+
+  constructor(
+    private readonly models: ForestModels,
+    uniforms: SharedUniforms,
+  ) {
+    this.plantGroves();
+    this.plantMeadowEdges();
+    this.layPath();
+    for (const [gltf, transforms] of this.placements) {
+      const kind = (Object.keys(models) as Kind[]).find((key) => models[key].includes(gltf)) ?? 'rocks';
+      const sway =
+        kind === 'common' || kind === 'twisted' || kind === 'pines'
+          ? FOREST_SWAY.trees
+          : kind === 'bushes'
+            ? FOREST_SWAY.bushes
+            : kind === 'ferns'
+              ? FOREST_SWAY.ferns
+              : kind === 'ground'
+                ? FOREST_SWAY.ground
+                : 0;
+      const scatter = new KitScatter(gltf, transforms, uniforms, sway);
+      for (const material of scatter.materials) if (/leaves|flowers/i.test(material.name)) this.foliage.push(material);
+      this.group.add(scatter.group);
+    }
+  }
+
+  private plantGroves(): void {
+    const tree = (x: number, z: number) => {
+      const far = Math.hypot(x - HILL.x, z - HILL.z) > 210;
+      const roll = this.rng();
+      const kind: Kind = far ? (roll < 0.55 ? 'pines' : 'common') : roll < 0.12 ? 'twisted' : roll < 0.25 ? 'pines' : 'common';
+      this.put(kind, x, z, 0.3, 6);
+    };
+    for (let g = 0; g < GROVE_COUNT; g++) {
+      const angle = this.rng() * Math.PI * 2;
+      const distance = range(this.rng, GROVE_DISTANCE[0], GROVE_DISTANCE[1]);
+      const cx = HILL.x + Math.cos(angle) * distance;
+      const cz = HILL.z + Math.sin(angle) * distance;
+      const spread = range(this.rng, GROVE_SPREAD[0], GROVE_SPREAD[1]);
+      const trees = Math.round(range(this.rng, GROVE_TREES[0], GROVE_TREES[1]));
+      for (let t = 0; t < trees; t++) {
+        const [x, z] = this.around(cx, cz, spread);
+        tree(x, z);
+      }
+      for (let b = 0, n = Math.round(range(this.rng, 2, 5)); b < n; b++) this.put('bushes', ...this.around(cx, cz, spread * 1.15), 0.1, 3);
+      for (let f = 0, n = Math.round(range(this.rng, 4, 8)); f < n; f++) this.put('ferns', ...this.around(cx, cz, spread * 1.25), 0.05, 2);
+      for (let m = 0, n = Math.round(range(this.rng, 0, 3)); m < n; m++)
+        this.put('mushrooms', ...this.around(cx, cz, spread * 0.8), 0.02, 1);
+    }
+    for (let i = 0; i < LONE_TREES; i++) {
+      const angle = this.rng() * Math.PI * 2;
+      const distance = range(this.rng, GROVE_DISTANCE[0], GROVE_DISTANCE[1] + 60);
+      tree(HILL.x + Math.cos(angle) * distance, HILL.z + Math.sin(angle) * distance);
+    }
+  }
+
+  private plantMeadowEdges(): void {
+    const ring = (count: number, from: number, to: number, kind: Kind, sink: number, clearance: number) => {
+      for (let i = 0; i < count; i++) {
+        const angle = this.rng() * Math.PI * 2;
+        const distance = range(this.rng, from, to);
+        this.put(kind, HILL.x + Math.cos(angle) * distance, HILL.z + Math.sin(angle) * distance, sink, clearance);
+      }
+    };
+    ring(30, 30, 110, 'bushes', 0.1, 3);
+    ring(26, 30, 250, 'rocks', 0.2, 2);
+    ring(110, 10, 95, 'pebbles', 0.05, 1);
+    ring(160, 8, 75, 'ground', 0.02, 1);
+    for (const spot of [...LOGS, ...BOULDERS]) {
+      for (let i = 0; i < 3; i++) this.put('ferns', ...this.around(spot.x, spot.z, 3.5 * spot.scale), 0.05, 0);
+      if (LOGS.includes(spot)) for (let i = 0; i < 6; i++) this.put('mushrooms', ...this.around(spot.x, spot.z, 2.2 * spot.scale), 0.02, 0);
+    }
+    for (let i = 0; i < 30; i++) {
+      const angle = this.rng() * Math.PI * 2;
+      const distance = LAKE.radius + range(this.rng, 0.5, 4);
+      this.put('pebbles', LAKE.x + Math.cos(angle) * distance, LAKE.z + Math.sin(angle) * distance, 0.05, -1);
+    }
+  }
+
+  private layPath(): void {
+    for (let i = 0; i < PATH.length - 1; i++) {
+      const [ax, az] = PATH[i];
+      const [bx, bz] = PATH[i + 1];
+      const length = Math.hypot(bx - ax, bz - az);
+      const steps = Math.floor(length / PATH_STONE_STEP);
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps;
+        const side = range(this.rng, -0.35, 0.35) * PATH_HALF_WIDTH;
+        const x = ax + (bx - ax) * t + ((bz - az) / length) * side;
+        const z = az + (bz - az) * t - ((bx - ax) / length) * side;
+        this.add('pathStones', x, z, 0.03);
+      }
+    }
+  }
+
+  private around(cx: number, cz: number, spread: number): [number, number] {
+    const angle = this.rng() * Math.PI * 2;
+    const radius = spread * Math.sqrt(this.rng());
+    return [cx + Math.cos(angle) * radius, cz + Math.sin(angle) * radius];
+  }
+
+  private put(kind: Kind, x: number, z: number, sink: number, clearance: number): void {
+    if (clearance >= 0) {
+      if (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.radius + 3 + clearance) return;
+      if (pathDistance(x, z) < PATH_HALF_WIDTH + clearance) return;
+      if (Math.hypot(x - TREE.x, z - TREE.z) < 6 + clearance) return;
+    }
+    this.add(kind, x, z, sink);
+  }
+
+  private add(kind: Kind, x: number, z: number, sink: number): void {
+    const options = this.models[kind];
+    if (options.length === 0) return;
+    const gltf = pick(this.rng, options);
+    const [low, high] = FOREST_SCALES[kind];
+    const scale = range(this.rng, low, high);
+    const matrix = new THREE.Matrix4().compose(
+      new THREE.Vector3(x, terrainHeight(x, z) - sink * scale, z),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.rng() * Math.PI * 2),
+      new THREE.Vector3(scale, scale, scale),
+    );
+    const list = this.placements.get(gltf) ?? [];
+    list.push(matrix);
+    this.placements.set(gltf, list);
+  }
+}

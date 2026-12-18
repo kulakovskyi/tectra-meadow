@@ -16,6 +16,16 @@ export const BOULDERS: Placement[] = [
   { x: 8, z: -52, scale: 1.2, rotation: 1.3 },
 ];
 
+export const PATH: [number, number][] = [
+  [8, 30],
+  [4, 17],
+  [-1, 5],
+  [-5, -8],
+  [-7, -20],
+  [-6, -30],
+];
+export const PATH_HALF_WIDTH = 0.95;
+
 export const LOGS: Placement[] = [{ x: -16, z: 6, scale: 1.6, rotation: 0.9 }];
 
 export const OBSTACLES: Circle[] = [

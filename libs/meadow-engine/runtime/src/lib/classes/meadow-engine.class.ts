@@ -34,7 +34,8 @@ import {
   ClumpField,
   GrassField,
   Lake,
-  Grove,
+  Forest,
+  ForestModels,
   Mountains,
   NatureContext,
   SharedUniforms,
@@ -52,6 +53,7 @@ import {
   MID_TUFT,
   CLUMP_TILE,
   FLOWER_TILE,
+  FOREST_MODELS,
   KIT_FLOWERS,
   KIT_GRASS,
   NEAR_TILE,
@@ -86,6 +88,7 @@ export class MeadowEngine {
   private nearGrass!: GrassField;
   private midGrass!: GrassField;
   private readonly plants: { field: ClumpField; plant: KitPlant }[] = [];
+  private forest?: Forest;
   private tree!: BlossomTree;
   private petals!: FallingPetals;
   private butterflies!: Butterflies;
@@ -169,6 +172,7 @@ export class MeadowEngine {
       ['Shaping the hills', () => this.buildLand()],
       ['Growing the grass', () => this.buildGrass()],
       ['Planting flowers and tufts', () => this.plantMeadow()],
+      ['Growing the woods', () => this.growForest()],
       ['Raising the blossom tree', () => this.buildTree()],
       ['Painting the sky', () => this.buildSky()],
       ['Waking the butterflies', () => this.buildFauna()],
@@ -360,6 +364,28 @@ export class MeadowEngine {
     this.applyQuality();
   }
 
+  private async growForest(): Promise<void> {
+    const loader = this.gltfLoader();
+    const kinds = Object.keys(FOREST_MODELS) as (keyof ForestModels)[];
+    const loaded = await Promise.all(
+      kinds.map((kind) =>
+        Promise.all(
+          FOREST_MODELS[kind].map((url) =>
+            loader.loadAsync(url).catch((error: unknown) => {
+              console.warn(`Could not load ${url}`, error);
+              return null;
+            }),
+          ),
+        ),
+      ),
+    );
+    const models = Object.fromEntries(
+      kinds.map((kind, i) => [kind, loaded[i].filter((gltf): gltf is GLTF => gltf !== null)]),
+    ) as unknown as ForestModels;
+    this.forest = new Forest(models, this.uniforms);
+    this.scene.add(this.forest.group);
+  }
+
   private gltfLoader(): GLTFLoader {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
@@ -373,7 +399,7 @@ export class MeadowEngine {
 
   private buildSky(): void {
     this.skyDome = new SkyDome(this.uniforms);
-    this.scene.add(this.skyDome.mesh, new Mountains(this.uniforms).group, new Grove().group, new Lake(this.context()).mesh);
+    this.scene.add(this.skyDome.mesh, new Mountains(this.uniforms).group, new Lake(this.context()).mesh);
   }
 
   private buildFauna(): void {

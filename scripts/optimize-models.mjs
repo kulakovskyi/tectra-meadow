@@ -16,6 +16,37 @@ const MODELS = [
   { input: 'megakit/glTF/Flower_3_Single.gltf', output: 'kit/flower-3.glb', ratio: '1', texture: '1024' },
   { input: 'megakit/glTF/Flower_4_Single.gltf', output: 'kit/flower-4.glb', ratio: '1', texture: '1024' },
 ];
+const KIT = [
+  ['CommonTree_1', 512],
+  ['CommonTree_2', 512],
+  ['CommonTree_3', 512],
+  ['CommonTree_4', 512],
+  ['CommonTree_5', 512],
+  ['TwistedTree_1', 512],
+  ['TwistedTree_3', 512],
+  ['Pine_1', 512],
+  ['Pine_2', 512],
+  ['Pine_3', 512],
+  ['Bush_Common', 512],
+  ['Bush_Common_Flowers', 512],
+  ['Fern_1', 512],
+  ['Plant_1_Big', 512],
+  ['Clover_1', 512],
+  ['Mushroom_Common', 256],
+  ['Rock_Medium_1', 256],
+  ['Rock_Medium_2', 256],
+  ['Rock_Medium_3', 256],
+  ['Pebble_Round_1', 256],
+  ['Pebble_Round_2', 256],
+  ['Pebble_Round_3', 256],
+  ['RockPath_Round_Small_1', 256],
+  ['RockPath_Round_Small_2', 256],
+  ['RockPath_Round_Small_3', 256],
+];
+for (const [name, texture] of KIT) {
+  const file = name.toLowerCase().replace(/_/g, '-');
+  MODELS.push({ input: `megakit/glTF/${name}.gltf`, output: `kit/${file}.glb`, ratio: '1', texture: String(texture) });
+}
 
 if (!source || !existsSync(source)) {
   console.error('Usage: npm run models -- <folder with the downloaded sources>');

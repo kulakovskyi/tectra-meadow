@@ -1,4 +1,5 @@
 import { QualityLevel } from '@meadow-engine/core';
+import { ForestModels } from '@meadow-engine/nature';
 import { KitPlant, QualityPreset } from '../types/runtime.interface';
 
 export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
@@ -61,3 +62,16 @@ export const KIT_FLOWERS: KitPlant[] = [
   { url: 'models/kit/flower-3.glb', share: 0.65, scale: [0.3, 0.46] },
   { url: 'models/kit/flower-4.glb', share: 0.35, scale: [0.26, 0.38] },
 ];
+const kit = (...names: string[]) => names.map((name) => `models/kit/${name}.glb`);
+export const FOREST_MODELS: Record<keyof ForestModels, string[]> = {
+  common: kit('commontree-1', 'commontree-2', 'commontree-3', 'commontree-4', 'commontree-5'),
+  twisted: kit('twistedtree-1', 'twistedtree-3'),
+  pines: kit('pine-1', 'pine-2', 'pine-3'),
+  bushes: kit('bush-common', 'bush-common-flowers'),
+  ferns: kit('fern-1'),
+  ground: kit('clover-1', 'plant-1-big'),
+  mushrooms: kit('mushroom-common'),
+  rocks: kit('rock-medium-1', 'rock-medium-2', 'rock-medium-3'),
+  pebbles: kit('pebble-round-1', 'pebble-round-2', 'pebble-round-3'),
+  pathStones: kit('rockpath-round-small-1', 'rockpath-round-small-2', 'rockpath-round-small-3'),
+};

@@ -1,4 +1,4 @@
-import { SIMPLEX_GLSL, WIND_GLSL } from '@meadow-engine/core';
+import { PATH_GLSL, PATH_HALF_WIDTH, SIMPLEX_GLSL, WIND_GLSL } from '@meadow-engine/core';
 import { HEIGHT_GLSL, LIGHT_GLSL } from './grass-shader.data';
 import { SKY_FUNCTION_GLSL } from './sky-shader.data';
 
@@ -109,6 +109,7 @@ export const CARPET_VERTEX = `
 `;
 
 export const CARPET_FRAGMENT_PARS = `
+  ${PATH_GLSL}
   varying float vGrass;
   varying vec3 vCarpetWorld;
   varying vec3 vCarpetNormal;
@@ -134,6 +135,9 @@ export const CARPET_FRAGMENT_PARS = `
 `;
 
 export const CARPET_FRAGMENT = `
-  outgoingLight = mix(outgoingLight, grassCarpet(vCarpetWorld, vCarpetNormal), clamp(vGrass * 1.15, 0.0, 1.0));
+  float onPath = 1.0 - smoothstep(${(PATH_HALF_WIDTH * 0.75).toFixed(2)}, ${(PATH_HALF_WIDTH * 1.6).toFixed(2)}, pathDistance(vCarpetWorld.xz) + snoise(vCarpetWorld.xz * 0.9) * 0.18);
+  outgoingLight = mix(outgoingLight, grassCarpet(vCarpetWorld, vCarpetNormal), clamp(vGrass * 1.15, 0.0, 1.0) * (1.0 - onPath));
+  vec3 trodden = vec3(0.36, 0.27, 0.16) * (0.85 + 0.15 * snoise(vCarpetWorld.xz * 2.3));
+  outgoingLight = mix(outgoingLight, trodden * (uAmbient + uSunColor * (max(dot(normalize(vCarpetNormal), uSunDir), 0.0) * 0.5 + 0.5) * treeShadow(vCarpetWorld.xz) * cloudShadow(vCarpetWorld.xz)), onPath);
   #include <opaque_fragment>
 `;

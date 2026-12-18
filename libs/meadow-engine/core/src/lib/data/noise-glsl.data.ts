@@ -1,3 +1,19 @@
+import { PATH, PATH_HALF_WIDTH } from './layout.data';
+
+export const PATH_GLSL = `
+  float pathDistance(vec2 p) {
+    vec2 points[${PATH.length}] = vec2[${PATH.length}](${PATH.map(([x, z]) => `vec2(${x.toFixed(1)}, ${z.toFixed(1)})`).join(', ')});
+    float best = 1e5;
+    for (int i = 0; i < ${PATH.length - 1}; i++) {
+      vec2 a = points[i];
+      vec2 ab = points[i + 1] - a;
+      float t = clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0);
+      best = min(best, length(p - a - ab * t));
+    }
+    return best;
+  }
+`;
+
 export const SIMPLEX_GLSL = `
   vec3 mdwPermute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
   float snoise(vec2 v) {
@@ -74,8 +90,10 @@ export const WIND_GLSL = `
     return bend;
   }
 
+  ${PATH_GLSL}
+
   float obstacleMask(vec2 world) {
-    float mask = 1.0;
+    float mask = smoothstep(${(PATH_HALF_WIDTH * 0.7).toFixed(2)}, ${(PATH_HALF_WIDTH * 1.35).toFixed(2)}, pathDistance(world));
     for (int i = 0; i < 8; i++) {
       vec4 o = uObstacles[i];
       if (o.z <= 0.0) continue;

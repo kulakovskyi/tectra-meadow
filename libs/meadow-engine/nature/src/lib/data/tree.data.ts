@@ -13,15 +13,17 @@ export const GROVE_TREES: [number, number] = [4, 12];
 export const GROVE_SPREAD: [number, number] = [6, 22];
 export const GROVE_DISTANCE: [number, number] = [85, 320];
 export const LONE_TREES = 34;
-export const GROVE_CANOPY_COLORS = ['#4f7a35', '#5e8a3a', '#3f6a33', '#6e9440', '#7a9a45', '#557f37'];
-export const GROVE_BLOSSOM_COLOR = '#f0a9c0';
-export const GROVE_BLOSSOM_SHARE = 0.08;
-export const GROVE_CANOPY_CENTER = 4.6;
-export const GROVE_LEAVES_PER_TREE = 380;
-export const GROVE_BLOBS: [number, number, number, number][] = [
-  [0, 0, 0, 2.3],
-  [1.3, -0.4, 0.4, 1.6],
-  [-1.2, -0.3, -0.5, 1.7],
-  [0.2, 0.9, -0.9, 1.5],
-  [-0.4, -0.6, 1.2, 1.4],
-];
+export const FOREST_SCALES = {
+  common: [0.9, 1.35],
+  twisted: [0.5, 0.7],
+  pines: [0.9, 1.4],
+  bushes: [0.8, 1.3],
+  ferns: [0.7, 1.1],
+  ground: [0.35, 0.6],
+  mushrooms: [0.5, 0.9],
+  rocks: [0.6, 1.6],
+  pebbles: [0.25, 0.6],
+  pathStones: [0.7, 1.0],
+} as const;
+export const FOREST_SWAY = { trees: 0.012, bushes: 0.03, ferns: 0.05, ground: 0.05 };
+export const PATH_STONE_STEP = 0.8;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 
 export interface WindUniforms {
   uTime: THREE.IUniform<number>;
@@ -93,4 +94,18 @@ export interface ClumpOptions {
   fadeStart: number;
   scale: [number, number];
   flowers?: boolean;
+}
+
+/** Loaded ready-made models the forest is planted from, grouped by kind. */
+export interface ForestModels {
+  common: GLTF[];
+  twisted: GLTF[];
+  pines: GLTF[];
+  bushes: GLTF[];
+  ferns: GLTF[];
+  ground: GLTF[];
+  mushrooms: GLTF[];
+  rocks: GLTF[];
+  pebbles: GLTF[];
+  pathStones: GLTF[];
 }
