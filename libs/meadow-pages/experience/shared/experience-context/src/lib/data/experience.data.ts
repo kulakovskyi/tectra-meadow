@@ -5,8 +5,21 @@ export const EXPLORE_HINTS: HintItem[] = [
   { id: 'touch', text: 'Move across the meadow to touch the grass' },
   { id: 'gust', text: 'Click to send a gust of wind' },
   { id: 'drag', text: 'Drag to look around, scroll to come closer' },
+  { id: 'blow', text: 'Click a dandelion to blow its seeds' },
+  { id: 'plant', text: 'Shift-click, or press and hold, to plant a flower' },
+  { id: 'pet', text: 'Click the fox or the deer to say hello' },
   { id: 'walk', text: 'Take a walk', keys: ['W', 'A', 'S', 'D'] },
 ];
+
+export const MOMENTS: Partial<Record<string, string>> = {
+  pet: 'They seem to like you',
+  blow: 'Make a wish on the seeds',
+  plant: 'A flower takes root',
+  wish: 'Make a wish',
+};
+export const MOMENT_SECONDS = 2.8;
+export const PLANTED_KEY = 'meadow.planted';
+export const PLANTED_KEEP = 300;
 
 export const LOADING_LINES = ['Listening to the wind', 'Counting petals', 'Waiting for the fox', 'Letting the grass grow'];
 

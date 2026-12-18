@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { InteractionKind, SeasonKind, Telemetry, ViewMode, WeatherKind } from '@meadow-engine/core';
 import { MeadowEngine, START_HOUR } from '@meadow-engine/runtime';
+import { MOMENT_SECONDS, MOMENTS, PLANTED_KEEP, PLANTED_KEY } from '../data/experience.data';
 
 @Injectable()
 export class ExperienceContextService {
@@ -24,6 +25,9 @@ export class ExperienceContextService {
   readonly photo = signal(false);
   readonly creditsOpen = signal(false);
   readonly doneHints = signal<ReadonlySet<string>>(new Set());
+  readonly moment = signal<{ text: string; id: number } | null>(null);
+  private momentTimer = 0;
+  private planted: [number, number][] = [];
 
   constructor() {
     effect(() => {
@@ -60,6 +64,7 @@ export class ExperienceContextService {
         telemetry: (data) => this.syncTelemetry(data),
         modeChanged: (mode) => this.mode.set(mode),
         interacted: (kind) => this.markHint(kind),
+        planted: (x, z) => this.savePlanted(x, z),
       });
       this.engine = engine;
       engine.setHour(this.hour());
@@ -72,6 +77,8 @@ export class ExperienceContextService {
       });
       engine.setWeather(this.weather());
       engine.setSeason(this.season());
+      this.planted = this.loadPlanted();
+      engine.plant(this.planted);
       this.ready.set(true);
     } catch (error) {
       console.error(error);
@@ -120,7 +127,40 @@ export class ExperienceContextService {
   }
 
   private markHint(kind: InteractionKind): void {
+    const text = MOMENTS[kind];
+    if (text) this.showMoment(text);
     if (this.doneHints().has(kind)) return;
     this.doneHints.update((done) => new Set([...done, kind]));
+  }
+
+  private showMoment(text: string): void {
+    const view = this.document.defaultView;
+    this.moment.set({ text, id: Date.now() });
+    if (!view) return;
+    view.clearTimeout(this.momentTimer);
+    this.momentTimer = view.setTimeout(() => this.moment.set(null), MOMENT_SECONDS * 1000);
+  }
+
+  private loadPlanted(): [number, number][] {
+    try {
+      const raw = this.document.defaultView?.localStorage.getItem(PLANTED_KEY);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter(
+            (item): item is [number, number] => Array.isArray(item) && item.length === 2 && item.every((n) => typeof n === 'number'),
+          )
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private savePlanted(x: number, z: number): void {
+    this.planted = [...this.planted, [Math.round(x * 100) / 100, Math.round(z * 100) / 100] as [number, number]].slice(-PLANTED_KEEP);
+    try {
+      this.document.defaultView?.localStorage.setItem(PLANTED_KEY, JSON.stringify(this.planted));
+    } catch {
+      return;
+    }
   }
 }

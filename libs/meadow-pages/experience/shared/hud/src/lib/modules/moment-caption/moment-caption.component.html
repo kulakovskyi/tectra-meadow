@@ -1,0 +1,5 @@
+@if (experienceContextService.moment(); as moment) {
+  @for (item of [moment]; track item.id) {
+    <p class="moment" role="status">{{ item.text }}</p>
+  }
+}

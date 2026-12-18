@@ -1,0 +1,41 @@
+:host {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  z-index: 19;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.moment {
+  margin: 0;
+  color: #fff;
+  font: italic 400 30px/1.2 var(--mdw-display);
+  text-shadow: 0 4px 30px rgb(0 0 0 / 0.45);
+  white-space: nowrap;
+  animation: moment-life 2.8s var(--mdw-ease) both;
+}
+
+@keyframes moment-life {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 640px) {
+  .moment {
+    font-size: 22px;
+  }
+}

@@ -14,9 +14,10 @@ export interface EngineEvents {
   telemetry(data: Telemetry): void;
   modeChanged(mode: ViewMode): void;
   interacted(kind: InteractionKind): void;
+  planted?(x: number, z: number): void;
 }
 
-export type InteractionKind = 'touch' | 'gust' | 'drag' | 'walk' | 'pet';
+export type InteractionKind = 'touch' | 'gust' | 'drag' | 'walk' | 'pet' | 'blow' | 'plant' | 'wish';
 
 export type WeatherKind = 'clear' | 'rain' | 'mist';
 

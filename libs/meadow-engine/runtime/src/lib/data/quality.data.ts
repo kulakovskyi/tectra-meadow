@@ -165,3 +165,6 @@ export const PETAL_TINT = '#ffd2d0';
 export const BUTTERFLY_URL = 'models/creatures/butterfly.glb';
 export const GULL_URL = 'models/creatures/gull.glb';
 export const RAINBOW_SECONDS = 40;
+export const DANDELION_URL = 'models/creatures/dandelion.glb';
+export const PLANTED_FLOWER_URL = 'models/kit/flower-3.glb';
+export const LONG_PRESS_MS = 550;

@@ -1,0 +1,9 @@
+export const DANDELION_COUNT = 40;
+export const DANDELION_HEIGHT = 0.55;
+export const DANDELION_SPREAD: [number, number] = [8, 55];
+export const DANDELION_REGROW = 30;
+export const PLANTED_LIMIT = 300;
+export const PLANTED_HEIGHT = 0.85;
+export const SEED_POOL = 600;
+export const STAR_SECONDS = 1.2;
+export const STAR_LENGTH = 70;

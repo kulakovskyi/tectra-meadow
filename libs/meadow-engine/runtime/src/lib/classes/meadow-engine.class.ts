@@ -41,6 +41,10 @@ import {
   ClumpField,
   GrassField,
   Lake,
+  Dandelions,
+  Planter,
+  Seeds,
+  ShootingStars,
   Rain,
   Rainbow,
   Forest,
@@ -71,6 +75,9 @@ import {
   PETAL_URL,
   BUTTERFLY_URL,
   GULL_URL,
+  DANDELION_URL,
+  PLANTED_FLOWER_URL,
+  LONG_PRESS_MS,
   KIT_FLOWERS,
   KIT_GRASS,
   NEAR_TILE,
@@ -115,6 +122,10 @@ export class MeadowEngine {
   private mistLevel = 0;
   private rainbowTimer = 0;
   private season: SeasonKind = 'spring';
+  private dandelions?: Dandelions;
+  private planter?: Planter;
+  private seeds!: Seeds;
+  private stars!: ShootingStars;
   private readonly petalTint = { value: new THREE.Color(PETAL_TINT) };
   private readonly seasonColor = new THREE.Color();
   private tree!: KitBlossomTree;
@@ -148,7 +159,10 @@ export class MeadowEngine {
   private pointerInside = false;
   private pointerWorld: THREE.Vector3 | null = null;
   private pointerSpeed = 0;
-  private readonly activePointers = new Map<number, { x: number; y: number; startX: number; startY: number; moved: boolean }>();
+  private readonly activePointers = new Map<
+    number,
+    { x: number; y: number; startX: number; startY: number; moved: boolean; downAt: number }
+  >();
   private pinchDistance = 0;
   private readonly raycaster = new THREE.Raycaster();
   private fpsFrames = 0;
@@ -474,7 +488,17 @@ export class MeadowEngine {
   private async buildFauna(): Promise<void> {
     this.petals = new FallingPetals(700, this.tree.clusters, this.petalShape);
     const loader = this.gltfLoader();
-    const [butterfly, gull] = await Promise.all([loader.loadAsync(BUTTERFLY_URL), loader.loadAsync(GULL_URL)]);
+    const [butterfly, gull, dandelion, flower] = await Promise.all([
+      loader.loadAsync(BUTTERFLY_URL),
+      loader.loadAsync(GULL_URL),
+      loader.loadAsync(DANDELION_URL),
+      loader.loadAsync(PLANTED_FLOWER_URL),
+    ]);
+    this.dandelions = new Dandelions(dandelion);
+    this.planter = new Planter(flower);
+    this.seeds = new Seeds();
+    this.stars = new ShootingStars();
+    this.scene.add(this.dandelions.group, this.planter.group, this.seeds.points, this.stars.group);
     const butterflyShape = modelShape(butterfly, 2);
     addWingBeat(butterflyShape.material, this.uniforms, 18, 1.1, 0.08);
     const gullShape = modelShape(gull, 2);
@@ -605,6 +629,7 @@ export class MeadowEngine {
       startX: event.clientX,
       startY: event.clientY,
       moved: false,
+      downAt: performance.now(),
     });
     if (this.activePointers.size === 2) {
       const [a, b] = [...this.activePointers.values()];
@@ -651,14 +676,39 @@ export class MeadowEngine {
     if (!state || state.moved || (this.mode !== 'explore' && this.mode !== 'walk')) return;
     this.pointerNdc.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(this.pointerNdc, this.camera);
-    const touched = this.animalUnder(this.raycaster.ray);
+    const ray = this.raycaster.ray;
+    const held = performance.now() - state.downAt > LONG_PRESS_MS;
+    const seed = this.dandelionUnder(ray);
+    if (seed !== null && !event.shiftKey && !held) {
+      const head = this.dandelions?.blow(seed);
+      if (head) {
+        this.seeds.emit(head, 40);
+        this.events.interacted('blow');
+      }
+      return;
+    }
+    const touched = this.animalUnder(ray);
     if (touched) {
       touched.touch();
       this.events.interacted('pet');
       return;
     }
-    const hit = raycastTerrain(this.raycaster.ray);
-    if (hit) this.gustAt(hit.x, hit.z, 1);
+    const hit = raycastTerrain(ray);
+    if (!hit) {
+      if (this.sky.night > 0.5) {
+        this.stars.launch(this.camera, ray.direction);
+        this.events.interacted('wish');
+      }
+      return;
+    }
+    if ((event.shiftKey || held) && this.planter) {
+      this.planter.plant(hit.x, hit.z);
+      this.seeds.emit(hit.clone().setY(hit.y + 0.3), 12);
+      this.events.interacted('plant');
+      this.events.planted?.(hit.x, hit.z);
+      return;
+    }
+    this.gustAt(hit.x, hit.z, 1);
   };
 
   private updateSeason(dt: number): void {
@@ -685,6 +735,26 @@ export class MeadowEngine {
     this.uniforms.uRain.value = this.rainLevel;
     this.uniforms.uMist.value = this.mistLevel;
     this.skyDome.cloudCover.value = 0.55 + this.rainLevel * 0.45 + this.mistLevel * 0.1;
+  }
+
+  plant(points: [number, number][]): void {
+    for (const [x, z] of points) this.planter?.plant(x, z, true);
+  }
+
+  private dandelionUnder(ray: THREE.Ray): number | null {
+    if (!this.dandelions) return null;
+    let best: number | null = null;
+    let bestDistance = Infinity;
+    this.dandelions.heads.forEach((head, index) => {
+      const point = ray.intersectSphere(new THREE.Sphere(head, 0.45), new THREE.Vector3());
+      if (!point) return;
+      const distance = point.distanceTo(ray.origin);
+      if (distance < bestDistance && distance < 40) {
+        best = index;
+        bestDistance = distance;
+      }
+    });
+    return best;
   }
 
   private animalUnder(ray: THREE.Ray): Animal | null {
@@ -767,6 +837,10 @@ export class MeadowEngine {
     this.butterflies.update({ ...frame, night: Math.max(frame.night, this.uniforms.uSnow.value) });
     this.fireflies.update(frame);
     this.birds.update(frame);
+    this.dandelions?.update(dt);
+    this.planter?.update(dt);
+    this.seeds.update(dt, this.windDir, this.uniforms.uWindStrength.value, this.time);
+    this.stars.update(dt, this.sky.night, this.camera);
     for (const animal of this.animals) animal.update(dt, this.mode === 'walk' ? this.walker : null);
 
     this.sound.update({

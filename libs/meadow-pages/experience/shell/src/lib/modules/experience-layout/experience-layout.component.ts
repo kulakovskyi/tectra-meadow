@@ -1,12 +1,25 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, viewChild } from '@angular/core';
 import { HintStripComponent, WalkOverlayComponent } from '@meadow-pages/experience/explore';
-import { BrandBarComponent, ControlDockComponent, CreditsModalComponent } from '@meadow-pages/experience/shared/hud';
+import {
+  BrandBarComponent,
+  ControlDockComponent,
+  CreditsModalComponent,
+  MomentCaptionComponent,
+} from '@meadow-pages/experience/shared/hud';
 import { ExperienceContextService, PHOTO_KEY, provideExperienceContext } from '@meadow-pages/experience/shared/experience-context';
 import { IntroScreenComponent } from '@meadow-pages/experience/intro';
 
 @Component({
   selector: 'mdw-experience-layout',
-  imports: [IntroScreenComponent, HintStripComponent, WalkOverlayComponent, BrandBarComponent, ControlDockComponent, CreditsModalComponent],
+  imports: [
+    IntroScreenComponent,
+    HintStripComponent,
+    WalkOverlayComponent,
+    BrandBarComponent,
+    ControlDockComponent,
+    CreditsModalComponent,
+    MomentCaptionComponent,
+  ],
   templateUrl: './experience-layout.component.html',
   styleUrl: './experience-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
