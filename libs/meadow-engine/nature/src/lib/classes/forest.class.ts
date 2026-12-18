@@ -27,6 +27,7 @@ import {
   GROVE_TREES,
   LONE_TREES,
   PATH_STONE_STEP,
+  BRIDGE_THICKNESS,
 } from '../data/tree.data';
 import { FoliageTint, ForestKind as Kind, ForestModels, SharedUniforms } from '../types/nature.interface';
 import { KitScatter } from './kit-scatter.class';
@@ -128,7 +129,7 @@ export class Forest {
         const side = range(this.rng, -0.35, 0.35) * PATH_HALF_WIDTH;
         const x = ax + (bx - ax) * t + ((bz - az) / length) * side;
         const z = az + (bz - az) * t - ((bx - ax) / length) * side;
-        if (streamDistance(x, z) > STREAM_HALF_WIDTH * 2.2 && Math.hypot(x - BRIDGE.x, z - BRIDGE.z) > BRIDGE.length / 2 + 0.5)
+        if (Math.hypot(x - BRIDGE.x, z - BRIDGE.z) > BRIDGE.length / 2 - 0.2 && streamDistance(x, z) > STREAM_HALF_WIDTH * 1.3)
           this.add('pathStones', x, z, 0.03);
       }
     }
@@ -144,9 +145,9 @@ export class Forest {
       terrainHeight(BRIDGE.x - Math.cos(BRIDGE.angle) * BRIDGE.length * 0.5, BRIDGE.z - Math.sin(BRIDGE.angle) * BRIDGE.length * 0.5),
     );
     const matrix = new THREE.Matrix4().compose(
-      new THREE.Vector3(BRIDGE.x, ends - box.min.y * scale - 0.38, BRIDGE.z),
+      new THREE.Vector3(BRIDGE.x, ends - box.min.y * BRIDGE_THICKNESS - 0.62, BRIDGE.z),
       new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -BRIDGE.angle),
-      new THREE.Vector3(scale, scale, scale),
+      new THREE.Vector3(scale, BRIDGE_THICKNESS, BRIDGE_THICKNESS),
     );
     this.placements.set(model, [matrix]);
   }

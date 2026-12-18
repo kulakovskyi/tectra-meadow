@@ -26,3 +26,4 @@ export const BLOSSOM_SIZE: [number, number] = [0.28, 0.46];
 export const MAIN_TREE_WIDEN = 1.45;
 export const MAIN_TREE_HEIGHT = 10.5;
 export const BARK_TINT = '#b98c6c';
+export const BRIDGE_THICKNESS = 1.35;

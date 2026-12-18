@@ -17,7 +17,7 @@ export const BOULDERS: Placement[] = [
 ];
 
 export const PATH: [number, number][] = [
-  [8, 30],
+  [12, 40],
   [4, 17],
   [-1, 5],
   [-5, -8],
@@ -36,7 +36,7 @@ export const STREAM: [number, number][] = [
   [-140, 72],
 ];
 export const STREAM_HALF_WIDTH = 1.9;
-export const BRIDGE = { x: 7.42, z: 28.11, angle: Math.atan2(-13, -4), length: 9, arch: 1.05 };
+export const BRIDGE = { x: 7.72, z: 27.7, angle: Math.atan2(-23, -8), length: 11.5, arch: 0.85 };
 
 export const LOGS: Placement[] = [{ x: -16, z: 6, scale: 1.6, rotation: 0.9 }];
 

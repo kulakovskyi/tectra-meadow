@@ -15,7 +15,7 @@ export function terrainHeight(x: number, z: number): number {
   h = lerp(h, Math.min(h, bowl), smoothstep(LAKE.radius * 1.7, LAKE.radius * 0.55, toLake));
   const toStream = streamDistance(x, z);
   const bed = LAKE.level - 0.85 + Math.pow(toStream / STREAM_HALF_WIDTH, 2) * 0.55;
-  h = lerp(h, Math.min(h, bed), 1 - smoothstep(STREAM_HALF_WIDTH * 0.9, STREAM_HALF_WIDTH * 2.6, toStream));
+  h = lerp(h, Math.min(h, bed), 1 - smoothstep(STREAM_HALF_WIDTH * 0.9, STREAM_HALF_WIDTH * 2.1, toStream));
   return h;
 }
 
