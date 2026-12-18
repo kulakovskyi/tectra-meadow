@@ -164,3 +164,4 @@ export const PETAL_SCALE = 0.32;
 export const PETAL_TINT = '#ffd2d0';
 export const BUTTERFLY_URL = 'models/creatures/butterfly.glb';
 export const GULL_URL = 'models/creatures/gull.glb';
+export const RAINBOW_SECONDS = 40;

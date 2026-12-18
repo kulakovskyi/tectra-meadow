@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { InteractionKind, Telemetry, ViewMode } from '@meadow-engine/core';
+import { InteractionKind, Telemetry, ViewMode, WeatherKind } from '@meadow-engine/core';
 import { MeadowEngine, START_HOUR } from '@meadow-engine/runtime';
 
 @Injectable()
@@ -19,6 +19,7 @@ export class ExperienceContextService {
   readonly timeFlows = signal(false);
   readonly wind = signal(0.5);
   readonly sound = signal(true);
+  readonly weather = signal<WeatherKind>('clear');
   readonly photo = signal(false);
   readonly creditsOpen = signal(false);
   readonly doneHints = signal<ReadonlySet<string>>(new Set());
@@ -39,6 +40,10 @@ export class ExperienceContextService {
       untracked(() => this.engine?.setWind(wind));
     });
     effect(() => {
+      const weather = this.weather();
+      untracked(() => this.engine?.setWeather(weather));
+    });
+    effect(() => {
       const sound = this.sound();
       untracked(() => this.engine?.setSound(sound));
     });
@@ -52,11 +57,15 @@ export class ExperienceContextService {
         interacted: (kind) => this.markHint(kind),
       });
       this.engine = engine;
+      engine.setHour(this.hour());
+      engine.setTimeFlow(this.timeFlows());
+      engine.setWind(this.wind());
       Object.assign(this.document.defaultView ?? {}, { meadowEngine: engine });
       await engine.init((value, label) => {
         this.progress.set(Math.round(value * 100));
         this.loadingLabel.set(label);
       });
+      engine.setWeather(this.weather());
       this.ready.set(true);
     } catch (error) {
       console.error(error);

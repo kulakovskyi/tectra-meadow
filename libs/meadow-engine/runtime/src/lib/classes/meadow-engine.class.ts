@@ -22,6 +22,7 @@ import {
   terrainHeight,
   TREE,
   ViewMode,
+  WeatherKind,
 } from '@meadow-engine/core';
 import {
   KitBlossomTree,
@@ -39,6 +40,8 @@ import {
   ClumpField,
   GrassField,
   Lake,
+  Rain,
+  Rainbow,
   Forest,
   ForestModels,
   Mountains,
@@ -60,6 +63,7 @@ import {
   FLOWER_TILE,
   FOREST_MODELS,
   ANIMALS,
+  RAINBOW_SECONDS,
   MAIN_TREE_URL,
   PETAL_SCALE,
   PETAL_TINT,
@@ -102,6 +106,12 @@ export class MeadowEngine {
   private readonly plants: { field: ClumpField; plant: KitPlant }[] = [];
   private forest?: Forest;
   private flowerAtlas: THREE.Texture | null = null;
+  private rain!: Rain;
+  private rainbow!: Rainbow;
+  private weather: WeatherKind = 'clear';
+  private rainLevel = 0;
+  private mistLevel = 0;
+  private rainbowTimer = 0;
   private tree!: KitBlossomTree;
   private petalShape!: { geometry: THREE.BufferGeometry; material: THREE.Material };
   private petals!: FallingPetals;
@@ -114,7 +124,7 @@ export class MeadowEngine {
   private time = 0;
   private hour = START_HOUR;
   private timeFlows = false;
-  private windStrength = 0.75;
+  private windStrength = 0.5;
   private readonly windDir = new THREE.Vector2(0.82, -0.57);
   private windAngle = Math.atan2(-0.57, 0.82);
   private readonly gusts: { x: number; z: number; start: number; strength: number }[] = [];
@@ -241,6 +251,11 @@ export class MeadowEngine {
 
   setWind(strength: number): void {
     this.windStrength = clamp(strength, 0, 1.6);
+  }
+
+  setWeather(kind: WeatherKind): void {
+    if (this.weather === 'rain' && kind !== 'rain' && this.sky.elevation > 2) this.rainbowTimer = RAINBOW_SECONDS;
+    this.weather = kind;
   }
 
   setSound(enabled: boolean): void {
@@ -436,7 +451,9 @@ export class MeadowEngine {
 
   private buildSky(): void {
     this.skyDome = new SkyDome(this.uniforms);
-    this.scene.add(this.skyDome.mesh, new Mountains(this.uniforms).group, new Lake(this.context()).mesh);
+    this.rain = new Rain(this.uniforms, this.preset.level === 'low' ? 2500 : 6000);
+    this.rainbow = new Rainbow();
+    this.scene.add(this.skyDome.mesh, new Mountains(this.uniforms).group, new Lake(this.context()).mesh, this.rain.mesh, this.rainbow.mesh);
   }
 
   private async buildFauna(): Promise<void> {
@@ -629,6 +646,16 @@ export class MeadowEngine {
     if (hit) this.gustAt(hit.x, hit.z, 1);
   };
 
+  private updateWeather(dt: number): void {
+    const h = this.hour;
+    const dawn = smoothstep(4.6, 5.6, h) * (1 - smoothstep(7.4, 8.8, h)) * 0.75;
+    this.rainLevel = damp(this.rainLevel, this.weather === 'rain' ? 1 : 0, 0.5, dt);
+    this.mistLevel = damp(this.mistLevel, this.weather === 'mist' ? 1 : this.weather === 'rain' ? 0.25 : dawn, 0.4, dt);
+    this.uniforms.uRain.value = this.rainLevel;
+    this.uniforms.uMist.value = this.mistLevel;
+    this.skyDome.cloudCover.value = 0.55 + this.rainLevel * 0.45 + this.mistLevel * 0.1;
+  }
+
   private animalUnder(ray: THREE.Ray): Animal | null {
     let best: Animal | null = null;
     let bestDistance = Infinity;
@@ -678,7 +705,16 @@ export class MeadowEngine {
     this.updateCamera(dt);
     this.updatePointer(dt);
     this.updateUniformArrays();
-    this.sky.update(this.hour, this.mode === 'walk' ? this.camera.position : this.target);
+    this.updateWeather(dt);
+    this.sky.update(this.hour, this.mode === 'walk' ? this.camera.position : this.target, this.rainLevel, this.mistLevel);
+    this.rain.update(this.camera, this.rainLevel);
+    this.rainbowTimer = Math.max(0, this.rainbowTimer - dt);
+    const rainbow =
+      smoothstep(0, 4, RAINBOW_SECONDS - this.rainbowTimer) *
+      smoothstep(0, 6, this.rainbowTimer) *
+      (1 - this.rainLevel) *
+      smoothstep(2, 10, this.sky.elevation);
+    this.rainbow.update(this.camera, this.uniforms.uSunDir.value, rainbow);
     this.updateTreeShadow();
     this.skyDome.follow(this.camera);
     this.nearGrass.update(this.camera);
@@ -702,6 +738,7 @@ export class MeadowEngine {
     for (const animal of this.animals) animal.update(dt, this.mode === 'walk' ? this.walker : null);
 
     this.sound.update({
+      rain: this.rainLevel,
       wind: this.uniforms.uWindStrength.value * 0.75 + this.gustLevel() * 0.4,
       night: this.sky.night,
       walking: this.mode === 'walk' && this.isMoving(),

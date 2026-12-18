@@ -18,8 +18,11 @@ export interface EngineEvents {
 
 export type InteractionKind = 'touch' | 'gust' | 'drag' | 'walk' | 'pet';
 
+export type WeatherKind = 'clear' | 'rain' | 'mist';
+
 export interface SoundState {
   wind: number;
+  rain: number;
   night: number;
   walking: boolean;
   rustle: number;

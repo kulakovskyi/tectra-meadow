@@ -29,6 +29,18 @@
       (ngModelChange)="changeWind($event)"
       ariaLabel="Wind strength"
     />
+    <div class="dock__row dock__row--spaced">
+      <span class="dock__label"><tx-icon name="cloud" /> Weather</span>
+    </div>
+    <tx-select-button
+      size="small"
+      fluid
+      [allowEmpty]="false"
+      ariaLabel="Weather"
+      [options]="weatherOptions"
+      [value]="experienceContextService.weather()"
+      (valueChange)="changeWeather($event)"
+    />
   </div>
 </div>
 <div class="dock__actions">

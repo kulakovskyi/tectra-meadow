@@ -10,6 +10,7 @@ export class Soundscape {
   private windGain!: GainNode;
   private rustleGain!: GainNode;
   private cricketGain!: GainNode;
+  private rainGain!: GainNode;
   private enabled = true;
   private night = 0;
   private timers: number[] = [];
@@ -44,6 +45,19 @@ export class Soundscape {
     this.windGain.gain.value = 0.25;
     noise.connect(this.windFilter).connect(this.windGain).connect(this.master);
     noise.start();
+    const rain = context.createBufferSource();
+    rain.buffer = this.whiteNoise(context, 3);
+    rain.loop = true;
+    const rainHigh = context.createBiquadFilter();
+    rainHigh.type = 'highpass';
+    rainHigh.frequency.value = 900;
+    const rainLow = context.createBiquadFilter();
+    rainLow.type = 'lowpass';
+    rainLow.frequency.value = 7000;
+    this.rainGain = context.createGain();
+    this.rainGain.gain.value = 0;
+    rain.connect(rainHigh).connect(rainLow).connect(this.rainGain).connect(this.master);
+    rain.start();
 
     const hiss = context.createBufferSource();
     hiss.buffer = this.whiteNoise(context, 2);
@@ -88,7 +102,8 @@ export class Soundscape {
     this.windGain.gain.setTargetAtTime(0.08 + state.wind * 0.32, now, 0.4);
     this.windFilter.frequency.setTargetAtTime(260 + state.wind * 700, now, 0.5);
     this.rustleGain.gain.setTargetAtTime(Math.min(0.08, state.rustle * 0.05 + (state.walking ? 0.02 : 0)), now, 0.08);
-    this.cricketGain.gain.setTargetAtTime(state.night * 0.012 * (0.6 + 0.4 * Math.sin(now * 0.7)), now, 0.6);
+    this.cricketGain.gain.setTargetAtTime(state.night * 0.012 * (0.6 + 0.4 * Math.sin(now * 0.7)) * (1 - state.rain), now, 0.6);
+    this.rainGain.gain.setTargetAtTime(state.rain * 0.22, now, 0.8);
   }
 
   whoosh(strength: number): void {
