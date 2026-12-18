@@ -1,3 +1,5 @@
+import { InteractionKind, Landmark } from '@meadow-engine/core';
+
 export interface HintItem {
   id: string;
   text: string;
@@ -42,4 +44,18 @@ export interface HelpItem {
   icon: string;
   title: string;
   how: string;
+}
+
+/** One step of the guided first-visit tour. */
+export interface TourStep {
+  id: string;
+  title: string;
+  text: string;
+  touchText?: string;
+  waitFor?: InteractionKind;
+  landmark?: Landmark;
+  focus?: boolean;
+  anchor?: string;
+  night?: boolean;
+  next?: string;
 }

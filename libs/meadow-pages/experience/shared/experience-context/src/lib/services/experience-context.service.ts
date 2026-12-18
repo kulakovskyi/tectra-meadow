@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { InteractionKind, SeasonKind, Telemetry, ViewMode, WeatherKind } from '@meadow-engine/core';
+import { InteractionKind, ScreenPoint, SeasonKind, Telemetry, ViewMode, WeatherKind } from '@meadow-engine/core';
 import { MeadowEngine, START_HOUR } from '@meadow-engine/runtime';
 import {
   LIVE_CLOCK_MS,
@@ -11,6 +11,9 @@ import {
   MOMENTS,
   PLANTED_KEEP,
   WELCOMED_KEY,
+  TOUR_DONE_PAUSE_MS,
+  TOUR_NIGHT_HOUR,
+  TOUR_STEPS,
   PLANTED_KEY,
 } from '../data/experience.data';
 import { fetchLiveWeather, hourOf, seasonOf } from '../functions/live-sky.function';
@@ -45,6 +48,12 @@ export class ExperienceContextService {
   readonly saving = signal(false);
   readonly creditsOpen = signal(false);
   readonly helpOpen = signal(false);
+  readonly tourIndex = signal<number | null>(null);
+  readonly tourDone = signal(false);
+  readonly tourStep = computed(() => {
+    const index = this.tourIndex();
+    return index === null ? null : TOUR_STEPS[index];
+  });
   readonly doneHints = signal<ReadonlySet<string>>(new Set());
   readonly moment = signal<{ text: string; id: number } | null>(null);
   readonly live = signal(false);
@@ -292,10 +301,63 @@ export class ExperienceContextService {
     } catch {
       return;
     }
-    view?.setTimeout(() => this.helpOpen.set(true), 4500);
+    view?.setTimeout(() => this.startTour(), 2600);
+  }
+
+  startTour(): void {
+    this.helpOpen.set(false);
+    this.creditsOpen.set(false);
+    this.photo.set(false);
+    this.goToTourStep(0);
+  }
+
+  nextTourStep(): void {
+    const index = this.tourIndex();
+    if (index === null) return;
+    if (index + 1 >= TOUR_STEPS.length) this.endTour();
+    else this.goToTourStep(index + 1);
+  }
+
+  endTour(): void {
+    this.tourIndex.set(null);
+    this.tourDone.set(false);
+  }
+
+  showTourTarget(): void {
+    const landmark = this.tourStep()?.landmark;
+    if (landmark) this.engine?.focusOn(landmark);
+  }
+
+  tourPoint(): ScreenPoint | null {
+    const landmark = this.tourStep()?.landmark;
+    const point = landmark ? this.engine?.landmark(landmark) : null;
+    return point && this.engine ? this.engine.screenPoint(point) : null;
+  }
+
+  private goToTourStep(index: number): void {
+    const step = TOUR_STEPS[index];
+    this.tourIndex.set(index);
+    this.tourDone.set(false);
+    if (step.night) {
+      this.stopLive();
+      this.timeFlows.set(false);
+      this.hour.set(TOUR_NIGHT_HOUR);
+    }
+    if (step.focus && step.landmark) this.engine?.focusOn(step.landmark);
+  }
+
+  private completeTourStep(kind: InteractionKind): void {
+    const step = this.tourStep();
+    if (!step || step.waitFor !== kind || this.tourDone()) return;
+    this.tourDone.set(true);
+    const index = this.tourIndex();
+    this.document.defaultView?.setTimeout(() => {
+      if (this.tourIndex() === index) this.nextTourStep();
+    }, TOUR_DONE_PAUSE_MS);
   }
 
   private markHint(kind: InteractionKind): void {
+    this.completeTourStep(kind);
     const text = MOMENTS[kind];
     if (text) this.showMoment(text);
     if (this.doneHints().has(kind)) return;

@@ -16,6 +16,8 @@ import {
   EngineEvents,
   isUnderWater,
   LAKE,
+  Landmark,
+  ScreenPoint,
   lerp,
   LOGS,
   OBSTACLES,
@@ -372,6 +374,50 @@ export class MeadowEngine {
     this.orbit.distance = 2;
     this.target.copy(this.targetGoal);
     this.setMode('explore');
+  }
+
+  landmark(name: Landmark): THREE.Vector3 | null {
+    if (name === 'grass')
+      return this.mode === 'walk' ? this.walker.clone() : this.target.clone().setY(groundHeight(this.target.x, this.target.z));
+    if (name === 'tree') return new THREE.Vector3(TREE.x, groundHeight(TREE.x, TREE.z) + 5, TREE.z);
+    if (name === 'campfire') return this.homestead?.fire.clone() ?? null;
+    if (name === 'lake') return new THREE.Vector3(LAKE.x - LAKE.radius * 0.55, LAKE.level, LAKE.z - LAKE.radius * 0.2);
+    if (name === 'fox') {
+      const fox = this.animals.find((animal) => animal.spec.url.includes('fox'));
+      return fox ? fox.position.clone().setY(fox.position.y + fox.spec.height * 0.6) : null;
+    }
+    const heads = this.dandelions?.heads ?? [];
+    const from = this.target;
+    return (
+      heads
+        .reduce<THREE.Vector3 | null>((best, head) => (!best || head.distanceTo(from) < best.distanceTo(from) ? head : best), null)
+        ?.clone() ?? null
+    );
+  }
+
+  screenPoint(world: THREE.Vector3): ScreenPoint {
+    const projected = world.clone().project(this.camera);
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      x: rect.left + ((projected.x + 1) / 2) * rect.width,
+      y: rect.top + ((1 - projected.y) / 2) * rect.height,
+      visible: projected.z < 1 && Math.abs(projected.x) < 1.05 && Math.abs(projected.y) < 1.05,
+    };
+  }
+
+  focusOn(name: Landmark): void {
+    const point = this.landmark(name);
+    if (!point) return;
+    if (this.mode === 'cinema') this.exitCinema();
+    if (this.mode === 'walk') this.exitWalk();
+    if (this.mode === 'intro') this.setMode('explore');
+    const close = name === 'lake' ? 22 : name === 'campfire' ? 15 : name === 'tree' ? 30 : 8.5;
+    const toPoint = Math.atan2(this.camera.position.x - point.x, this.camera.position.z - point.z);
+    this.targetGoal.set(point.x, name === 'lake' ? LAKE.level + 1 : point.y, point.z);
+    this.orbitGoal.azimuth = this.orbit.azimuth + wrapAngle(toPoint - this.orbit.azimuth);
+    this.orbitGoal.elevation = name === 'lake' ? 0.32 : name === 'campfire' ? 0.22 : 0.42;
+    this.orbitGoal.distance = close;
+    this.idleTime = 0;
   }
 
   enterCinema(): void {

@@ -1,5 +1,5 @@
 import { SeasonKind, WeatherKind } from '@meadow-engine/core';
-import { CreditItem, HelpItem, HintItem } from '../types/experience.interface';
+import { CreditItem, HelpItem, HintItem, TourStep } from '../types/experience.interface';
 
 export const EXPLORE_HINTS: HintItem[] = [
   { id: 'touch', text: 'Move across the meadow to touch the grass' },
@@ -117,4 +117,86 @@ export const HELP_ITEMS: HelpItem[] = [
   { icon: 'video', title: 'Cinematic tour', how: 'Press C or the film button; any key or click takes the controls back.' },
   { icon: 'image', title: 'Photo mode', how: 'Press P for looks, depth of field and a PNG.' },
   { icon: 'sliders-h', title: 'Time, weather, season', how: 'In the settings, or switch on “Use my time and weather”.' },
+];
+
+export const TOUR_DONE_PAUSE_MS = 1100;
+export const TOUR_NIGHT_HOUR = 21.5;
+
+export const TOUR_STEPS: TourStep[] = [
+  {
+    id: 'welcome',
+    title: 'Welcome to the meadow',
+    text: 'A one-minute tour shows you what you can do here. Follow the glowing marker; you can skip any step or the whole tour.',
+    next: 'Start the tour',
+  },
+  {
+    id: 'touch',
+    title: 'Brush the grass',
+    text: 'Move your cursor slowly across the grass and watch it part around you.',
+    touchText: 'Drag a finger slowly across the grass and watch it part around you.',
+    waitFor: 'touch',
+    landmark: 'grass',
+  },
+  {
+    id: 'gust',
+    title: 'Call the wind',
+    text: 'Click the grass to send a gust over the hill.',
+    touchText: 'Tap the grass to send a gust over the hill.',
+    waitFor: 'gust',
+    landmark: 'grass',
+  },
+  {
+    id: 'plant',
+    title: 'Plant a flower',
+    text: 'Hold Shift and click the grass. Your flower stays here, and every visitor of the meadow sees it.',
+    touchText: 'Press and hold on the grass. Your flower stays here, and every visitor of the meadow sees it.',
+    waitFor: 'plant',
+    landmark: 'grass',
+  },
+  {
+    id: 'pet',
+    title: 'Say hello to the fox',
+    text: 'Click the fox. If it runs off, “Show me” brings it back into view.',
+    waitFor: 'pet',
+    landmark: 'fox',
+    focus: true,
+  },
+  {
+    id: 'blow',
+    title: 'Blow a dandelion',
+    text: 'Click the white seed head and the wind carries the seeds away.',
+    waitFor: 'blow',
+    landmark: 'dandelion',
+    focus: true,
+  },
+  {
+    id: 'feed',
+    title: 'Feed the fish',
+    text: 'Click the water near the shore and the goldfish come up to eat.',
+    waitFor: 'feed',
+    landmark: 'lake',
+    focus: true,
+  },
+  {
+    id: 'sit',
+    title: 'Sit by the fire',
+    text: 'Click the campfire by the log cabin to sit down next to it.',
+    waitFor: 'sit',
+    landmark: 'campfire',
+    focus: true,
+  },
+  {
+    id: 'lantern',
+    title: 'Send up a lantern',
+    text: 'Night has fallen. Press the sparkle button (or L) to release a sky lantern; everyone on the meadow right now sees it rise.',
+    waitFor: 'lantern',
+    anchor: '[aria-label="Release a sky lantern"]',
+    night: true,
+  },
+  {
+    id: 'done',
+    title: 'The meadow is yours',
+    text: 'Walk with W A S D, press C for a film-like tour, P for photos. The ? button has everything from this tour.',
+    next: 'Start exploring',
+  },
 ];

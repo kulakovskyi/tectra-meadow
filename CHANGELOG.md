@@ -13,6 +13,8 @@
 - A picnic table instead of the mat; matte wood and stone on the cabin and campfire.
 - A "How to play" dialog that opens on the first visit and explains the shared meadow; Credits moved into it.
 - `npm start` no longer tries to reach the local API; `npm run start:shared` does.
+- A guided first-visit tour with a glowing marker on each target, camera moves, "Show me", skip step and skip tour; replay it from the help.
+- Fish spread out around the food instead of piling up, and are smaller; planted flowers keep a little space between them and no longer double up with the shared ones.
 
 ## 1.0.0
 

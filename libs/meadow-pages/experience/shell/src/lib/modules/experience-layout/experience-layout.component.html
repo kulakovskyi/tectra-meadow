@@ -7,13 +7,18 @@
 } @else {
   <mdw-brand-bar class="layout__hud" />
   <mdw-moment-caption class="layout__hud" />
-  @if (experienceContextService.mode() === 'walk') {
+  @if (experienceContextService.mode() === 'walk' && !experienceContextService.tourStep()) {
     @defer {
       <mdw-walk-overlay class="layout__hud" />
     }
-  } @else if (experienceContextService.mode() === 'explore') {
+  } @else if (experienceContextService.mode() === 'explore' && !experienceContextService.tourStep()) {
     @defer {
       <mdw-hint-strip class="layout__hud" />
+    }
+  }
+  @if (experienceContextService.tourStep()) {
+    @defer {
+      <mdw-tour-overlay />
     }
   }
   @if (experienceContextService.mode() === 'cinema') {

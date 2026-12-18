@@ -1,0 +1,48 @@
+@if (experienceContextService.tourStep(); as step) {
+  @if (marker(); as point) {
+    <div
+      class="tour__marker"
+      [class.tour__marker--button]="!!step.anchor"
+      [style.left.px]="point.x"
+      [style.top.px]="point.y"
+      aria-hidden="true"
+    >
+      <span class="tour__ring"></span>
+      <span class="tour__ring tour__ring--late"></span>
+      <span class="tour__arrow"></span>
+    </div>
+  }
+  <section class="tour" role="dialog" aria-live="polite" [attr.aria-label]="'Tour: ' + step.title">
+    <div class="tour__progress" aria-hidden="true">
+      @for (item of steps; track item.id; let i = $index) {
+        <span
+          class="tour__dot"
+          [class.tour__dot--past]="i < (experienceContextService.tourIndex() ?? 0)"
+          [class.tour__dot--now]="i === experienceContextService.tourIndex()"
+        ></span>
+      }
+    </div>
+    <p class="tour__count">Step {{ (experienceContextService.tourIndex() ?? 0) + 1 }} of {{ total }}</p>
+    <h2 class="tour__title">{{ step.title }}</h2>
+    @if (experienceContextService.tourDone()) {
+      <p class="tour__text tour__text--done"><tx-icon name="check-circle" /> Lovely!</p>
+    } @else {
+      <p class="tour__text">{{ text() }}</p>
+    }
+    <div class="tour__actions">
+      @if (step.next) {
+        <button txButton rounded (click)="experienceContextService.nextTourStep()">{{ step.next }}</button>
+      } @else {
+        @if (step.focus) {
+          <button txButton rounded severity="secondary" size="small" icon="eye" (click)="experienceContextService.showTourTarget()">
+            Show me
+          </button>
+        }
+        <button txButton text rounded size="small" (click)="experienceContextService.nextTourStep()">Skip step</button>
+      }
+      @if ((experienceContextService.tourIndex() ?? 0) < total - 1) {
+        <button txButton text rounded size="small" class="tour__skip" (click)="experienceContextService.endTour()">Skip tour</button>
+      }
+    </div>
+  </section>
+}

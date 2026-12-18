@@ -1,0 +1,172 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.tour {
+  position: absolute;
+  left: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  width: min(420px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  padding: 18px 20px 16px;
+  border-radius: 22px;
+  background: var(--mdw-glass);
+  border: 1px solid var(--mdw-glass-border);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.6);
+  color: #fff;
+  pointer-events: auto;
+  animation: tour-in 0.6s var(--mdw-ease) both;
+}
+
+.tour__progress {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.tour__dot {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.22);
+  transition: background 0.4s var(--mdw-ease);
+}
+
+.tour__dot--past {
+  background: rgb(255 255 255 / 0.7);
+}
+
+.tour__dot--now {
+  background: #ffb48a;
+}
+
+.tour__count {
+  margin: 0 0 4px;
+  font: 600 11px/1 var(--mdw-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.tour__title {
+  margin: 0 0 6px;
+  font: italic 400 26px/1.15 var(--mdw-display);
+}
+
+.tour__text {
+  margin: 0 0 14px;
+  font: 400 14px/1.5 var(--mdw-body);
+  opacity: 0.9;
+}
+
+.tour__text--done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b9f2c6;
+}
+
+.tour__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tour__skip {
+  margin-left: auto;
+}
+
+.tour__marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.tour__ring {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid #ffd2a8;
+  box-shadow: 0 0 24px rgb(255 190 140 / 0.8);
+  animation: tour-pulse 1.8s var(--mdw-ease) infinite;
+}
+
+.tour__ring--late {
+  animation-delay: 0.9s;
+}
+
+.tour__arrow {
+  position: absolute;
+  left: -9px;
+  top: -64px;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 14px solid #ffd2a8;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.4));
+  animation: tour-bob 1.2s ease-in-out infinite;
+}
+
+.tour__marker--button .tour__ring {
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+}
+
+@media (max-width: 640px) {
+  .tour {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    padding: 14px 16px 12px;
+  }
+
+  .tour__title {
+    font-size: 22px;
+  }
+}
+
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}
+
+@keyframes tour-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes tour-bob {
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour,
+  .tour__ring,
+  .tour__arrow {
+    animation: none;
+  }
+}

@@ -17,6 +17,7 @@ libs/
     experience/shared/hud              @meadow-pages/experience/shared/hud                   type:shared   brand bar, control dock, credits modal
     experience/features/intro          @meadow-pages/experience/intro                        type:feature  title screen with loading progress
     experience/features/explore        @meadow-pages/experience/explore                      type:feature  hint strip, walk overlay with touch stick
+    experience/features/tour           @meadow-pages/experience/tour                         type:feature  guided first-visit tour: step card and a marker that follows landmarks on screen
     experience/shell                   @meadow-pages/experience/shell                        type:shell    EXPERIENCE_ROUTES + layout with the canvas; loads features with @defer
 ```
 

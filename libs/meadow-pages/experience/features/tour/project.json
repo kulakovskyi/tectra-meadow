@@ -1,0 +1,12 @@
+{
+  "name": "meadow-pages-experience-tour",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/meadow-pages/experience/features/tour/src",
+  "prefix": "mdw",
+  "projectType": "library",
+  "tags": [
+    "type:feature",
+    "scope:meadow"
+  ],
+  "targets": {}
+}

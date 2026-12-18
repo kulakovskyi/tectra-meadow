@@ -16,10 +16,12 @@ import {
   provideExperienceContext,
 } from '@meadow-pages/experience/shared/experience-context';
 import { IntroScreenComponent } from '@meadow-pages/experience/intro';
+import { TourOverlayComponent } from '@meadow-pages/experience/tour';
 
 @Component({
   selector: 'mdw-experience-layout',
   imports: [
+    TourOverlayComponent,
     IntroScreenComponent,
     HintStripComponent,
     WalkOverlayComponent,

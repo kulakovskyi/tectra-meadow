@@ -10,50 +10,24 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "es2022",
-    "lib": [
-      "es2022",
-      "dom",
-      "dom.iterable"
-    ],
+    "lib": ["es2022", "dom", "dom.iterable"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "strict": true,
     "isolatedModules": true,
     "paths": {
-      "@meadow-engine/audio": [
-        "./libs/meadow-engine/audio/src/index.ts"
-      ],
-      "@meadow-engine/core": [
-        "./libs/meadow-engine/core/src/index.ts"
-      ],
-      "@meadow-engine/nature": [
-        "./libs/meadow-engine/nature/src/index.ts"
-      ],
-      "@meadow-engine/runtime": [
-        "./libs/meadow-engine/runtime/src/index.ts"
-      ],
-      "@meadow-pages/experience/explore": [
-        "./libs/meadow-pages/experience/features/explore/src/index.ts"
-      ],
-      "@meadow-pages/experience/intro": [
-        "./libs/meadow-pages/experience/features/intro/src/index.ts"
-      ],
-      "@meadow-pages/experience/shared/experience-context": [
-        "./libs/meadow-pages/experience/shared/experience-context/src/index.ts"
-      ],
-      "@meadow-pages/experience/shared/hud": [
-        "./libs/meadow-pages/experience/shared/hud/src/index.ts"
-      ],
-      "@meadow-pages/experience/shell": [
-        "./libs/meadow-pages/experience/shell/src/index.ts"
-      ],
-      "@meadow-pages/shared/app-core": [
-        "./libs/meadow-pages/shared/app-core/src/index.ts"
-      ]
+      "@meadow-engine/audio": ["./libs/meadow-engine/audio/src/index.ts"],
+      "@meadow-engine/core": ["./libs/meadow-engine/core/src/index.ts"],
+      "@meadow-engine/nature": ["./libs/meadow-engine/nature/src/index.ts"],
+      "@meadow-engine/runtime": ["./libs/meadow-engine/runtime/src/index.ts"],
+      "@meadow-pages/experience/explore": ["./libs/meadow-pages/experience/features/explore/src/index.ts"],
+      "@meadow-pages/experience/intro": ["./libs/meadow-pages/experience/features/intro/src/index.ts"],
+      "@meadow-pages/experience/shared/experience-context": ["./libs/meadow-pages/experience/shared/experience-context/src/index.ts"],
+      "@meadow-pages/experience/shared/hud": ["./libs/meadow-pages/experience/shared/hud/src/index.ts"],
+      "@meadow-pages/experience/shell": ["./libs/meadow-pages/experience/shell/src/index.ts"],
+      "@meadow-pages/shared/app-core": ["./libs/meadow-pages/shared/app-core/src/index.ts"],
+      "@meadow-pages/experience/tour": ["./libs/meadow-pages/experience/features/tour/src/index.ts"]
     }
   },
-  "exclude": [
-    "node_modules",
-    "tmp"
-  ]
+  "exclude": ["node_modules", "tmp"]
 }

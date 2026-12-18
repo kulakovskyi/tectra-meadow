@@ -24,5 +24,8 @@
       </li>
     }
   </ul>
-  <button txButton text size="small" icon="info-circle" class="help__credits" (click)="openCredits()">Credits and licenses</button>
+  <div class="help__footer">
+    <button txButton size="small" rounded icon="compass" (click)="experienceContextService.startTour()">Take the tour again</button>
+    <button txButton text size="small" icon="info-circle" (click)="openCredits()">Credits and licenses</button>
+  </div>
 </tx-dialog>

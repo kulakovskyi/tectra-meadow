@@ -62,3 +62,13 @@ export interface SkyPalette {
 export interface SkyKey extends SkyPalette {
   hour: number;
 }
+
+/** A place on the meadow the guided tour can point at. */
+export type Landmark = 'grass' | 'fox' | 'dandelion' | 'lake' | 'campfire' | 'tree';
+
+/** Where a point of the world lands on the screen, in CSS pixels. */
+export interface ScreenPoint {
+  x: number;
+  y: number;
+  visible: boolean;
+}

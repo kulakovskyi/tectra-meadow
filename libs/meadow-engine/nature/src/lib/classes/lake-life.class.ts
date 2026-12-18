@@ -5,12 +5,15 @@ import {
   FISH_COUNT,
   FISH_HUES,
   FISH_LENGTH,
+  FISH_RING,
+  FISH_SPACING,
+  GOLDEN_ANGLE,
   HUE_TURN_GLSL,
   LANTERN_HEIGHT,
   LANTERN_LIMIT,
   OWL_HEIGHT,
 } from '../data/props.data';
-import { createRng, HILL, LAKE, range, groundHeight } from '@meadow-engine/core';
+import { createRng, groundHeight, HILL, LAKE, range, wrapAngle } from '@meadow-engine/core';
 import { posedBounds, sizedModel } from '../functions/model-shape.function';
 import { createGlowTexture } from '../functions/canvas-texture.function';
 
@@ -80,21 +83,31 @@ export class FishSchool {
   update(dt: number, time: number): void {
     if (this.food) this.food.left -= dt;
     if (this.food && this.food.left <= 0) this.food = null;
-    for (const fish of this.fish) {
+    this.fish.forEach((fish, index) => {
       let target: THREE.Vector3;
       if (this.food && fish.position.distanceTo(this.food.point) < 45) {
-        target = this.food.point
-          .clone()
-          .add(new THREE.Vector3(Math.sin(time * 2 + fish.angle) * 0.7, 0, Math.cos(time * 2 + fish.angle) * 0.7));
+        const slot = index * GOLDEN_ANGLE + time * 0.35 * (index % 2 ? 1 : -1);
+        const ring = FISH_RING[index % FISH_RING.length];
+        target = this.food.point.clone().add(new THREE.Vector3(Math.cos(slot) * ring, 0, Math.sin(slot) * ring));
       } else {
         fish.angle += fish.speed * dt;
         target = new THREE.Vector3(LAKE.x + Math.cos(fish.angle) * fish.radius, 0, LAKE.z + Math.sin(fish.angle) * fish.radius);
       }
       if (fish.position.lengthSq() === 0) fish.position.copy(target);
       const step = target.clone().sub(fish.position).setY(0);
+      for (const other of this.fish) {
+        if (other === fish) continue;
+        const apart = fish.position.clone().sub(other.position).setY(0);
+        const distance = apart.length();
+        if (distance > 0.001 && distance < FISH_SPACING) step.addScaledVector(apart.normalize(), (FISH_SPACING - distance) * 3);
+      }
       const pace = this.food ? 2.2 : 0.9;
       if (step.length() > 0.05) {
-        fish.heading = Math.atan2(step.x, step.z);
+        fish.heading = THREE.MathUtils.lerp(
+          fish.heading,
+          fish.heading + wrapAngle(Math.atan2(step.x, step.z) - fish.heading),
+          Math.min(1, dt * 5),
+        );
         fish.position.addScaledVector(step.normalize(), Math.min(pace * dt, step.length()));
       }
       const floor = groundHeight(fish.position.x, fish.position.z);
@@ -103,7 +116,7 @@ export class FishSchool {
       fish.root.position.set(fish.position.x, Math.max(LAKE.level - fish.depth + fish.lift, floor + 0.2), fish.position.z);
       fish.root.rotation.y = fish.heading;
       fish.mixer.update(dt * (this.food ? 2 : 1));
-    }
+    });
   }
 }
 
