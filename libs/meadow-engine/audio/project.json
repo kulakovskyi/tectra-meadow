@@ -1,0 +1,12 @@
+{
+  "name": "meadow-engine-audio",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/meadow-engine/audio/src",
+  "prefix": "mdw",
+  "projectType": "library",
+  "tags": [
+    "type:util",
+    "scope:meadow"
+  ],
+  "targets": {}
+}

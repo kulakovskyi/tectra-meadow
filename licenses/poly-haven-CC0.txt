@@ -1,0 +1,11 @@
+Boulder (apps/meadow/public/models/boulder.glb) — "Boulder 01"
+https://polyhaven.com/a/boulder_01
+
+Fallen trunk (apps/meadow/public/models/log.glb) — "Dead Tree Trunk"
+https://polyhaven.com/a/dead_tree_trunk
+
+Both from Poly Haven, released under CC0 1.0 Universal (public domain).
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made for Meadow: decimated and re-encoded with glTF-Transform
+(simplify, meshopt compression, 1k WebP textures).

@@ -1,0 +1,12 @@
+{
+  "name": "meadow-pages-experience-shared-experience-context",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/meadow-pages/experience/shared/experience-context/src",
+  "prefix": "mdw",
+  "projectType": "library",
+  "tags": [
+    "type:shared",
+    "scope:meadow"
+  ],
+  "targets": {}
+}

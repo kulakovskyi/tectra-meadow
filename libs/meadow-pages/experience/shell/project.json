@@ -1,0 +1,12 @@
+{
+  "name": "meadow-pages-experience-shell",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/meadow-pages/experience/shell/src",
+  "prefix": "mdw",
+  "projectType": "library",
+  "tags": [
+    "type:shell",
+    "scope:meadow"
+  ],
+  "targets": {}
+}

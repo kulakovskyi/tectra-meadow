@@ -1,0 +1,76 @@
+import * as THREE from 'three';
+
+export interface WindUniforms {
+  uTime: THREE.IUniform<number>;
+  uWindDir: THREE.IUniform<THREE.Vector2>;
+  uWindStrength: THREE.IUniform<number>;
+  uPushers: THREE.IUniform<THREE.Vector4[]>;
+  uGusts: THREE.IUniform<THREE.Vector4[]>;
+  uObstacles: THREE.IUniform<THREE.Vector4[]>;
+}
+
+export interface LightUniforms {
+  uSunDir: THREE.IUniform<THREE.Vector3>;
+  uSunColor: THREE.IUniform<THREE.Color>;
+  uAmbient: THREE.IUniform<THREE.Color>;
+  uZenith: THREE.IUniform<THREE.Color>;
+  uHorizon: THREE.IUniform<THREE.Color>;
+  uNight: THREE.IUniform<number>;
+  uGrassRoot: THREE.IUniform<THREE.Color>;
+  uGrassTip: THREE.IUniform<THREE.Color>;
+  uTreeShadow: THREE.IUniform<THREE.Vector4>;
+}
+
+export interface SharedUniforms extends WindUniforms, LightUniforms {}
+
+export interface GrassLayerOptions {
+  count: number;
+  tile: number;
+  fadeStart: number;
+  fadeInner: number;
+  height: [number, number];
+  width: [number, number];
+  softRoot?: number;
+  tuft?: number;
+  segments?: number;
+}
+
+export interface NatureContext {
+  uniforms: SharedUniforms;
+  heightMap: THREE.DataTexture;
+  camera: THREE.Camera;
+}
+
+export interface FaunaFrame {
+  time: number;
+  dt: number;
+  windDir: THREE.Vector2;
+  windStrength: number;
+  night: number;
+  pointer: THREE.Vector3 | null;
+  focus: THREE.Vector3;
+  gusts: { x: number; z: number; age: number; strength: number }[];
+}
+
+export interface Petal {
+  position: THREE.Vector3;
+  velocity: THREE.Vector3;
+  spin: THREE.Vector3;
+  rotation: THREE.Euler;
+  landed: number;
+  life: number;
+}
+
+export interface Flyer {
+  position: THREE.Vector3;
+  velocity: THREE.Vector3;
+  home: THREE.Vector3;
+  phase: number;
+  speed: number;
+}
+
+/** A thin branch end that grows foliage from `from` (0–1 along the curve) to its tip. */
+export interface Twig {
+  curve: THREE.Curve<THREE.Vector3>;
+  from: number;
+}

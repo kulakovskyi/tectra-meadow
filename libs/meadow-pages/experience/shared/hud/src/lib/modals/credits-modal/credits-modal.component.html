@@ -1,0 +1,15 @@
+<tx-dialog [(visible)]="experienceContextService.creditsOpen" header="Credits" size="small">
+  <p class="credits__lead">
+    Grass, flowers, the blossom tree, sky, water, butterflies and sound are made in code. These pieces come from generous people:
+  </p>
+  <dl class="credits__list">
+    @for (credit of credits; track credit.name) {
+      <div class="credits__item">
+        <dt>
+          <a [href]="credit.url" target="_blank" rel="noopener">{{ credit.name }}</a>
+        </dt>
+        <dd>{{ credit.author }} · {{ credit.license }}</dd>
+      </div>
+    }
+  </dl>
+</tx-dialog>

@@ -1,0 +1,12 @@
+@if (nextHint(); as hint) {
+  @if (hint.id === 'walk') {
+    <button type="button" class="hint" (click)="experienceContextService.toggleWalk()">
+      {{ hint.text }}
+      @for (key of hint.keys; track key) {
+        <kbd>{{ key }}</kbd>
+      }
+    </button>
+  } @else {
+    <p class="hint" aria-live="polite">{{ hint.text }}</p>
+  }
+}

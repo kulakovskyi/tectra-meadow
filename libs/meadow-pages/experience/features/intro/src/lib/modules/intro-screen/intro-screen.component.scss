@@ -1,0 +1,105 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  text-align: center;
+}
+
+.intro__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 100%, rgb(255 190 140 / 0.18), transparent 60%),
+    linear-gradient(to bottom, rgb(10 14 30 / 0.55), rgb(10 14 30 / 0.25) 45%, rgb(10 14 30 / 0.6));
+  backdrop-filter: blur(6px);
+}
+
+.intro__content {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  animation: intro-rise 1.6s var(--mdw-ease) both;
+}
+
+.intro__eyebrow {
+  margin: 0;
+  font: 600 12px/1 var(--mdw-body);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.intro__title {
+  margin: 0;
+  font: italic 400 clamp(72px, 14vw, 168px) / 0.9 var(--mdw-display);
+  letter-spacing: -0.03em;
+  text-shadow: 0 10px 60px rgb(0 0 0 / 0.35);
+}
+
+.intro__subtitle {
+  margin: 0 0 18px;
+  max-width: 460px;
+  font: 400 17px/1.6 var(--mdw-body);
+  opacity: 0.9;
+}
+
+.intro__status {
+  min-height: 84px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+}
+
+.intro__progress {
+  width: 220px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.2);
+  overflow: hidden;
+}
+
+.intro__progress i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transition: width 0.4s var(--mdw-ease);
+}
+
+.intro__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px/1 var(--mdw-body);
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+.intro__enter {
+  min-width: 240px;
+  animation: intro-breathe 3s ease-in-out infinite;
+}
+
+.intro__error {
+  max-width: 420px;
+  color: #ffd0d0;
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(8px);
+  }
+}
+
+@keyframes intro-breathe {
+  50% {
+    box-shadow: 0 0 0 10px rgb(255 255 255 / 0.08);
+  }
+}

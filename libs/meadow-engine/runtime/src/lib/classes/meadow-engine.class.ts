@@ -1,0 +1,739 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { Soundscape } from '@meadow-engine/audio';
+import {
+  BOULDERS,
+  clamp,
+  damp,
+  EngineEvents,
+  isUnderWater,
+  lerp,
+  LOGS,
+  OBSTACLES,
+  Placement,
+  QualityLevel,
+  smoothstep,
+  terrainHeight,
+  TREE,
+  ViewMode,
+} from '@meadow-engine/core';
+import {
+  BlossomTree,
+  Birds,
+  Butterflies,
+  FallingPetals,
+  FaunaFrame,
+  Fireflies,
+  FlowerField,
+  GrassField,
+  Lake,
+  Mountains,
+  NatureContext,
+  SharedUniforms,
+  SkyDome,
+  Terrain,
+} from '@meadow-engine/nature';
+import {
+  DAY_SECONDS,
+  EXPLORE_ORBIT,
+  EXPLORE_TARGET,
+  EYE_HEIGHT,
+  INTRO_ORBIT,
+  INTRO_SECONDS,
+  MID_TILE,
+  MID_TUFT,
+  NEAR_TILE,
+  QUALITY_PRESETS,
+  START_HOUR,
+  WALK_LIMIT,
+  WALK_SPEED,
+} from '../data/quality.data';
+import { GRADE_SHADER, SANITIZE_SHADER } from '../data/post-shader.data';
+import { raycastTerrain } from '../functions/terrain-ray.function';
+import { OrbitState, QualityPreset } from '../types/runtime.interface';
+import { FoxCompanion } from './fox-companion.class';
+import { SkyCycle } from './sky-cycle.class';
+
+/** The meadow: renders the world, runs the day, the wind and the animals, and turns pointer, keys and touch into interaction. */
+export class MeadowEngine {
+  readonly sound = new Soundscape();
+  mode: ViewMode = 'loading';
+
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly scene = new THREE.Scene();
+  private readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 4000);
+  private readonly uniforms: SharedUniforms;
+  private readonly timer = new THREE.Timer();
+  private preset: QualityPreset;
+  private composer!: EffectComposer;
+  private bloom!: UnrealBloomPass;
+  private grade!: ShaderPass;
+  private sky!: SkyCycle;
+  private skyDome!: SkyDome;
+  private terrain!: Terrain;
+  private nearGrass!: GrassField;
+  private midGrass!: GrassField;
+  private flowers!: FlowerField;
+  private tree!: BlossomTree;
+  private petals!: FallingPetals;
+  private butterflies!: Butterflies;
+  private fireflies!: Fireflies;
+  private birds!: Birds;
+  private fox: FoxCompanion | null = null;
+  private running = false;
+  private frame = 0;
+  private time = 0;
+  private hour = START_HOUR;
+  private timeFlows = false;
+  private windStrength = 0.75;
+  private readonly windDir = new THREE.Vector2(0.82, -0.57);
+  private windAngle = Math.atan2(-0.57, 0.82);
+  private readonly gusts: { x: number; z: number; start: number; strength: number }[] = [];
+  private readonly target = new THREE.Vector3(EXPLORE_TARGET.x, EXPLORE_TARGET.y, EXPLORE_TARGET.z);
+  private readonly targetGoal = this.target.clone();
+  private readonly orbit: OrbitState = { ...INTRO_ORBIT };
+  private readonly orbitGoal: OrbitState = { ...EXPLORE_ORBIT };
+  private introTime = 0;
+  private idleTime = 0;
+  private readonly walker = new THREE.Vector3(0, 0, 12);
+  private yaw = Math.PI;
+  private pitch = -0.05;
+  private readonly keys = new Set<string>();
+  private readonly virtualMove = new THREE.Vector2();
+  private readonly pointerNdc = new THREE.Vector2();
+  private pointerInside = false;
+  private pointerWorld: THREE.Vector3 | null = null;
+  private pointerSpeed = 0;
+  private readonly activePointers = new Map<number, { x: number; y: number; startX: number; startY: number; moved: boolean }>();
+  private pinchDistance = 0;
+  private readonly raycaster = new THREE.Raycaster();
+  private fpsFrames = 0;
+  private fpsTime = 0;
+  private fps = 60;
+  private telemetryTimer = 0;
+  private slowSeconds = 0;
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly events: EngineEvents,
+  ) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    const coarse = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 760;
+    this.preset = QUALITY_PRESETS[coarse ? 'medium' : 'high'];
+    this.uniforms = {
+      uTime: { value: 0 },
+      uWindDir: { value: this.windDir },
+      uWindStrength: { value: this.windStrength },
+      uPushers: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
+      uGusts: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
+      uObstacles: {
+        value: Array.from({ length: 8 }, (_, i) =>
+          OBSTACLES[i] ? new THREE.Vector4(OBSTACLES[i].x, OBSTACLES[i].z, OBSTACLES[i].radius, 0) : new THREE.Vector4(),
+        ),
+      },
+      uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+      uSunColor: { value: new THREE.Color() },
+      uAmbient: { value: new THREE.Color() },
+      uZenith: { value: new THREE.Color() },
+      uHorizon: { value: new THREE.Color() },
+      uNight: { value: 0 },
+      uGrassRoot: { value: new THREE.Color() },
+      uGrassTip: { value: new THREE.Color() },
+      uTreeShadow: { value: new THREE.Vector4(TREE.x, TREE.z, 9, 0.55) },
+    };
+  }
+
+  get bladeCount(): number {
+    return (this.nearGrass?.mesh.geometry.instanceCount ?? 0) + (this.midGrass?.mesh.geometry.instanceCount ?? 0) * MID_TUFT;
+  }
+
+  async init(progress: (value: number, label: string) => void): Promise<void> {
+    const steps: [string, () => void | Promise<void>][] = [
+      ['Shaping the hills', () => this.buildLand()],
+      ['Growing the grass', () => this.buildGrass()],
+      ['Opening the flowers', () => this.buildFlowers()],
+      ['Raising the blossom tree', () => this.buildTree()],
+      ['Painting the sky', () => this.buildSky()],
+      ['Waking the butterflies', () => this.buildFauna()],
+      ['Inviting the fox', () => this.loadModels()],
+      ['Letting the wind in', () => this.buildPost()],
+    ];
+    for (let i = 0; i < steps.length; i++) {
+      progress(i / steps.length, steps[i][0]);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await steps[i][1]();
+    }
+    this.resize();
+    this.updateCamera(0.016);
+    this.sky.update(this.hour, this.target);
+    this.renderer.compile(this.scene, this.camera);
+    this.composer.render();
+    progress(1, 'Ready');
+    window.addEventListener('resize', this.onResize);
+    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('blur', this.onBlur);
+    this.canvas.addEventListener('pointerdown', this.onPointerDown);
+    this.canvas.addEventListener('pointermove', this.onPointerMove);
+    this.canvas.addEventListener('pointerup', this.onPointerUp);
+    this.canvas.addEventListener('pointercancel', this.onPointerUp);
+    this.canvas.addEventListener('pointerleave', this.onPointerLeave);
+    this.canvas.addEventListener('wheel', this.onWheel, { passive: false });
+    this.mode = 'loading';
+    this.running = true;
+    this.loop();
+  }
+
+  start(): void {
+    this.sound.start();
+    this.setMode('intro');
+    this.introTime = 0;
+  }
+
+  setHour(hour: number): void {
+    this.hour = clamp(hour, 0, 24);
+  }
+
+  getHour(): number {
+    return this.hour;
+  }
+
+  setTimeFlow(flow: boolean): void {
+    this.timeFlows = flow;
+  }
+
+  setWind(strength: number): void {
+    this.windStrength = clamp(strength, 0, 1.6);
+  }
+
+  setSound(enabled: boolean): void {
+    this.sound.setEnabled(enabled);
+  }
+
+  setVirtualMove(x: number, y: number): void {
+    this.virtualMove.set(x, y);
+  }
+
+  setQuality(level: QualityLevel): void {
+    this.preset = QUALITY_PRESETS[level];
+    this.applyQuality();
+  }
+
+  enterWalk(): void {
+    if (this.mode === 'walk') return;
+    const from = this.camera.position.clone();
+    const ground = raycastTerrain(new THREE.Ray(from, this.target.clone().sub(from).normalize())) ?? this.target.clone();
+    this.walker.set(ground.x, 0, ground.z);
+    if (isUnderWater(this.walker.x, this.walker.z) || this.blocked(this.walker.x, this.walker.z)) this.walker.set(0, 0, 12);
+    this.yaw = Math.atan2(this.target.x - this.walker.x, this.target.z - this.walker.z) + Math.PI;
+    this.pitch = -0.04;
+    this.setMode('walk');
+  }
+
+  exitWalk(): void {
+    if (this.mode !== 'walk') return;
+    this.targetGoal.set(this.walker.x, terrainHeight(this.walker.x, this.walker.z) + 2, this.walker.z);
+    this.orbitGoal.azimuth = this.yaw + Math.PI;
+    this.orbitGoal.elevation = 0.18;
+    this.orbitGoal.distance = 22;
+    this.orbit.azimuth = this.orbitGoal.azimuth;
+    this.orbit.elevation = 0.02;
+    this.orbit.distance = 2;
+    this.target.copy(this.targetGoal);
+    this.setMode('explore');
+  }
+
+  gustAt(x: number, z: number, strength = 1): void {
+    this.gusts.unshift({ x, z, start: this.time, strength });
+    this.gusts.length = Math.min(this.gusts.length, 6);
+    const point = new THREE.Vector3(x, terrainHeight(x, z), z);
+    if (point.distanceTo(new THREE.Vector3(TREE.x, point.y, TREE.z)) < 30) this.petals.burst(point, 120);
+    else this.petals.burst(point, 30);
+    this.fox?.startle(point);
+    this.sound.whoosh(strength);
+    this.events.interacted('gust');
+  }
+
+  dispose(): void {
+    this.running = false;
+    cancelAnimationFrame(this.frame);
+    window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('blur', this.onBlur);
+    this.canvas.removeEventListener('pointerdown', this.onPointerDown);
+    this.canvas.removeEventListener('pointermove', this.onPointerMove);
+    this.canvas.removeEventListener('pointerup', this.onPointerUp);
+    this.canvas.removeEventListener('pointercancel', this.onPointerUp);
+    this.canvas.removeEventListener('pointerleave', this.onPointerLeave);
+    this.canvas.removeEventListener('wheel', this.onWheel);
+    this.sound.dispose();
+    this.sky?.dispose();
+    this.composer?.dispose();
+    this.renderer.dispose();
+  }
+
+  private context(): NatureContext {
+    return { uniforms: this.uniforms, heightMap: this.terrain.heightMap, camera: this.camera };
+  }
+
+  private buildLand(): void {
+    this.terrain = new Terrain();
+    this.scene.add(this.terrain.mesh);
+    this.sky = new SkyCycle(this.renderer, this.scene, this.uniforms);
+  }
+
+  private buildGrass(): void {
+    this.nearGrass = new GrassField(
+      this.context(),
+      {
+        count: QUALITY_PRESETS.high.nearGrass,
+        tile: NEAR_TILE,
+        fadeStart: NEAR_TILE * 0.32,
+        fadeInner: 0,
+        height: [0.42, 0.95],
+        width: [0.06, 0.1],
+      },
+      11,
+    );
+    this.midGrass = new GrassField(
+      this.context(),
+      {
+        count: QUALITY_PRESETS.high.midGrass,
+        tile: MID_TILE,
+        fadeStart: MID_TILE * 0.34,
+        fadeInner: NEAR_TILE * 0.34,
+        height: [0.45, 0.9],
+        width: [0.07, 0.11],
+        softRoot: 0.7,
+        tuft: MID_TUFT,
+        segments: 3,
+      },
+      23,
+    );
+    this.scene.add(this.nearGrass.mesh, this.midGrass.mesh);
+    this.applyQuality();
+  }
+
+  private buildFlowers(): void {
+    this.flowers = new FlowerField(this.context(), QUALITY_PRESETS.high.flowers, NEAR_TILE);
+    this.scene.add(this.flowers.mesh);
+  }
+
+  private buildTree(): void {
+    this.tree = new BlossomTree(this.uniforms, this.preset.leaves);
+    this.scene.add(this.tree.group);
+  }
+
+  private buildSky(): void {
+    this.skyDome = new SkyDome(this.uniforms);
+    this.scene.add(this.skyDome.mesh, new Mountains(this.uniforms).group, new Lake(this.context()).mesh);
+  }
+
+  private buildFauna(): void {
+    this.petals = new FallingPetals(this.uniforms, 700, this.tree.clusters);
+    this.butterflies = new Butterflies(this.uniforms, 26, new THREE.Vector3(0, 0, -4), 26);
+    this.fireflies = new Fireflies(this.uniforms, 280, 30);
+    this.birds = new Birds(this.uniforms, 11);
+    this.scene.add(this.petals.mesh, this.butterflies.mesh, this.fireflies.points, this.birds.mesh);
+  }
+
+  private async loadModels(): Promise<void> {
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const load = (url: string) =>
+      loader.loadAsync(url).catch((error: unknown) => {
+        console.warn(`Could not load ${url}`, error);
+        return null;
+      });
+    const [boulder, log, fox] = await Promise.all([load('models/boulder.glb'), load('models/log.glb'), load('models/fox.glb')]);
+    if (boulder) for (const placement of BOULDERS) this.place(boulder, placement, 0.25);
+    if (log) for (const placement of LOGS) this.place(log, placement, 0.15);
+    if (fox) {
+      this.fox = new FoxCompanion(fox);
+      this.scene.add(this.fox.root);
+    }
+  }
+
+  private place(gltf: GLTF, placement: Placement, sink: number): void {
+    const model = gltf.scene.clone(true);
+    model.scale.setScalar(placement.scale);
+    model.rotation.y = placement.rotation;
+    model.position.set(placement.x, terrainHeight(placement.x, placement.z) - sink * placement.scale, placement.z);
+    model.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (mesh.isMesh) {
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        const material = mesh.material as THREE.MeshStandardMaterial;
+        if (material.isMeshStandardMaterial) material.envMapIntensity = 0.8;
+      }
+    });
+    this.scene.add(model);
+  }
+
+  private buildPost(): void {
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: this.preset.samples });
+    this.composer = new EffectComposer(this.renderer, target);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.composer.addPass(new ShaderPass(SANITIZE_SHADER));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.65, 1.15);
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
+    this.grade = new ShaderPass(GRADE_SHADER);
+    this.composer.addPass(this.grade);
+  }
+
+  private applyQuality(): void {
+    if (this.nearGrass) this.nearGrass.mesh.geometry.instanceCount = this.preset.nearGrass;
+    if (this.midGrass) this.midGrass.mesh.geometry.instanceCount = this.preset.midGrass;
+    if (this.flowers) this.flowers.mesh.geometry.instanceCount = this.preset.flowers;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.preset.pixelRatio));
+    if (this.sky) {
+      this.sky.sun.castShadow = this.preset.shadowMap > 0;
+      if (this.preset.shadowMap > 0 && this.sky.sun.shadow.mapSize.x !== this.preset.shadowMap) {
+        this.sky.sun.shadow.mapSize.set(this.preset.shadowMap, this.preset.shadowMap);
+        this.sky.sun.shadow.map?.dispose();
+        this.sky.sun.shadow.map = null;
+      }
+    }
+    if (this.composer) {
+      for (const target of [this.composer.renderTarget1, this.composer.renderTarget2]) {
+        if (target.samples !== this.preset.samples) {
+          target.samples = this.preset.samples;
+          target.dispose();
+        }
+      }
+      this.composer.setPixelRatio(this.renderer.getPixelRatio());
+    }
+    this.resize();
+  }
+
+  private setMode(mode: ViewMode): void {
+    this.mode = mode;
+    this.keys.clear();
+    this.events.modeChanged(mode);
+  }
+
+  private resize(): void {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    this.renderer.setSize(width, height, false);
+    this.composer?.setSize(width, height);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+  }
+
+  private readonly onResize = (): void => this.resize();
+  private readonly onBlur = (): void => this.keys.clear();
+
+  private readonly onKeyDown = (event: KeyboardEvent): void => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('input, textarea, [role="slider"], [contenteditable]')) return;
+    if (this.mode !== 'walk') return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) event.preventDefault();
+    this.keys.add(event.code);
+  };
+
+  private readonly onKeyUp = (event: KeyboardEvent): void => {
+    this.keys.delete(event.code);
+  };
+
+  private readonly onPointerDown = (event: PointerEvent): void => {
+    this.canvas.setPointerCapture?.(event.pointerId);
+    this.activePointers.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+    });
+    if (this.activePointers.size === 2) {
+      const [a, b] = [...this.activePointers.values()];
+      this.pinchDistance = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    this.idleTime = 0;
+  };
+
+  private readonly onPointerMove = (event: PointerEvent): void => {
+    this.pointerInside = true;
+    this.pointerNdc.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+    this.pointerSpeed = Math.min(1, this.pointerSpeed + Math.hypot(event.movementX ?? 0, event.movementY ?? 0) * 0.004);
+    const state = this.activePointers.get(event.pointerId);
+    this.idleTime = 0;
+    if (!state) return;
+    const dx = event.clientX - state.x;
+    const dy = event.clientY - state.y;
+    state.x = event.clientX;
+    state.y = event.clientY;
+    if (Math.hypot(event.clientX - state.startX, event.clientY - state.startY) > 6) state.moved = true;
+    if (this.activePointers.size === 2) {
+      const [a, b] = [...this.activePointers.values()];
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      if (this.pinchDistance > 0 && this.mode === 'explore')
+        this.orbitGoal.distance = clamp(this.orbitGoal.distance * (this.pinchDistance / distance), 8, 90);
+      this.pinchDistance = distance;
+      return;
+    }
+    if (!state.moved) return;
+    if (this.mode === 'walk') {
+      this.yaw -= dx * 0.0042;
+      this.pitch = clamp(this.pitch - dy * 0.0035, -0.9, 0.7);
+    } else if (this.mode === 'explore') {
+      this.orbitGoal.azimuth -= dx * 0.0052;
+      this.orbitGoal.elevation = clamp(this.orbitGoal.elevation + dy * 0.0032, 0.03, 0.75);
+      this.events.interacted('drag');
+    }
+  };
+
+  private readonly onPointerUp = (event: PointerEvent): void => {
+    const state = this.activePointers.get(event.pointerId);
+    this.activePointers.delete(event.pointerId);
+    if (this.activePointers.size < 2) this.pinchDistance = 0;
+    if (!state || state.moved || (this.mode !== 'explore' && this.mode !== 'walk')) return;
+    this.pointerNdc.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+    const hit = raycastTerrain(this.raycaster.ray);
+    if (hit) this.gustAt(hit.x, hit.z, 1);
+  };
+
+  private readonly onPointerLeave = (): void => {
+    this.pointerInside = false;
+  };
+
+  private readonly onWheel = (event: WheelEvent): void => {
+    if (this.mode !== 'explore') return;
+    event.preventDefault();
+    this.orbitGoal.distance = clamp(this.orbitGoal.distance * (1 + event.deltaY * 0.0012), 8, 90);
+    this.idleTime = 0;
+  };
+
+  private readonly loop = (): void => {
+    if (!this.running) return;
+    this.frame = requestAnimationFrame(this.loop);
+    this.timer.update();
+    const dt = Math.min(0.05, this.timer.getDelta());
+    this.time += dt;
+    this.tick(dt);
+  };
+
+  private tick(dt: number): void {
+    this.measure(dt);
+    if (this.timeFlows) this.hour = (this.hour + (dt * 24) / DAY_SECONDS) % 24;
+    this.windAngle += Math.sin(this.time * 0.05) * dt * 0.05;
+    this.windDir.set(Math.cos(this.windAngle), Math.sin(this.windAngle));
+    this.uniforms.uTime.value = this.time;
+    this.uniforms.uWindStrength.value = damp(this.uniforms.uWindStrength.value, this.windStrength, 2, dt);
+
+    this.updateCamera(dt);
+    this.updatePointer(dt);
+    this.updateUniformArrays();
+    this.sky.update(this.hour, this.mode === 'walk' ? this.camera.position : this.target);
+    this.updateTreeShadow();
+    this.terrain.grassColor.value.copy(this.uniforms.uGrassRoot.value).lerp(this.uniforms.uGrassTip.value, 0.88).multiplyScalar(1.06);
+    this.skyDome.follow(this.camera);
+    this.nearGrass.update(this.camera);
+    this.midGrass.update(this.camera);
+    this.flowers.update(this.camera);
+
+    const frame: FaunaFrame = {
+      time: this.time,
+      dt,
+      windDir: this.windDir,
+      windStrength: this.uniforms.uWindStrength.value,
+      night: this.sky.night,
+      pointer: this.pointerWorld,
+      focus: this.mode === 'walk' ? this.walker : this.target,
+      gusts: this.gusts.map((g) => ({ x: g.x, z: g.z, age: this.time - g.start, strength: g.strength })).filter((g) => g.age < 5),
+    };
+    this.petals.update(frame);
+    this.butterflies.update(frame);
+    this.fireflies.update(frame);
+    this.birds.update(frame);
+    this.fox?.update(dt, this.mode === 'walk' ? this.walker : null);
+
+    this.sound.update({
+      wind: this.uniforms.uWindStrength.value * 0.75 + this.gustLevel() * 0.4,
+      night: this.sky.night,
+      walking: this.mode === 'walk' && this.isMoving(),
+      rustle: this.pointerSpeed,
+    });
+    this.pointerSpeed = damp(this.pointerSpeed, 0, 6, dt);
+    this.bloom.strength = lerp(0.32, 0.85, this.sky.night);
+    this.bloom.threshold = lerp(1.15, 0.55, this.sky.night);
+    const grade = this.grade.uniforms as Record<string, THREE.IUniform<number>>;
+    grade['uTime'].value = this.time;
+    grade['uWarmth'].value = smoothstep(0, 18, this.sky.elevation) * (1 - smoothstep(30, 55, this.sky.elevation));
+    this.renderer.toneMappingExposure = lerp(1.05, 1.35, this.sky.night);
+    this.composer.render(dt);
+
+    this.telemetryTimer -= dt;
+    if (this.telemetryTimer <= 0) {
+      this.telemetryTimer = 0.25;
+      this.events.telemetry({
+        fps: this.fps,
+        hour: this.hour,
+        phase: this.sky.phase(this.hour),
+        walking: this.mode === 'walk',
+        blades: this.bladeCount,
+      });
+    }
+  }
+
+  private measure(dt: number): void {
+    this.fpsFrames++;
+    this.fpsTime += dt;
+    if (this.fpsTime < 1) return;
+    this.fps = this.fpsFrames / this.fpsTime;
+    this.fpsFrames = 0;
+    this.fpsTime = 0;
+    if (this.mode === 'loading' || this.mode === 'intro') return;
+    this.slowSeconds = this.fps < 32 ? this.slowSeconds + 1 : Math.max(0, this.slowSeconds - 1);
+    if (this.slowSeconds >= 5 && this.preset.level !== 'low') {
+      this.slowSeconds = 0;
+      this.setQuality(this.preset.level === 'high' ? 'medium' : 'low');
+    }
+  }
+
+  private updateCamera(dt: number): void {
+    if (this.mode === 'walk') {
+      this.updateWalk(dt);
+      return;
+    }
+    if (this.mode === 'intro') {
+      this.introTime += dt;
+      const t = Math.min(1, this.introTime / INTRO_SECONDS);
+      const ease = 1 - Math.pow(1 - t, 3);
+      this.orbit.azimuth = lerp(INTRO_ORBIT.azimuth, EXPLORE_ORBIT.azimuth, ease);
+      this.orbit.elevation = lerp(INTRO_ORBIT.elevation, EXPLORE_ORBIT.elevation, ease);
+      this.orbit.distance = lerp(INTRO_ORBIT.distance, EXPLORE_ORBIT.distance, ease);
+      if (t >= 1) {
+        Object.assign(this.orbitGoal, EXPLORE_ORBIT);
+        this.setMode('explore');
+      }
+    } else if (this.mode === 'explore') {
+      this.idleTime += dt;
+      if (this.idleTime > 9) this.orbitGoal.azimuth += dt * 0.025;
+      this.orbit.azimuth = damp(this.orbit.azimuth, this.orbitGoal.azimuth, 4, dt);
+      this.orbit.elevation = damp(this.orbit.elevation, this.orbitGoal.elevation, 4, dt);
+      this.orbit.distance = damp(this.orbit.distance, this.orbitGoal.distance, 4, dt);
+      this.target.x = damp(this.target.x, this.targetGoal.x, 2, dt);
+      this.target.y = damp(this.target.y, this.targetGoal.y, 2, dt);
+      this.target.z = damp(this.target.z, this.targetGoal.z, 2, dt);
+    }
+    const { azimuth, elevation, distance } = this.orbit;
+    const offset = new THREE.Vector3(
+      Math.sin(azimuth) * Math.cos(elevation),
+      Math.sin(elevation),
+      Math.cos(azimuth) * Math.cos(elevation),
+    ).multiplyScalar(distance);
+    const position = this.target.clone().add(offset);
+    const ground = terrainHeight(position.x, position.z);
+    position.y = Math.max(position.y, ground + 1.3);
+    this.camera.position.copy(position);
+    this.camera.lookAt(this.target);
+  }
+
+  private updateWalk(dt: number): void {
+    const forward =
+      (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0) -
+      (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0) +
+      this.virtualMove.y;
+    const strafe =
+      (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0) -
+      (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0) +
+      this.virtualMove.x;
+    const speed = WALK_SPEED * (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? 1.9 : 1);
+    const direction = new THREE.Vector2(
+      -Math.sin(this.yaw) * forward + Math.cos(this.yaw) * strafe,
+      -Math.cos(this.yaw) * forward - Math.sin(this.yaw) * strafe,
+    );
+    if (direction.lengthSq() > 1) direction.normalize();
+    const nextX = this.walker.x + direction.x * speed * dt;
+    const nextZ = this.walker.z + direction.y * speed * dt;
+    if (!isUnderWater(nextX, nextZ) && Math.hypot(nextX, nextZ) < WALK_LIMIT && !this.blocked(nextX, nextZ)) {
+      this.walker.x = nextX;
+      this.walker.z = nextZ;
+    }
+    const moving = direction.lengthSq() > 0.01;
+    const bob = moving ? Math.sin(this.time * 9) * 0.035 : 0;
+    const ground = terrainHeight(this.walker.x, this.walker.z);
+    this.walker.y = ground;
+    this.camera.position.x = damp(this.camera.position.x, this.walker.x, 12, dt);
+    this.camera.position.z = damp(this.camera.position.z, this.walker.z, 12, dt);
+    this.camera.position.y = damp(this.camera.position.y, ground + EYE_HEIGHT + bob, 10, dt);
+    const look = new THREE.Vector3(
+      -Math.sin(this.yaw) * Math.cos(this.pitch),
+      Math.sin(this.pitch),
+      -Math.cos(this.yaw) * Math.cos(this.pitch),
+    );
+    this.camera.lookAt(this.camera.position.clone().add(look));
+    if (moving) this.events.interacted('walk');
+  }
+
+  private blocked(x: number, z: number): boolean {
+    return OBSTACLES.some((o) => Math.hypot(x - o.x, z - o.z) < o.radius * 0.9);
+  }
+
+  private isMoving(): boolean {
+    return (
+      this.virtualMove.lengthSq() > 0.01 ||
+      ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].some((key) => this.keys.has(key))
+    );
+  }
+
+  private updatePointer(dt: number): void {
+    if (!this.pointerInside || (this.mode !== 'explore' && this.mode !== 'walk')) {
+      this.pointerWorld = null;
+      return;
+    }
+    this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+    const hit = raycastTerrain(this.raycaster.ray, 260);
+    if (hit && this.pointerWorld) this.pointerWorld.lerp(hit, 1 - Math.exp(-18 * dt));
+    else this.pointerWorld = hit;
+    if (hit && this.pointerSpeed > 0.15) this.events.interacted('touch');
+  }
+
+  private updateUniformArrays(): void {
+    const pushers = this.uniforms.uPushers.value;
+    pushers[0].set(this.pointerWorld?.x ?? 0, this.pointerWorld?.z ?? 0, 3.2, this.pointerWorld ? 1 : 0);
+    pushers[1].set(this.walker.x, this.walker.z, 1.3, this.mode === 'walk' ? 1.1 : 0);
+    pushers[2].set(this.fox?.position.x ?? 0, this.fox?.position.z ?? 0, 1.0, this.fox ? 0.9 : 0);
+    pushers[3].set(0, 0, 0, 0);
+    const gusts = this.uniforms.uGusts.value;
+    for (let i = 0; i < 6; i++) {
+      const gust = this.gusts[i];
+      if (gust) gusts[i].set(gust.x, gust.z, gust.start, gust.strength);
+      else gusts[i].set(0, 0, -100, 0);
+    }
+  }
+
+  private gustLevel(): number {
+    return this.gusts.reduce((level, gust) => Math.max(level, gust.strength * Math.exp(-(this.time - gust.start) * 1.2)), 0);
+  }
+
+  private updateTreeShadow(): void {
+    const sun = this.uniforms.uSunDir.value;
+    const center = this.tree.canopyCenter;
+    const ground = terrainHeight(TREE.x, TREE.z);
+    const lift = Math.max(0.15, sun.y);
+    const reach = Math.min(40, (center.y - ground) / lift);
+    this.uniforms.uTreeShadow.value.set(
+      center.x - sun.x * reach,
+      center.z - sun.z * reach,
+      this.tree.canopyRadius * (1 + (1 - lift) * 0.6),
+      0.55 * (1 - this.sky.night * 0.7),
+    );
+  }
+}

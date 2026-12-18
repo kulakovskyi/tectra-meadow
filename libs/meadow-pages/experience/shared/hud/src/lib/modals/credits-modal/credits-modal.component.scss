@@ -1,0 +1,20 @@
+.credits__lead {
+  margin: 0 0 16px;
+  color: var(--tx-text-secondary);
+}
+
+.credits__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.credits__item dt a {
+  color: var(--tx-text-primary);
+  font-weight: 600;
+}
+
+.credits__item dd {
+  margin: 2px 0 0;
+  color: var(--tx-text-secondary);
+}

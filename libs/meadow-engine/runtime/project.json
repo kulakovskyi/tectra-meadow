@@ -1,0 +1,12 @@
+{
+  "name": "meadow-engine-runtime",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/meadow-engine/runtime/src",
+  "prefix": "mdw",
+  "projectType": "library",
+  "tags": [
+    "type:util",
+    "scope:meadow"
+  ],
+  "targets": {}
+}

@@ -1,0 +1,18 @@
+<i class="walk__dot" aria-hidden="true"></i>
+<p class="walk__keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> run · drag to look · click for a gust</p>
+<button txButton rounded severity="contrast" class="walk__back" (click)="experienceContextService.leaveWalk()">
+  Fly back <kbd>Esc</kbd>
+</button>
+<div
+  class="walk__stick"
+  role="slider"
+  aria-label="Walk direction"
+  aria-valuenow="0"
+  tabindex="-1"
+  (pointerdown)="startStick($event)"
+  (pointermove)="moveStick($event)"
+  (pointerup)="endStick()"
+  (pointercancel)="endStick()"
+>
+  <i [style.transform]="'translate(' + knob().x + 'px,' + knob().y + 'px)'"></i>
+</div>

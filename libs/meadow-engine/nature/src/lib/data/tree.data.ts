@@ -1,0 +1,10 @@
+export const BLOSSOM_COLORS = ['#ffb3c8', '#ffc6d6', '#ff9cb9', '#ffe1ea', '#f7a3c6', '#ffd0dc'];
+export const FOLIAGE_COLORS = ['#7fae4a', '#94bd55', '#6a9a3f'];
+export const FOLIAGE_SHARE = 0.24;
+export const TRUNK_HEIGHT = 6.2;
+export const TRUNK_RADIUS = 0.82;
+export const CLUSTER_RADIUS: [number, number] = [1.5, 2.1];
+export const SPRIGS_PER_TWIG = 5;
+export const SPRIG_LENGTH: [number, number] = [1.1, 2.1];
+export const LEAF_REACH = 0.9;
+export const BARK_RADIAL = 16;

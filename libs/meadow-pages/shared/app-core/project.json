@@ -1,0 +1,12 @@
+{
+  "name": "meadow-pages-shared-app-core",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/meadow-pages/shared/app-core/src",
+  "prefix": "mdw",
+  "projectType": "library",
+  "tags": [
+    "type:shared",
+    "scope:meadow"
+  ],
+  "targets": {}
+}

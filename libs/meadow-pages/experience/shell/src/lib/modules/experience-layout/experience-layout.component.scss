@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+.layout__canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.layout__canvas:active {
+  cursor: grabbing;
+}
+
+.layout__hud {
+  transition: opacity 0.6s var(--mdw-ease);
+}
+
+:host(.layout--photo) .layout__hud {
+  opacity: 0;
+  pointer-events: none;
+}

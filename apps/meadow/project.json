@@ -1,0 +1,86 @@
+{
+  "name": "meadow",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "mdw",
+  "sourceRoot": "apps/meadow/src",
+  "tags": ["type:app", "scope:meadow"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/meadow",
+        "index": "apps/meadow/src/index.html",
+        "browser": "apps/meadow/src/main.ts",
+        "tsConfig": "apps/meadow/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/meadow/public"
+          },
+          {
+            "glob": "*.txt",
+            "input": "licenses",
+            "output": "licenses"
+          }
+        ],
+        "styles": [
+          "node_modules/@fontsource/fraunces/400.css",
+          "node_modules/@fontsource/fraunces/400-italic.css",
+          "node_modules/@fontsource/fraunces/600.css",
+          "node_modules/@fontsource-variable/inter/index.css",
+          "apps/meadow/src/styles.scss"
+        ],
+        "scripts": []
+      },
+      "configurations": {
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/meadow/src/environments/environment.ts",
+              "with": "apps/meadow/src/environments/environment.prod.ts"
+            }
+          ],
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "1.5mb",
+              "maximumError": "3mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "16kb",
+              "maximumError": "24kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "configurations": {
+        "production": {
+          "buildTarget": "meadow:build:production"
+        },
+        "development": {
+          "buildTarget": "meadow:build:development"
+        }
+      },
+      "defaultConfiguration": "development",
+      "options": {
+        "port": 4600,
+        "host": "127.0.0.1"
+      }
+    }
+  }
+}

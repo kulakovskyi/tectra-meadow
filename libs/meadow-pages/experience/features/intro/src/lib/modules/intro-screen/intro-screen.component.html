@@ -1,0 +1,21 @@
+<div class="intro__veil" aria-hidden="true"></div>
+<div class="intro__content">
+  <p class="intro__eyebrow">An interactive place</p>
+  <h1 class="intro__title">Meadow</h1>
+  <p class="intro__subtitle">Grass, wind, a blossoming tree and a curious fox.<br />Touch it, call the wind, stay till the fireflies.</p>
+  <div class="intro__status">
+    @if (experienceContextService.failed()) {
+      <p class="intro__error" role="alert">{{ experienceContextService.failed() }}</p>
+    } @else if (!experienceContextService.ready()) {
+      <div class="intro__progress" role="progressbar" aria-label="Loading" [attr.aria-valuenow]="experienceContextService.progress()">
+        <i [style.width.%]="experienceContextService.progress()"></i>
+      </div>
+      <span class="intro__label">{{ experienceContextService.loadingLabel() }}</span>
+    } @else {
+      <button txButton size="large" rounded class="intro__enter" (click)="experienceContextService.enterMeadow()">
+        Step into the meadow
+      </button>
+      <span class="intro__label"><tx-icon name="volume-up" /> Best with sound on</span>
+    }
+  </div>
+</div>

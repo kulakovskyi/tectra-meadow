@@ -1,0 +1,67 @@
+# Architecture
+
+An Nx integrated monorepo. The app is only a shell; everything else lives in small libraries with one barrel each, tagged by **type** and **scope** and guarded by `@nx/enforce-module-boundaries` and `scripts/check-structure.mjs`.
+
+```
+apps/meadow                                          type:app      main.ts, app.component, app.config, app.routes, environments
+libs/
+  meadow-engine/                                     three.js, no Angular
+    core      @meadow-engine/core                    type:util     engine types, world layout, GLSL noise + wind field, random, easing, terrain height
+    nature    @meadow-engine/nature                  type:util     Terrain, GrassField, FlowerField, BlossomTree, SkyDome, Mountains, Lake, petals, butterflies, birds, fireflies
+    audio     @meadow-engine/audio                   type:util     Soundscape: wind, rustle, birds, crickets, generative notes
+    runtime   @meadow-engine/runtime                 type:util     MeadowEngine: loop, sky cycle, camera (intro, orbit, walk), fox, pointer, quality, post
+  meadow-pages/
+    shared/app-core                    @meadow-pages/shared/app-core                         type:shared   provideMeadowCore(): router, tectra theme, icons
+    experience/shared/experience-context @meadow-pages/experience/shared/experience-context  type:shared   ExperienceContextService (signals, owns the engine), hints, credits
+    experience/shared/hud              @meadow-pages/experience/shared/hud                   type:shared   brand bar, control dock, credits modal
+    experience/features/intro          @meadow-pages/experience/intro                        type:feature  title screen with loading progress
+    experience/features/explore        @meadow-pages/experience/explore                      type:feature  hint strip, walk overlay with touch stick
+    experience/shell                   @meadow-pages/experience/shell                        type:shell    EXPERIENCE_ROUTES + layout with the canvas; loads features with @defer
+```
+
+## Data flow
+
+```
+ExperienceLayoutComponent ── provides ──▶ ExperienceContextService ── owns ──▶ MeadowEngine (three.js)
+        │                                   ▲  signals: hour, wind, sound, mode…        │
+        │                                   └──────── events: telemetry, mode, interacted ┘
+        └── @defer ──▶ intro / explore features, HUD — read and write the service's signals only
+```
+
+The engine knows nothing about Angular. The page talks to it only through `ExperienceContextService`: effects push signal changes in (`setHour`, `setWind`, `setSound`…), engine events come back as signals (`telemetry`, `mode`). Effects call the engine inside `untracked` so nothing loops.
+
+## Dependency rules
+
+| From    | May import                               |
+| ------- | ---------------------------------------- |
+| app     | shell, shared, ui, util                  |
+| shell   | shell, feature, shared, ui, util         |
+| feature | shared, ui, util — never another feature |
+| shared  | shared, ui, util                         |
+| util    | util                                     |
+
+Scope `meadow` may import `meadow` and `shared`.
+
+## Library rules
+
+- One barrel per library: `src/index.ts` with one `export *` per file; aliases live in `tsconfig.base.json`.
+- `src/lib/` holds only `modules/`, `modals/`, `services/`, `types/`, `data/`, `pipes/`, `providers/`, `directives/`, `routes/`, `tokens/`, `functions/`, `classes/`.
+- Components: `modules/<name>/<name>.component.{ts,html,scss}`, standalone, OnPush, `templateUrl` + `styleUrl`, `input()` / `output()`, `inject()` in fields.
+- Types only in `types/*.interface.ts`; constants and shaders in `data/*.data.ts`.
+- State lives in services with signals. Page services are provided by the shell layout (`provideExperienceContext()`), never `providedIn: 'root'`.
+- No comments in code or styles; JSDoc only on public engine classes and interfaces.
+
+## Rendering notes
+
+- Grass and flowers follow the camera in wrapping tiles, so their cost does not grow with the size of the world.
+- All moving vegetation reads one wind field (`WIND_GLSL` in core): base wind, travelling gusts, click gusts, the cursor and obstacles (boulders, logs, the trunk).
+- The tree's wood and foliage call the same `treeSway()`, so leaves stay on their sprigs.
+- Quality presets (`QUALITY_PRESETS`) set pixel ratio, instance counts, shadow map size and MSAA; the engine steps down when the frame rate stays low.
+
+## Checks
+
+```bash
+npm run check:structure   # scripts/check-structure.mjs
+npm run lint              # nx run-many -t lint (module boundaries, Angular rules, Prettier)
+npm run build             # nx build meadow + publish licenses
+```

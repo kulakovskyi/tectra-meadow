@@ -1,0 +1,20 @@
+<canvas #canvas class="layout__canvas" aria-label="A meadow in the wind with a blossoming tree, rendered live"></canvas>
+
+@if (!experienceContextService.started()) {
+  @defer {
+    <mdw-intro-screen />
+  }
+} @else {
+  <mdw-brand-bar class="layout__hud" />
+  @if (experienceContextService.mode() === 'walk') {
+    @defer {
+      <mdw-walk-overlay class="layout__hud" />
+    }
+  } @else if (experienceContextService.mode() === 'explore') {
+    @defer {
+      <mdw-hint-strip class="layout__hud" />
+    }
+  }
+  <mdw-control-dock class="layout__hud" />
+}
+<mdw-credits-modal />

@@ -1,0 +1,12 @@
+{
+  "name": "meadow-pages-experience-shared-hud",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/meadow-pages/experience/shared/hud/src",
+  "prefix": "mdw",
+  "projectType": "library",
+  "tags": [
+    "type:shared",
+    "scope:meadow"
+  ],
+  "targets": {}
+}

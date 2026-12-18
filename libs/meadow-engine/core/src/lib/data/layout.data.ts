@@ -1,0 +1,25 @@
+import { Circle, Placement } from '../types/layout.interface';
+
+export const WORLD_SIZE = 1000;
+export const HEIGHTMAP_SEGMENTS = 256;
+
+export const HILL = { x: -6, z: -36, radius: 48, height: 8.5 };
+export const TREE: Circle = { x: -6, z: -36, radius: 1.6 };
+export const LAKE = { x: 40, z: 4, radius: 26, level: -0.4, bottom: -3.4 };
+
+export const BOULDERS: Placement[] = [
+  { x: 22, z: -12, scale: 2.1, rotation: 0.4 },
+  { x: 30, z: 26, scale: 1.4, rotation: 2.1 },
+  { x: -30, z: -18, scale: 1.7, rotation: 4.2 },
+  { x: 8, z: -52, scale: 1.2, rotation: 1.3 },
+];
+
+export const LOGS: Placement[] = [{ x: -16, z: 6, scale: 1.6, rotation: 0.9 }];
+
+export const OBSTACLES: Circle[] = [
+  TREE,
+  ...BOULDERS.map((b) => ({ x: b.x, z: b.z, radius: b.scale * 1.15 })),
+  ...LOGS.map((l) => ({ x: l.x, z: l.z, radius: l.scale * 1.4 })),
+];
+
+export const FOX_ROAM = { x: 0, z: -6, radius: 40 };

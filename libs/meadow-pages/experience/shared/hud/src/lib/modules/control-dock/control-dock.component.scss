@@ -1,0 +1,118 @@
+:host {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 20;
+  width: 290px;
+  display: grid;
+  gap: 10px;
+  padding: 18px 18px 14px;
+  border-radius: 22px;
+  background: var(--mdw-glass);
+  border: 1px solid var(--mdw-glass-border);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55);
+  color: #fff;
+  animation: dock-in 1s 1.6s var(--mdw-ease) both;
+}
+
+.dock__panel {
+  display: grid;
+}
+
+.dock__inner {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+}
+
+.dock__actions .dock__more {
+  display: none;
+}
+
+.dock__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dock__row--spaced {
+  margin-top: 6px;
+}
+
+.dock__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 12px/1 var(--mdw-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.dock__value {
+  font: 500 14px/1 var(--mdw-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.dock__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mdw-glass-border);
+}
+
+.dock__walk {
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  :host {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    padding: 10px 12px;
+    gap: 0;
+  }
+
+  .dock__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: hidden;
+    transition:
+      grid-template-rows 0.45s var(--mdw-ease),
+      padding 0.45s var(--mdw-ease);
+  }
+
+  .dock__panel--open {
+    grid-template-rows: 1fr;
+    padding: 6px 4px 4px;
+  }
+
+  .dock__actions .dock__more {
+    display: inline-flex;
+  }
+
+  .dock__actions {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .dock__panel--open + .dock__actions {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--mdw-glass-border);
+  }
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

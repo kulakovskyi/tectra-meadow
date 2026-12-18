@@ -1,0 +1,12 @@
+{
+  "name": "meadow-engine-nature",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/meadow-engine/nature/src",
+  "prefix": "mdw",
+  "projectType": "library",
+  "tags": [
+    "type:util",
+    "scope:meadow"
+  ],
+  "targets": {}
+}

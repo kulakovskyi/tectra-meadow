@@ -1,0 +1,82 @@
+<div class="dock__panel" [class.dock__panel--open]="expanded()">
+  <div class="dock__inner">
+    <div class="dock__row">
+      <span class="dock__label"><tx-icon name="sun" /> Time</span>
+      <span class="dock__value">{{ clock() }}</span>
+    </div>
+    <tx-slider
+      [min]="0"
+      [max]="24"
+      [step]="0.05"
+      [ngModel]="experienceContextService.hour()"
+      (ngModelChange)="changeHour($event)"
+      ariaLabel="Time of day"
+    />
+    <tx-toggle-switch
+      size="small"
+      label="Let time flow"
+      [ngModel]="experienceContextService.timeFlows()"
+      (ngModelChange)="experienceContextService.timeFlows.set(!!$event)"
+    />
+    <div class="dock__row dock__row--spaced">
+      <span class="dock__label"><tx-icon name="cloud" /> Wind</span>
+      <span class="dock__value">{{ (experienceContextService.wind() * 100).toFixed(0) }}%</span>
+    </div>
+    <tx-slider
+      [min]="0"
+      [max]="160"
+      [ngModel]="experienceContextService.wind() * 100"
+      (ngModelChange)="changeWind($event)"
+      ariaLabel="Wind strength"
+    />
+  </div>
+</div>
+<div class="dock__actions">
+  <button
+    txButton
+    [severity]="walking() ? 'primary' : 'secondary'"
+    rounded
+    icon="map"
+    class="dock__walk"
+    (click)="experienceContextService.toggleWalk()"
+  >
+    {{ walking() ? 'Fly back' : 'Take a walk' }}
+  </button>
+  <button
+    txButton
+    text
+    rounded
+    [icon]="experienceContextService.sound() ? 'volume-up' : 'volume-off'"
+    [attr.aria-label]="experienceContextService.sound() ? 'Mute' : 'Unmute'"
+    [txTooltip]="experienceContextService.sound() ? 'Mute' : 'Unmute'"
+    (click)="toggleSound()"
+  ></button>
+  <button
+    txButton
+    text
+    rounded
+    icon="image"
+    aria-label="Photo mode"
+    txTooltip="Photo mode (P)"
+    (click)="experienceContextService.togglePhoto()"
+  ></button>
+  <button
+    txButton
+    text
+    rounded
+    class="dock__more"
+    icon="sliders-h"
+    [attr.aria-label]="expanded() ? 'Hide settings' : 'Show settings'"
+    [attr.aria-expanded]="expanded()"
+    (click)="expanded.set(!expanded())"
+  ></button>
+  <button
+    txButton
+    text
+    rounded
+    icon="info-circle"
+    aria-label="Credits"
+    txTooltip="Credits"
+    (click)="experienceContextService.creditsOpen.set(true)"
+  ></button>
+</div>

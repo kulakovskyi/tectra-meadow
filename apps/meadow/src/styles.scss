@@ -1,0 +1,42 @@
+:root {
+  --mdw-display: 'Fraunces', Georgia, serif;
+  --mdw-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --mdw-glass: rgb(16 20 34 / 0.38);
+  --mdw-glass-border: rgb(255 255 255 / 0.16);
+  --mdw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #1b2240;
+}
+
+body {
+  --tx-font-family: var(--mdw-body);
+  color: #fff;
+  font: 400 15px/1.5 var(--mdw-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #ffb3c8;
+  color: #1b2240;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
