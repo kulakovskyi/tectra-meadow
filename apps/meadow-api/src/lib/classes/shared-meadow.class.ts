@@ -1,6 +1,17 @@
 import { DurableObject } from 'cloudflare:workers';
-import { ADDRESS_HEADER, CLIENT_HEADER, FLOWER_KEEP, LANTERN_GAP_MS, PLACE_HEADER, PLANT_PER_MINUTE } from '../data/meadow-api.data';
-import { clientId, json, worldPoint } from '../functions/meadow-api.function';
+import {
+  ADDRESS_HEADER,
+  BODY_MAX_BYTES,
+  CLIENT_HEADER,
+  FLOWER_KEEP,
+  LANTERN_GAP_MS,
+  PLACE_HEADER,
+  PLANT_PER_MINUTE,
+  PLANTING_TRACKED,
+  SOCKETS_MAX,
+  SOCKETS_PER_VISITOR,
+} from '../data/meadow-api.data';
+import { clientId, fingerprint, fromMeadow, json, worldPoint } from '../functions/meadow-api.function';
 import { ClientMessage, MeadowEnv, ServerMessage, SharedFlower, SocketState } from '../types/meadow-api.interface';
 
 /** The one shared meadow: flowers everyone planted (kept in SQLite) and a live socket for lanterns and the visitor count. */
@@ -16,7 +27,8 @@ export class SharedMeadow extends DurableObject<MeadowEnv> {
 
   override async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === '/api/live') return this.live(request, url);
+    if (!fromMeadow(request)) return json({ error: 'forbidden' }, 403);
+    if (url.pathname === '/api/live') return await this.live(request, url);
     if (url.pathname === '/api/flowers' && request.method === 'GET') return this.flowers();
     if (url.pathname === '/api/flowers' && request.method === 'POST') return this.plant(request);
     return json({ error: 'not found' }, 404);
@@ -46,11 +58,16 @@ export class SharedMeadow extends DurableObject<MeadowEnv> {
     this.webSocketClose(socket);
   }
 
-  private live(request: Request, url: URL): Response {
+  private async live(request: Request, url: URL): Promise<Response> {
     if (request.headers.get('upgrade') !== 'websocket') return json({ error: 'expected a websocket' }, 426);
+    const sockets = this.ctx.getWebSockets();
+    const visitor = await fingerprint(request.headers.get(ADDRESS_HEADER) ?? '');
+    const own = sockets.filter((socket) => (socket.deserializeAttachment() as SocketState | null)?.visitor === visitor).length;
+    if (sockets.length >= SOCKETS_MAX || own >= SOCKETS_PER_VISITOR) return json({ error: 'the meadow is full' }, 429);
     const pair = new WebSocketPair();
     const state: SocketState = {
       client: clientId(url.searchParams.get('client')),
+      visitor,
       place: request.headers.get(PLACE_HEADER) ?? 'somewhere',
       lastLantern: 0,
     };
@@ -71,19 +88,23 @@ export class SharedMeadow extends DurableObject<MeadowEnv> {
   }
 
   private async plant(request: Request): Promise<Response> {
-    const address = request.headers.get(ADDRESS_HEADER) ?? '';
+    const address = await fingerprint(request.headers.get(ADDRESS_HEADER) ?? '');
     const now = Date.now();
     const recent = (this.planting.get(address) ?? []).filter((at) => now - at < 60_000);
     if (recent.length >= PLANT_PER_MINUTE) return json({ error: 'slow down' }, 429);
+    if (Number(request.headers.get('content-length') ?? BODY_MAX_BYTES + 1) > BODY_MAX_BYTES) return json({ error: 'too large' }, 413);
     let body: { x?: unknown; z?: unknown };
     try {
-      body = (await request.json()) as { x?: unknown; z?: unknown };
+      body = JSON.parse(await request.text()) as { x?: unknown; z?: unknown };
     } catch {
       return json({ error: 'bad body' }, 400);
     }
     const point = worldPoint(body.x, body.z);
     if (!point) return json({ error: 'bad point' }, 400);
     this.planting.set(address, [...recent, now]);
+    if (this.planting.size > PLANTING_TRACKED) {
+      for (const [key, times] of this.planting) if (times.every((at) => now - at > 60_000)) this.planting.delete(key);
+    }
     const flower: SharedFlower = { ...point, place: request.headers.get(PLACE_HEADER) ?? 'somewhere', at: now };
     this.ctx.storage.sql.exec('INSERT INTO flowers (x, z, place, at) VALUES (?, ?, ?, ?)', flower.x, flower.z, flower.place, flower.at);
     this.ctx.storage.sql.exec('DELETE FROM flowers WHERE id <= (SELECT MAX(id) FROM flowers) - ?', FLOWER_KEEP);

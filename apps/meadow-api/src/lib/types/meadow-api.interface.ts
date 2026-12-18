@@ -26,6 +26,7 @@ export type ServerMessage =
 /** What each open socket remembers across hibernation. */
 export interface SocketState {
   client: string;
+  visitor: string;
   place: string;
   lastLantern: number;
 }
