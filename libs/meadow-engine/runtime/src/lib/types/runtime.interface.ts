@@ -18,10 +18,16 @@ export interface OrbitState {
   distance: number;
 }
 
-export interface FoxClips {
-  idle: string;
-  walk: string;
-  run: string;
+/** How one ready-made animal behaves: size, where it roams, its pace and whether it follows you on walks. */
+export interface AnimalSpec {
+  url: string;
+  height: number;
+  roam: { x: number; z: number; radius: number };
+  walkSpeed: number;
+  runSpeed: number;
+  follows: boolean;
+  shy: number;
+  rests: string[];
 }
 
 /** A ready-made plant model scattered around the camera: grass tufts by count, flowers by share of the preset's flowers. */

@@ -1,11 +1,9 @@
 import * as THREE from 'three';
 import { createRng, pick, range, Rng, terrainHeight } from '@meadow-engine/core';
 import { PETAL_COLORS } from '../data/fauna.data';
-import { createPetalTexture } from '../functions/canvas-texture.function';
-import { createSpriteMaterial } from '../functions/sprite-material.function';
-import { FaunaFrame, Petal, SharedUniforms } from '../types/nature.interface';
+import { FaunaFrame, Petal } from '../types/nature.interface';
 
-/** Petals that drift off the blossoming tree, ride the wind, tumble and settle on the grass. */
+/** Petals (a ready-made petal model) that drift off the blossoming tree, ride the wind, tumble and settle on the grass. */
 export class FallingPetals {
   readonly mesh: THREE.InstancedMesh;
   private readonly petals: Petal[] = [];
@@ -13,13 +11,12 @@ export class FallingPetals {
   private readonly dummy = new THREE.Object3D();
 
   constructor(
-    uniforms: SharedUniforms,
     count: number,
     private readonly source: THREE.Sphere[],
+    shape: { geometry: THREE.BufferGeometry; material: THREE.Material },
   ) {
-    const geometry = new THREE.PlaneGeometry(0.16, 0.16);
-    geometry.setAttribute('aPhase', new THREE.InstancedBufferAttribute(new Float32Array(count), 1));
-    this.mesh = new THREE.InstancedMesh(geometry, createSpriteMaterial(uniforms, createPetalTexture(), 0, 0, 0.15), count);
+    this.mesh = new THREE.InstancedMesh(shape.geometry, shape.material, count);
+    this.mesh.castShadow = false;
     this.mesh.frustumCulled = false;
     const color = new THREE.Color();
     for (let i = 0; i < count; i++) {

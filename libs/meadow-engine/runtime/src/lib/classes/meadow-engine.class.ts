@@ -24,7 +24,12 @@ import {
   ViewMode,
 } from '@meadow-engine/core';
 import {
-  BlossomTree,
+  KitBlossomTree,
+  modelShape,
+  addWingBeat,
+  FOLIAGE_TINT_FRAGMENT,
+  FOLIAGE_TINT_PARS,
+  floatGeometry,
   Birds,
   Butterflies,
   FallingPetals,
@@ -54,6 +59,13 @@ import {
   CLUMP_TILE,
   FLOWER_TILE,
   FOREST_MODELS,
+  ANIMALS,
+  MAIN_TREE_URL,
+  PETAL_SCALE,
+  PETAL_TINT,
+  PETAL_URL,
+  BUTTERFLY_URL,
+  GULL_URL,
   KIT_FLOWERS,
   KIT_GRASS,
   NEAR_TILE,
@@ -65,7 +77,7 @@ import {
 import { GRADE_SHADER, SANITIZE_SHADER } from '../data/post-shader.data';
 import { raycastTerrain } from '../functions/terrain-ray.function';
 import { KitPlant, OrbitState, QualityPreset } from '../types/runtime.interface';
-import { FoxCompanion } from './fox-companion.class';
+import { Animal } from './animal.class';
 import { SkyCycle } from './sky-cycle.class';
 
 /** The meadow: renders the world, runs the day, the wind and the animals, and turns pointer, keys and touch into interaction. */
@@ -89,12 +101,13 @@ export class MeadowEngine {
   private midGrass!: GrassField;
   private readonly plants: { field: ClumpField; plant: KitPlant }[] = [];
   private forest?: Forest;
-  private tree!: BlossomTree;
+  private tree!: KitBlossomTree;
+  private petalShape!: { geometry: THREE.BufferGeometry; material: THREE.Material };
   private petals!: FallingPetals;
   private butterflies!: Butterflies;
   private fireflies!: Fireflies;
   private birds!: Birds;
-  private fox: FoxCompanion | null = null;
+  private readonly animals: Animal[] = [];
   private running = false;
   private frame = 0;
   private time = 0;
@@ -176,7 +189,7 @@ export class MeadowEngine {
       ['Raising the blossom tree', () => this.buildTree()],
       ['Painting the sky', () => this.buildSky()],
       ['Waking the butterflies', () => this.buildFauna()],
-      ['Inviting the fox', () => this.loadModels()],
+      ['Inviting the fox and the deer', () => this.loadModels()],
       ['Letting the wind in', () => this.buildPost()],
     ];
     for (let i = 0; i < steps.length; i++) {
@@ -270,7 +283,7 @@ export class MeadowEngine {
     const point = new THREE.Vector3(x, terrainHeight(x, z), z);
     if (point.distanceTo(new THREE.Vector3(TREE.x, point.y, TREE.z)) < 30) this.petals.burst(point, 120);
     else this.petals.burst(point, 30);
-    this.fox?.startle(point);
+    for (const animal of this.animals) animal.startle(point);
     this.sound.whoosh(strength);
     this.events.interacted('gust');
   }
@@ -392,9 +405,33 @@ export class MeadowEngine {
     return loader;
   }
 
-  private buildTree(): void {
-    this.tree = new BlossomTree(this.uniforms, this.preset.leaves);
+  private async buildTree(): Promise<void> {
+    const loader = this.gltfLoader();
+    const [tree, petal] = await Promise.all([loader.loadAsync(MAIN_TREE_URL), loader.loadAsync(PETAL_URL)]);
+    this.tree = new KitBlossomTree(tree, this.uniforms);
     this.scene.add(this.tree.group);
+    let petalMesh: THREE.Mesh | null = null;
+    petal.scene.traverse((object) => {
+      if (!petalMesh && (object as THREE.Mesh).isMesh) petalMesh = object as THREE.Mesh;
+    });
+    const mesh = petalMesh as THREE.Mesh | null;
+    if (!mesh) throw new Error('The petal model has no mesh');
+    const geometry = floatGeometry(mesh);
+    geometry.center();
+    geometry.scale(PETAL_SCALE, PETAL_SCALE, PETAL_SCALE);
+    const material = (mesh.material as THREE.MeshStandardMaterial).clone();
+    material.vertexColors = false;
+    material.side = THREE.DoubleSide;
+    material.alphaTest = 0.4;
+    material.color.set('#ffffff');
+    material.emissive.set('#3a1c24');
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, { uFoliageTint: { value: new THREE.Color(PETAL_TINT) }, uFoliageMix: { value: 1 } });
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\n${FOLIAGE_TINT_PARS}`)
+        .replace('#include <map_fragment>', FOLIAGE_TINT_FRAGMENT);
+    };
+    this.petalShape = { geometry, material };
   }
 
   private buildSky(): void {
@@ -402,11 +439,17 @@ export class MeadowEngine {
     this.scene.add(this.skyDome.mesh, new Mountains(this.uniforms).group, new Lake(this.context()).mesh);
   }
 
-  private buildFauna(): void {
-    this.petals = new FallingPetals(this.uniforms, 700, this.tree.clusters);
-    this.butterflies = new Butterflies(this.uniforms, 26, new THREE.Vector3(0, 0, -4), 26);
+  private async buildFauna(): Promise<void> {
+    this.petals = new FallingPetals(700, this.tree.clusters, this.petalShape);
+    const loader = this.gltfLoader();
+    const [butterfly, gull] = await Promise.all([loader.loadAsync(BUTTERFLY_URL), loader.loadAsync(GULL_URL)]);
+    const butterflyShape = modelShape(butterfly, 2);
+    addWingBeat(butterflyShape.material, this.uniforms, 18, 1.1, 0.08);
+    const gullShape = modelShape(gull, 2);
+    addWingBeat(gullShape.material, this.uniforms, 5, 0.55, 0.15);
+    this.butterflies = new Butterflies(butterflyShape, 26, new THREE.Vector3(0, 0, -4), 26);
     this.fireflies = new Fireflies(this.uniforms, 280, 30);
-    this.birds = new Birds(this.uniforms, 11);
+    this.birds = new Birds(gullShape, 11);
     this.scene.add(this.petals.mesh, this.butterflies.mesh, this.fireflies.points, this.birds.mesh);
   }
 
@@ -417,13 +460,21 @@ export class MeadowEngine {
         console.warn(`Could not load ${url}`, error);
         return null;
       });
-    const [boulder, log, fox] = await Promise.all([load('models/boulder.glb'), load('models/log.glb'), load('models/fox.glb')]);
+    const urls = [...new Set(ANIMALS.map((spec) => spec.url))];
+    const [boulder, log, ...animals] = await Promise.all([
+      load('models/boulder.glb'),
+      load('models/log.glb'),
+      ...urls.map((url) => load(url)),
+    ]);
     if (boulder) for (const placement of BOULDERS) this.place(boulder, placement, 0.25);
     if (log) for (const placement of LOGS) this.place(log, placement, 0.15);
-    if (fox) {
-      this.fox = new FoxCompanion(fox);
-      this.scene.add(this.fox.root);
-    }
+    ANIMALS.forEach((spec, index) => {
+      const gltf = animals[urls.indexOf(spec.url)];
+      if (!gltf) return;
+      const animal = new Animal(gltf, spec, 31 + index * 7);
+      this.animals.push(animal);
+      this.scene.add(animal.root);
+    });
   }
 
   private place(gltf: GLTF, placement: Placement, sink: number): void {
@@ -568,9 +619,33 @@ export class MeadowEngine {
     if (!state || state.moved || (this.mode !== 'explore' && this.mode !== 'walk')) return;
     this.pointerNdc.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+    const touched = this.animalUnder(this.raycaster.ray);
+    if (touched) {
+      touched.touch();
+      this.events.interacted('pet');
+      return;
+    }
     const hit = raycastTerrain(this.raycaster.ray);
     if (hit) this.gustAt(hit.x, hit.z, 1);
   };
+
+  private animalUnder(ray: THREE.Ray): Animal | null {
+    let best: Animal | null = null;
+    let bestDistance = Infinity;
+    const center = new THREE.Vector3();
+    for (const animal of this.animals) {
+      center.copy(animal.position).setY(animal.position.y + animal.spec.height * 0.5);
+      const sphere = new THREE.Sphere(center, animal.radius);
+      const point = ray.intersectSphere(sphere, new THREE.Vector3());
+      if (!point) continue;
+      const distance = point.distanceTo(ray.origin);
+      if (distance < bestDistance && distance < 60) {
+        best = animal;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
 
   private readonly onPointerLeave = (): void => {
     this.pointerInside = false;
@@ -624,7 +699,7 @@ export class MeadowEngine {
     this.butterflies.update(frame);
     this.fireflies.update(frame);
     this.birds.update(frame);
-    this.fox?.update(dt, this.mode === 'walk' ? this.walker : null);
+    for (const animal of this.animals) animal.update(dt, this.mode === 'walk' ? this.walker : null);
 
     this.sound.update({
       wind: this.uniforms.uWindStrength.value * 0.75 + this.gustLevel() * 0.4,
@@ -772,7 +847,8 @@ export class MeadowEngine {
     const pushers = this.uniforms.uPushers.value;
     pushers[0].set(this.pointerWorld?.x ?? 0, this.pointerWorld?.z ?? 0, 3.2, this.pointerWorld ? 1 : 0);
     pushers[1].set(this.walker.x, this.walker.z, 1.3, this.mode === 'walk' ? 1.1 : 0);
-    pushers[2].set(this.fox?.position.x ?? 0, this.fox?.position.z ?? 0, 1.0, this.fox ? 0.9 : 0);
+    const fox = this.animals[0];
+    pushers[2].set(fox?.position.x ?? 0, fox?.position.z ?? 0, 1.0, fox ? 0.9 : 0);
     pushers[3].set(0, 0, 0, 0);
     const gusts = this.uniforms.uGusts.value;
     for (let i = 0; i < 6; i++) {

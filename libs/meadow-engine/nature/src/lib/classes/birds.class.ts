@@ -1,10 +1,8 @@
 import * as THREE from 'three';
 import { createRng, damp, range, Rng } from '@meadow-engine/core';
-import { BIRD_COLOR } from '../data/fauna.data';
-import { createSpriteMaterial } from '../functions/sprite-material.function';
-import { FaunaFrame, SharedUniforms } from '../types/nature.interface';
+import { FaunaFrame, FlyerShape } from '../types/nature.interface';
 
-/** A loose flock gliding in wide circles high above the meadow during the day. */
+/** A loose flock of ready-made gulls with a shader wing beat, gliding in wide circles high above the meadow during the day. */
 export class Birds {
   readonly mesh: THREE.InstancedMesh;
   private readonly offsets: THREE.Vector3[] = [];
@@ -12,24 +10,11 @@ export class Birds {
   private readonly dummy = new THREE.Object3D();
   private visibility = 1;
 
-  constructor(uniforms: SharedUniforms, count: number) {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute([0, 0, 0.35, 1, 0, -0.15, 0, 0, -0.1, 0, 0, 0.35, -1, 0, -0.15, 0, 0, -0.1], 3),
-    );
-    geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], 2));
-    const phases = new Float32Array(count);
-    for (let i = 0; i < count; i++) phases[i] = this.rng();
-    geometry.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases, 1));
-    const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-    white.needsUpdate = true;
-    this.mesh = new THREE.InstancedMesh(geometry, createSpriteMaterial(uniforms, white, 0.7, 7), count);
+  constructor(shape: FlyerShape, count: number) {
+    this.mesh = new THREE.InstancedMesh(shape.geometry, shape.material, count);
     this.mesh.frustumCulled = false;
-    const color = new THREE.Color(BIRD_COLOR);
     for (let i = 0; i < count; i++) {
       this.offsets.push(new THREE.Vector3(range(this.rng, -9, 9), range(this.rng, -3, 3), range(this.rng, -9, 9)));
-      this.mesh.setColorAt(i, color);
     }
   }
 

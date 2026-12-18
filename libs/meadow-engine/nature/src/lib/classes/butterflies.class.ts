@@ -1,11 +1,8 @@
 import * as THREE from 'three';
-import { createRng, damp, pick, range, Rng, terrainHeight } from '@meadow-engine/core';
-import { BUTTERFLY_COLORS } from '../data/fauna.data';
-import { createWingTexture } from '../functions/canvas-texture.function';
-import { createSpriteMaterial } from '../functions/sprite-material.function';
-import { FaunaFrame, Flyer, SharedUniforms } from '../types/nature.interface';
+import { createRng, damp, range, Rng, terrainHeight } from '@meadow-engine/core';
+import { FaunaFrame, Flyer, FlyerShape } from '../types/nature.interface';
 
-/** Butterflies that wander over the flowers and follow the cursor when it is near. */
+/** Butterflies (a ready-made model with a shader wing beat) that wander over the flowers and follow the cursor when it is near. */
 export class Butterflies {
   readonly mesh: THREE.InstancedMesh;
   private readonly flyers: Flyer[] = [];
@@ -13,25 +10,15 @@ export class Butterflies {
   private readonly dummy = new THREE.Object3D();
   private visibility = 1;
 
-  constructor(uniforms: SharedUniforms, count: number, center: THREE.Vector3, spread: number) {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute([0, 0, -0.5, 1, 0, -0.5, 1, 0, 0.5, 0, 0, 0.5, 0, 0, -0.5, -1, 0, -0.5, -1, 0, 0.5, 0, 0, 0.5], 3),
-    );
-    geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0], 2));
-    geometry.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6]);
+  constructor(shape: FlyerShape, count: number, center: THREE.Vector3, spread: number) {
     const phases = new Float32Array(count);
     for (let i = 0; i < count; i++) phases[i] = this.rng();
-    geometry.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases, 1));
-    this.mesh = new THREE.InstancedMesh(geometry, createSpriteMaterial(uniforms, createWingTexture(), 1.15, 18, 0.1), count);
+    this.mesh = new THREE.InstancedMesh(shape.geometry, shape.material, count);
     this.mesh.frustumCulled = false;
-    const color = new THREE.Color();
     for (let i = 0; i < count; i++) {
       const home = new THREE.Vector3(center.x + range(this.rng, -spread, spread), 0, center.z + range(this.rng, -spread, spread));
       home.y = terrainHeight(home.x, home.z) + range(this.rng, 0.7, 1.8);
       this.flyers.push({ position: home.clone(), velocity: new THREE.Vector3(), home, phase: phases[i], speed: range(this.rng, 1.2, 2.2) });
-      this.mesh.setColorAt(i, color.set(pick(this.rng, BUTTERFLY_COLORS)));
     }
   }
 

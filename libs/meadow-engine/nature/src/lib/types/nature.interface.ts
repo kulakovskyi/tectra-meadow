@@ -72,12 +72,6 @@ export interface Flyer {
   speed: number;
 }
 
-/** A thin branch end that grows foliage from `from` (0–1 along the curve) to its tip. */
-export interface Twig {
-  curve: THREE.Curve<THREE.Vector3>;
-  from: number;
-}
-
 /** A ready-made plant model flattened into one geometry: `aPart` is 0 for leaves and 1 for petals. */
 export interface BakedClump {
   geometry: THREE.BufferGeometry;
@@ -108,4 +102,17 @@ export interface ForestModels {
   rocks: GLTF[];
   pebbles: GLTF[];
   pathStones: GLTF[];
+}
+
+/** Live colour controls of one foliage material: a tint and how much of it replaces the painted colours. */
+export interface FoliageTint {
+  material: THREE.MeshStandardMaterial;
+  tint: THREE.IUniform<THREE.Color>;
+  mix: THREE.IUniform<number>;
+}
+
+/** Geometry and material of a flying creature, made from a ready-made model. */
+export interface FlyerShape {
+  geometry: THREE.BufferGeometry;
+  material: THREE.Material;
 }

@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { NodeIO } from '@gltf-transform/core';
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +41,9 @@ const KIT = [
   ['Pebble_Round_1', 256],
   ['Pebble_Round_2', 256],
   ['Pebble_Round_3', 256],
+  ['Petal_1', 256],
+  ['Petal_2', 256],
+  ['Petal_3', 256],
   ['RockPath_Round_Small_1', 256],
   ['RockPath_Round_Small_2', 256],
   ['RockPath_Round_Small_3', 256],
@@ -47,6 +52,20 @@ for (const [name, texture] of KIT) {
   const file = name.toLowerCase().replace(/_/g, '-');
   MODELS.push({ input: `megakit/glTF/${name}.gltf`, output: `kit/${file}.glb`, ratio: '1', texture: String(texture) });
 }
+
+const KEEP_CLIPS = ['Idle', 'Idle_2', 'Idle_Headlow', 'Idle_2_HeadLow', 'Eating', 'Walk', 'Gallop', 'Idle_HitReact1'];
+for (const name of ['Deer', 'Stag', 'Horse', 'Horse_White', 'Donkey', 'Alpaca', 'Fox']) {
+  MODELS.push({
+    input: `animals-dl/${name}.gltf`,
+    output: `animals/${name.toLowerCase().replace('_', '-')}.glb`,
+    ratio: '1',
+    texture: '256',
+    clips: KEEP_CLIPS,
+  });
+}
+
+MODELS.push({ input: 'pp-dl/814CINpG3H1.glb', output: 'creatures/butterfly.glb', ratio: '1', texture: '256' });
+MODELS.push({ input: 'pp-dl/eMNhHDZakYp.glb', output: 'creatures/gull.glb', ratio: '1', texture: '256' });
 
 if (!source || !existsSync(source)) {
   console.error('Usage: npm run models -- <folder with the downloaded sources>');
@@ -62,9 +81,10 @@ for (const model of MODELS) {
   }
   const output = join(root, 'apps', 'meadow', 'public', 'models', model.output);
   mkdirSync(dirname(output), { recursive: true });
+  const prepared = model.clips ? await keepClips(input, model.clips) : input;
   const args = [
     'optimize',
-    input,
+    prepared,
     output,
     '--compress',
     'meshopt',
@@ -80,4 +100,13 @@ for (const model of MODELS) {
   if (model.ratio === '1') args.push('--simplify', 'false');
   execFileSync(cli, args, { stdio: 'inherit' });
   console.log(`${model.output}: ${(statSync(output).size / 1024).toFixed(0)} KB`);
+}
+
+async function keepClips(input, clips) {
+  const io = new NodeIO();
+  const document = await io.read(input);
+  for (const animation of document.getRoot().listAnimations()) if (!clips.includes(animation.getName())) animation.dispose();
+  const output = join(tmpdir(), `meadow-${Date.now()}-${input.split('/').pop().replace('.gltf', '.glb')}`);
+  await io.write(output, document);
+  return output;
 }

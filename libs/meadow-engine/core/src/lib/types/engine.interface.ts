@@ -16,7 +16,7 @@ export interface EngineEvents {
   interacted(kind: InteractionKind): void;
 }
 
-export type InteractionKind = 'touch' | 'gust' | 'drag' | 'walk';
+export type InteractionKind = 'touch' | 'gust' | 'drag' | 'walk' | 'pet';
 
 export interface SoundState {
   wind: number;

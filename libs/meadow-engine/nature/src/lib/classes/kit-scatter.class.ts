@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { FOLIAGE_TINT_FRAGMENT, FOLIAGE_TINT_PARS } from '../data/foliage-shader.data';
 import { KIT_SWAY_PARS, KIT_SWAY_VERTEX } from '../data/kit-shader.data';
 import { floatGeometry } from '../functions/float-geometry.function';
-import { SharedUniforms } from '../types/nature.interface';
+import { FoliageTint, SharedUniforms } from '../types/nature.interface';
 
 /** Copies of one ready-made model drawn with instancing: one instanced mesh per part of the model, its own materials, an optional gentle sway. */
 export class KitScatter {
   readonly group = new THREE.Group();
   readonly materials: THREE.MeshStandardMaterial[] = [];
+  readonly foliage: FoliageTint[] = [];
 
   constructor(gltf: GLTF, transforms: THREE.Matrix4[], uniforms: SharedUniforms, sway = 0, castShadow = false) {
     if (transforms.length === 0) return;
@@ -20,20 +22,29 @@ export class KitScatter {
       const material = (mesh.material as THREE.MeshStandardMaterial).clone();
       material.vertexColors = false;
       material.envMapIntensity = 0.6;
-      if (sway > 0) {
-        material.onBeforeCompile = (shader) => {
-          Object.assign(shader.uniforms, {
-            uTime: uniforms.uTime,
-            uWindDir: uniforms.uWindDir,
-            uWindStrength: uniforms.uWindStrength,
-            uKitHeight: { value: height },
-            uKitSway: { value: sway },
-          });
+      const leafy = /leaves|flowers/i.test(material.name);
+      const tint: FoliageTint = { material, tint: { value: new THREE.Color(1, 1, 1) }, mix: { value: 0 } };
+      if (leafy) this.foliage.push(tint);
+      material.customProgramCacheKey = () => `kit-${leafy}-${sway > 0}`;
+      material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, {
+          uTime: uniforms.uTime,
+          uWindDir: uniforms.uWindDir,
+          uWindStrength: uniforms.uWindStrength,
+          uKitHeight: { value: height },
+          uKitSway: { value: sway },
+        });
+        if (sway > 0)
           shader.vertexShader = shader.vertexShader
             .replace('#include <common>', `#include <common>\n${KIT_SWAY_PARS}`)
             .replace('#include <begin_vertex>', `#include <begin_vertex>\n${KIT_SWAY_VERTEX}`);
-        };
-      }
+        if (leafy) {
+          Object.assign(shader.uniforms, { uFoliageTint: tint.tint, uFoliageMix: tint.mix });
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', `#include <common>\n${FOLIAGE_TINT_PARS}`)
+            .replace('#include <map_fragment>', FOLIAGE_TINT_FRAGMENT);
+        }
+      };
       this.materials.push(material);
       const instanced = new THREE.InstancedMesh(floatGeometry(mesh), material, transforms.length);
       transforms.forEach((matrix, index) => instanced.setMatrixAt(index, matrix));

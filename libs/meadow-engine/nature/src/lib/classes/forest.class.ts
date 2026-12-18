@@ -25,15 +25,16 @@ import {
   LONE_TREES,
   PATH_STONE_STEP,
 } from '../data/tree.data';
-import { ForestModels, SharedUniforms } from '../types/nature.interface';
+import { FoliageTint, ForestModels, SharedUniforms } from '../types/nature.interface';
 import { KitScatter } from './kit-scatter.class';
 
-type Kind = keyof ForestModels;
+export type ForestKind = keyof ForestModels;
+type Kind = ForestKind;
 
 /** Groves of ready-made trees with bushes, ferns, mushrooms, rocks and a stone path, planted around the hill and drawn with instancing. */
 export class Forest {
   readonly group = new THREE.Group();
-  readonly foliage: THREE.MeshStandardMaterial[] = [];
+  readonly foliage: (FoliageTint & { kind: Kind })[] = [];
   private readonly rng: Rng = createRng(917);
   private readonly placements = new Map<GLTF, THREE.Matrix4[]>();
 
@@ -57,7 +58,7 @@ export class Forest {
                 ? FOREST_SWAY.ground
                 : 0;
       const scatter = new KitScatter(gltf, transforms, uniforms, sway);
-      for (const material of scatter.materials) if (/leaves|flowers/i.test(material.name)) this.foliage.push(material);
+      for (const tint of scatter.foliage) this.foliage.push({ ...tint, kind });
       this.group.add(scatter.group);
     }
   }

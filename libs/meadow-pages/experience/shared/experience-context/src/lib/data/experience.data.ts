@@ -12,31 +12,19 @@ export const LOADING_LINES = ['Listening to the wind', 'Counting petals', 'Waiti
 export const CREDITS: CreditItem[] = [
   { name: 'Boulder 01, Dead Tree Trunk', author: 'Poly Haven', license: 'CC0', url: 'https://polyhaven.com' },
   {
-    name: 'Grass tufts and flowers (Stylized Nature MegaKit)',
+    name: 'Trees, grass, flowers, bushes, rocks and path (Stylized Nature MegaKit)',
     author: 'Quaternius',
     license: 'CC0',
     url: 'https://quaternius.com/packs/stylizednaturemegakit.html',
   },
   {
-    name: 'Fox (model)',
-    author: 'PixelMannen',
+    name: 'Fox, deer, stag, horses, donkey, alpaca (Ultimate Animated Animal Pack)',
+    author: 'Quaternius',
     license: 'CC0',
-    url: 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox',
+    url: 'https://quaternius.com/packs/ultimateanimatedanimals.html',
   },
-  {
-    name: 'Fox (rigging and animation)',
-    author: 'tomkranis',
-    license: 'CC BY 4.0',
-    url: 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox',
-  },
-  {
-    name: 'Fox (glTF conversion)',
-    author: 'AsoboStudio and scurest',
-    license: 'CC BY 4.0',
-    url: 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox',
-  },
-  { name: 'three.js', author: 'three.js authors', license: 'MIT', url: 'https://threejs.org' },
-  { name: 'Fraunces, Inter', author: 'their project authors', license: 'SIL Open Font License 1.1', url: 'https://fonts.google.com' },
+  { name: 'Butterfly', author: 'Poly by Google', license: 'CC BY 3.0', url: 'https://poly.pizza/m/814CINpG3H1' },
+  { name: 'Flying gull', author: 'Poly by Google', license: 'CC BY 3.0', url: 'https://poly.pizza/m/eMNhHDZakYp' },
 ];
 
 export const PHOTO_KEY = 'KeyP';

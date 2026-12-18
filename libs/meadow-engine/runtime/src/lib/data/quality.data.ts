@@ -1,6 +1,6 @@
 import { QualityLevel } from '@meadow-engine/core';
 import { ForestModels } from '@meadow-engine/nature';
-import { KitPlant, QualityPreset } from '../types/runtime.interface';
+import { AnimalSpec, KitPlant, QualityPreset } from '../types/runtime.interface';
 
 export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   high: {
@@ -75,3 +75,92 @@ export const FOREST_MODELS: Record<keyof ForestModels, string[]> = {
   pebbles: kit('pebble-round-1', 'pebble-round-2', 'pebble-round-3'),
   pathStones: kit('rockpath-round-small-1', 'rockpath-round-small-2', 'rockpath-round-small-3'),
 };
+const GRAZE = ['Eating', 'Eating', 'Idle', 'Idle_Headlow', 'Idle_2'];
+export const ANIMALS: AnimalSpec[] = [
+  {
+    url: 'models/animals/fox.glb',
+    height: 0.62,
+    roam: { x: 0, z: -6, radius: 40 },
+    walkSpeed: 1.25,
+    runSpeed: 5.2,
+    follows: true,
+    shy: 0,
+    rests: ['Idle', 'Idle_2', 'Idle_2_HeadLow', 'Eating'],
+  },
+  {
+    url: 'models/animals/deer.glb',
+    height: 1.35,
+    roam: { x: -44, z: -14, radius: 22 },
+    walkSpeed: 1.1,
+    runSpeed: 7,
+    follows: false,
+    shy: 9,
+    rests: GRAZE,
+  },
+  {
+    url: 'models/animals/deer.glb',
+    height: 1.3,
+    roam: { x: -44, z: -14, radius: 22 },
+    walkSpeed: 1.1,
+    runSpeed: 7,
+    follows: false,
+    shy: 9,
+    rests: GRAZE,
+  },
+  {
+    url: 'models/animals/stag.glb',
+    height: 2.1,
+    roam: { x: -40, z: -20, radius: 24 },
+    walkSpeed: 1.2,
+    runSpeed: 7.5,
+    follows: false,
+    shy: 11,
+    rests: GRAZE,
+  },
+  {
+    url: 'models/animals/horse.glb',
+    height: 1.75,
+    roam: { x: 34, z: -52, radius: 26 },
+    walkSpeed: 1.3,
+    runSpeed: 8,
+    follows: false,
+    shy: 6,
+    rests: GRAZE,
+  },
+  {
+    url: 'models/animals/horse-white.glb',
+    height: 1.7,
+    roam: { x: 34, z: -52, radius: 26 },
+    walkSpeed: 1.3,
+    runSpeed: 8,
+    follows: false,
+    shy: 6,
+    rests: GRAZE,
+  },
+  {
+    url: 'models/animals/donkey.glb',
+    height: 1.3,
+    roam: { x: -30, z: 34, radius: 18 },
+    walkSpeed: 1,
+    runSpeed: 5,
+    follows: false,
+    shy: 4,
+    rests: GRAZE,
+  },
+  {
+    url: 'models/animals/alpaca.glb',
+    height: 1.8,
+    roam: { x: -30, z: 34, radius: 18 },
+    walkSpeed: 1,
+    runSpeed: 5,
+    follows: false,
+    shy: 5,
+    rests: GRAZE,
+  },
+];
+export const MAIN_TREE_URL = 'models/kit/commontree-1.glb';
+export const PETAL_URL = 'models/kit/petal-1.glb';
+export const PETAL_SCALE = 0.32;
+export const PETAL_TINT = '#ffd2d0';
+export const BUTTERFLY_URL = 'models/creatures/butterfly.glb';
+export const GULL_URL = 'models/creatures/gull.glb';
