@@ -104,7 +104,13 @@ export class BlossomTree {
   }
 
   private bark(): THREE.Mesh {
-    const material = new THREE.MeshStandardMaterial({ map: createBarkTexture(), color: '#a8907a', roughness: 0.95 });
+    const material = new THREE.MeshStandardMaterial({
+      map: createBarkTexture(),
+      color: '#c4ad96',
+      roughness: 0.9,
+      envMapIntensity: 1.3,
+      emissive: '#2b2019',
+    });
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.uniforms, { uBaseY: { value: this.baseY } });
       shader.vertexShader = shader.vertexShader
@@ -144,7 +150,7 @@ export class BlossomTree {
       for (let j = 0; j < radial; j++) {
         const a = i * (radial + 1) + j;
         const b = a + radial + 1;
-        indices.push(a, b, a + 1, b, b + 1, a + 1);
+        indices.push(a, a + 1, b, b, a + 1, b + 1);
       }
     }
     const geometry = new THREE.BufferGeometry();

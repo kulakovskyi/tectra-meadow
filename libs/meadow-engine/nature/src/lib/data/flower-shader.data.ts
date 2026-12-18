@@ -36,8 +36,7 @@ export const FLOWER_VERTEX = `
     float gust;
     vec2 bend = windField(base, aParams.w, gust);
     float amount = min(length(bend), 1.2);
-    vec2 dir = amount > 0.0001 ? normalize(bend) : vec2(0.0, 1.0);
-    vec2 lean = dir * amount * h * 0.32;
+    vec2 lean = bend / max(length(bend), 0.0001) * amount * h * 0.32;
     vec3 local;
     if (aPart < 0.5) {
       local = stemPoint(position.y, h, lean) + vec3(position.x, 0.0, position.z) * (0.016 - 0.005 * position.y) * fade;
@@ -46,9 +45,9 @@ export const FLOWER_VERTEX = `
       float c = cos(aParams.z);
       float s = sin(aParams.z);
       vec3 head = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c) * size;
-      vec3 tiltAxis = normalize(vec3(dir.y, 0.0, -dir.x));
-      float tilt = 0.3 + amount * 0.2 + (aParams.w - 0.5) * 0.7;
-      head = rotateAxis(head, tiltAxis, -tilt);
+      vec2 nod = vec2(cos(aParams.z * 1.7), sin(aParams.z * 1.7)) * (0.12 + 0.4 * aParams.w) + bend * 0.22;
+      float tilt = min(length(nod), 0.85);
+      if (tilt > 0.0001) head = rotateAxis(head, normalize(vec3(nod.y, 0.0, -nod.x)), -tilt);
       local = stemPoint(1.0, h, lean) + head;
     }
     vec3 world = vec3(base.x, ground - 0.03, base.y) + local;

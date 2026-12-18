@@ -17,7 +17,7 @@ export class ExperienceContextService {
   readonly telemetry = signal<Telemetry | null>(null);
   readonly hour = signal(START_HOUR);
   readonly timeFlows = signal(false);
-  readonly wind = signal(0.75);
+  readonly wind = signal(0.5);
   readonly sound = signal(true);
   readonly photo = signal(false);
   readonly creditsOpen = signal(false);

@@ -128,7 +128,7 @@ export const CARPET_FRAGMENT_PARS = `
     float back = pow(max(dot(V, -uSunDir), 0.0), 3.0);
     vec3 color = albedo * (uAmbient + uSunColor * diffuse * shade);
     color += albedo * uSunColor * back * 0.7 * shade;
-    color += albedo * wave * 0.3 * min(uWindStrength, 1.3) * (1.0 - uNight * 0.8);
+    color += albedo * wave * 0.12 * min(uWindStrength, 1.3) * (1.0 - uNight * 0.8);
     return color;
   }
 `;

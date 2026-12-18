@@ -16,3 +16,12 @@ export const LONE_TREES = 34;
 export const GROVE_CANOPY_COLORS = ['#4f7a35', '#5e8a3a', '#3f6a33', '#6e9440', '#7a9a45', '#557f37'];
 export const GROVE_BLOSSOM_COLOR = '#f0a9c0';
 export const GROVE_BLOSSOM_SHARE = 0.08;
+export const GROVE_CANOPY_CENTER = 4.6;
+export const GROVE_LEAVES_PER_TREE = 380;
+export const GROVE_BLOBS: [number, number, number, number][] = [
+  [0, 0, 0, 2.3],
+  [1.3, -0.4, 0.4, 1.6],
+  [-1.2, -0.3, -0.5, 1.7],
+  [0.2, 0.9, -0.9, 1.5],
+  [-0.4, -0.6, 1.2, 1.4],
+];
