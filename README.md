@@ -40,6 +40,15 @@
 - **Change the weather.** Rain with drops ringing on the water and a rainbow when it clears, or a soft morning mist.
 - **Change the season.** Cherry blossom in spring, deep green in summer, red and gold in autumn, snow in winter.
 - **Stay till night.** Scrub the time of day or let it flow: golden hour, a blue dusk, stars, fireflies and shooting stars to wish on.
+- **Share the meadow.** Everyone visits the same meadow: flowers planted by others grow for you too, with the place they were planted from, and you see how many people are here right now.
+- **Release a sky lantern.** At night, send a paper lantern up into the stars; everyone on the meadow sees it rise.
+- **Sit by the fire.** A log cabin with smoke from the chimney and lit windows at night, a crackling campfire you can sit at, and an owl on the roof.
+- **Feed the fish.** Click the lake and goldfish come up to eat. Frogs croak near the water after dark.
+- **Have a picnic.** A blanket and a basket wait under the cherry tree; a hot-air balloon drifts far above on clear days.
+- **Leave footprints.** In winter the grass lies under the snow and your steps leave a trail behind you.
+- **Bring your own sky.** One switch uses your clock and season, and — only if you allow it — the weather where you are.
+- **Watch it like a film.** A cinematic tour flies the camera from the tree to the cabin, the lake and the bridge while the day goes by.
+- **Step inside in VR.** On a VR headset, walk the meadow in WebXR.
 - **Take a photo.** Photo mode hides the interface and adds looks, depth of field and a PNG export.
 - **Listen.** Wind, rain, a brook, birds and crickets, and a melody that follows the hour — all synthesized, no audio files.
 
@@ -66,6 +75,9 @@
 | Look around · come closer                | Drag · scroll                                                                                            | Drag · pinch                  |
 | Walk                                     | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, <kbd>Shift</kbd> to run, <kbd>Esc</kbd> to fly back | “Take a walk”, then the stick |
 | Photo mode                               | <kbd>P</kbd>                                                                                             | Photo button                  |
+| Feed the fish · sit by the fire          | Click the lake · click the campfire                                                                      | Tap                           |
+| Sky lantern (at night)                   | <kbd>L</kbd>                                                                                             | Lantern button                |
+| Cinematic tour                           | <kbd>C</kbd>, any key to stop                                                                            | Film button, tap to stop      |
 
 ## How it is made
 
@@ -75,6 +87,9 @@
 - **Light and weather.** A sky shader with sun, moon, clouds and stars drives the sun, ambient light, fog and the environment map. Rain, snow, mist, cloud shadows, a rainbow and sun rays are shader effects.
 - **Seasons.** Grass tint, foliage colour, the cherry crown and snow on every model change together.
 - **Life.** Animals use their own animations (grazing, walking, galloping, reacting); butterflies and gulls get a wing beat in the vertex shader.
+- **The cabin and the camp.** A log cabin, campfire, lanterns, picnic, owl, balloon and goldfish are ready-made models from Poly Pizza; the cabin's window glass is split into its own material at build time so it can glow at night. Smoke and sparks are particles, the fire flickers a point light.
+- **The shared meadow.** A Cloudflare Worker in front of the static site with one Durable Object (SQLite): it keeps the last 400 flowers with the visitor's city from Cloudflare (never the address), limits how fast anyone can plant, and relays lanterns and the visitor count over a hibernating WebSocket. Without the API the page works on its own.
+- **Your sky.** Local time and season from the clock; with your permission a rounded position asks Open-Meteo for the current weather.
 - **Post.** MSAA, a NaN-safe clamp, light shafts, bloom, depth of field in photo mode and a colour grade with looks.
 - **Quality.** Three presets; the engine steps down by itself when the frame rate drops.
 
@@ -85,11 +100,13 @@ Requires Node 22.12+.
 ```bash
 npm install
 npm start          # http://127.0.0.1:4600
+npm run api        # optional: the shared-meadow API on 4601 (wrangler dev), proxied to /api by npm start
 ```
 
 | Script                       |                                                                                          |
 | ---------------------------- | ---------------------------------------------------------------------------------------- |
 | `npm start`                  | dev server                                                                               |
+| `npm run api`                | the Worker with the shared meadow locally (needs a build for the static files)           |
 | `npm run build`              | production build into `dist/apps/meadow`, plus `3rdpartylicenses.txt`                    |
 | `npm run check`              | structure check, lint, production build                                                  |
 | `npm run models -- <folder>` | re-optimize the models from their downloaded sources (see `scripts/optimize-models.mjs`) |
@@ -100,6 +117,7 @@ An Nx monorepo in the style of a large Angular app: the app is a thin shell; the
 
 ```
 apps/meadow                       the Angular app shell
+apps/meadow-api                   Cloudflare Worker + Durable Object for the shared meadow
 libs/meadow-engine/core           types, layout, noise, terrain, path and stream math
 libs/meadow-engine/nature         grass, kit models, cherry tree, forest, sky, water, weather, fauna
 libs/meadow-engine/audio          the synthesized soundscape

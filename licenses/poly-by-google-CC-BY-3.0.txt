@@ -4,10 +4,19 @@ Flying gull (apps/meadow/public/models/creatures/gull.glb)
   by Poly by Google — https://poly.pizza/m/eMNhHDZakYp
 Dandelion (apps/meadow/public/models/creatures/dandelion.glb)
   by Poly by Google — https://poly.pizza/m/1FO3ScDq9n-
+Campfire (apps/meadow/public/models/props/campfire.glb)
+  by Poly by Google — https://poly.pizza/m/0vzzmM-t8CP
+Picnic Basket (apps/meadow/public/models/props/basket.glb)
+  by Poly by Google — https://poly.pizza/m/aWBGhxXig8y
+Hot air balloon (apps/meadow/public/models/props/balloon.glb)
+  by Poly by Google — https://poly.pizza/m/7Fej0Jd3_Di
+Barn Owl (apps/meadow/public/models/props/owl.glb)
+  by Poly by Google — https://poly.pizza/m/7BGjfcacWkz
 
 Licensed under Creative Commons Attribution 3.0 (CC BY 3.0)
 https://creativecommons.org/licenses/by/3.0/
 
 Changes made for Meadow: re-encoded with glTF-Transform (meshopt); the
-dandelion's ground disc was removed and its mesh simplified;
+dandelion's ground disc was removed and its mesh simplified; the basket
+and the owl were simplified;
 the wing beat is added at run time by a vertex shader.

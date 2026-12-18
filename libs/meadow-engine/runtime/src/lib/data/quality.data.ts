@@ -1,6 +1,6 @@
 import { QualityLevel } from '@meadow-engine/core';
-import { ForestModels } from '@meadow-engine/nature';
-import { AnimalSpec, KitPlant, QualityPreset } from '../types/runtime.interface';
+import { EmitterOptions, ForestModels, PropModels } from '@meadow-engine/nature';
+import { AnimalSpec, CinemaShot, KitPlant, QualityPreset } from '../types/runtime.interface';
 
 export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   high: {
@@ -169,3 +169,47 @@ export const RAINBOW_SECONDS = 40;
 export const DANDELION_URL = 'models/creatures/dandelion.glb';
 export const PLANTED_FLOWER_URL = 'models/kit/flower-3.glb';
 export const LONG_PRESS_MS = 550;
+const prop = (name: string) => `models/props/${name}.glb`;
+export const PROP_MODELS: Record<keyof PropModels, string> = {
+  cabin: prop('cabin'),
+  campfire: prop('campfire'),
+  firerocks: prop('firerocks'),
+  lamp: prop('lamp'),
+  basket: prop('basket'),
+  mat: prop('mat'),
+  balloon: prop('balloon'),
+  paperlantern: prop('paperlantern'),
+  owl: prop('owl'),
+  fish: prop('fish'),
+};
+export const SMOKE: EmitterOptions = {
+  pool: 110,
+  size: 2.2,
+  color: '#cfcac4',
+  opacity: 0.16,
+  additive: false,
+  rise: 0.9,
+  spread: 0.35,
+  drift: 0.9,
+  life: 9,
+};
+export const SPARKS: EmitterOptions = {
+  pool: 120,
+  size: 0.07,
+  color: '#ffb35a',
+  opacity: 0.8,
+  additive: true,
+  rise: 2.4,
+  spread: 0.5,
+  drift: 0.6,
+  life: 1.6,
+};
+
+export const CINEMA_SHOTS: CinemaShot[] = [
+  { x: -6, z: -36, lift: 5, from: 0.3, to: 1.1, elevation: 0.16, distance: 26, seconds: 18 },
+  { x: 30, z: -24, lift: 2.5, from: 2.2, to: 2.9, elevation: 0.1, distance: 18, seconds: 16 },
+  { x: 40, z: 4, lift: 1, from: -1.2, to: -0.4, elevation: 0.2, distance: 34, seconds: 16 },
+  { x: 7.7, z: 27.7, lift: 1.5, from: 0.9, to: 1.6, elevation: 0.12, distance: 16, seconds: 14 },
+  { x: 0, z: -4, lift: 3, from: -0.6, to: 0.5, elevation: 0.34, distance: 70, seconds: 20 },
+];
+export const CINEMA_FOLLOW = 0.7;

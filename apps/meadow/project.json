@@ -80,7 +80,8 @@
       "defaultConfiguration": "development",
       "options": {
         "port": 4600,
-        "host": "127.0.0.1"
+        "host": "127.0.0.1",
+        "proxyConfig": "apps/meadow/proxy.conf.json"
       }
     }
   }

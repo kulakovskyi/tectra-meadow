@@ -23,3 +23,8 @@ export function dampAngle(current: number, target: number, lambda: number, dt: n
 export function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
+
+/** The same angle brought into the range from -π to π. */
+export function wrapAngle(angle: number): number {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}

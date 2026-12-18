@@ -1,0 +1,21 @@
+Public domain (CC0 1.0) models from Poly Pizza used by Meadow:
+
+Cabin Shed (apps/meadow/public/models/props/cabin.glb)
+  by CreativeTrio — https://poly.pizza/m/HTx7PZt6Zm
+Camp Fire Rocks (apps/meadow/public/models/props/firerocks.glb)
+  by reyshapes — https://poly.pizza/m/5sjLUck886
+Lantern (apps/meadow/public/models/props/lamp.glb)
+  by Kay Lousberg — https://poly.pizza/m/CtHBJ1ufeW
+Mat (apps/meadow/public/models/props/mat.glb)
+  by Isa Lousberg — https://poly.pizza/m/9gOOBEPfQt
+Blue Goldfish (apps/meadow/public/models/props/fish.glb)
+  by Quaternius — https://poly.pizza/m/imxZBHZ1yS
+Small Bridge (apps/meadow/public/models/kit/bridge.glb)
+  by Quaternius — https://poly.pizza/m/j4KsIuJYnq
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+No attribution is required; it is given anyway.
+
+Changes made for Meadow: re-encoded with glTF-Transform (meshopt, WebP);
+the cabin's window glass is split into its own material so it can light up
+at night; the goldfish are tinted orange at run time.

@@ -4,15 +4,16 @@ An Nx integrated monorepo. The app is only a shell; everything else lives in sma
 
 ```
 apps/meadow                                          type:app      main.ts, app.component, app.config, app.routes, environments
+apps/meadow-api                                      type:app      Cloudflare Worker: serves the static site, routes /api/* to the SharedMeadow Durable Object (SQLite flowers, live socket)
 libs/
   meadow-engine/                                     three.js, no Angular
     core      @meadow-engine/core                    type:util     engine types, world layout (hill, lake, path, stream, bridge), GLSL noise + wind field, terrain height
-    nature    @meadow-engine/nature                  type:util     Terrain, GrassField, ClumpField (kit tufts and flowers), KitScatter + Forest (kit models), KitBlossomTree, SkyDome, Mountains, Lake/stream, Rain, Rainbow, Dandelions, Planter, Seeds, ShootingStars, butterflies, gulls, petals, fireflies
+    nature    @meadow-engine/nature                  type:util     Terrain, GrassField, ClumpField (kit tufts and flowers), KitScatter + Forest (kit models), KitBlossomTree, SkyDome, Mountains, Lake/stream, Rain, Rainbow, Dandelions, Planter, Seeds, ShootingStars, Homestead (cabin, campfire, picnic), FishSchool, Owl, Balloon, SkyLanterns, Emitter, Footprints, butterflies, gulls, petals, fireflies
     audio     @meadow-engine/audio                   type:util     Soundscape: wind, rustle, birds, crickets, generative notes
-    runtime   @meadow-engine/runtime                 type:util     MeadowEngine: loop, sky cycle, weather, seasons, camera (intro, orbit, walk), animals, input, quality, post (god rays, bokeh, grade)
+    runtime   @meadow-engine/runtime                 type:util     MeadowEngine: loop, sky cycle, weather, seasons, camera (intro, orbit, walk, cinema, WebXR), animals, input, quality, post (god rays, bokeh, grade)
   meadow-pages/
     shared/app-core                    @meadow-pages/shared/app-core                         type:shared   provideMeadowCore(): router, tectra theme, icons
-    experience/shared/experience-context @meadow-pages/experience/shared/experience-context  type:shared   ExperienceContextService (signals, owns the engine), hints, credits
+    experience/shared/experience-context @meadow-pages/experience/shared/experience-context  type:shared   ExperienceContextService (signals, owns the engine), SharedMeadowService (API + socket), live sky (time, season, Open-Meteo), hints, credits
     experience/shared/hud              @meadow-pages/experience/shared/hud                   type:shared   brand bar, control dock, credits modal
     experience/features/intro          @meadow-pages/experience/intro                        type:feature  title screen with loading progress
     experience/features/explore        @meadow-pages/experience/explore                      type:feature  hint strip, walk overlay with touch stick

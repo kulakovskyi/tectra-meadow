@@ -24,3 +24,37 @@
   opacity: 0;
   pointer-events: none;
 }
+
+.layout__cinema {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font: 500 13px/1.3 var(--mdw-body);
+  color: rgba(255, 255, 255, 0.86);
+  background: var(--mdw-glass);
+  border: 1px solid var(--mdw-glass-border);
+  backdrop-filter: blur(12px);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: layout-cinema-fade 6s var(--mdw-ease) forwards;
+}
+
+@keyframes layout-cinema-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout__cinema {
+    animation: none;
+  }
+}

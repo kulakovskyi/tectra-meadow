@@ -1,13 +1,29 @@
 import { DOCUMENT } from '@angular/common';
-import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { InteractionKind, SeasonKind, Telemetry, ViewMode, WeatherKind } from '@meadow-engine/core';
 import { MeadowEngine, START_HOUR } from '@meadow-engine/runtime';
-import { MOMENT_SECONDS, MOMENTS, PLANTED_KEEP, PLANTED_KEY } from '../data/experience.data';
+import {
+  LIVE_CLOCK_MS,
+  LIVE_WEATHER_MS,
+  MOMENT_SECONDS,
+  NIGHT_FROM,
+  NIGHT_UNTIL,
+  MOMENTS,
+  PLANTED_KEEP,
+  PLANTED_KEY,
+} from '../data/experience.data';
+import { fetchLiveWeather, hourOf, seasonOf } from '../functions/live-sky.function';
+import { SharedFlower } from '../types/experience.interface';
+import { SharedMeadowService } from './shared-meadow.service';
 
 @Injectable()
 export class ExperienceContextService {
   private document = inject(DOCUMENT);
+  private sharedMeadowService = inject(SharedMeadowService);
   private engine: MeadowEngine | null = null;
+  private liveClock = 0;
+  private liveWeatherTimer = 0;
+  private livePosition: { latitude: number; longitude: number } | null = null;
 
   readonly progress = signal(0);
   readonly loadingLabel = signal('Listening to the wind');
@@ -29,6 +45,14 @@ export class ExperienceContextService {
   readonly creditsOpen = signal(false);
   readonly doneHints = signal<ReadonlySet<string>>(new Set());
   readonly moment = signal<{ text: string; id: number } | null>(null);
+  readonly live = signal(false);
+  readonly liveNote = signal('');
+  readonly vrReady = signal(false);
+  readonly visitors = this.sharedMeadowService.visitors;
+  readonly night = computed(() => {
+    const hour = this.telemetry()?.hour ?? this.hour();
+    return hour >= NIGHT_FROM || hour < NIGHT_UNTIL;
+  });
   private momentTimer = 0;
   private planted: [number, number][] = [];
 
@@ -73,7 +97,11 @@ export class ExperienceContextService {
         telemetry: (data) => this.syncTelemetry(data),
         modeChanged: (mode) => this.mode.set(mode),
         interacted: (kind) => this.markHint(kind),
-        planted: (x, z) => this.savePlanted(x, z),
+        planted: (x, z) => {
+          this.savePlanted(x, z);
+          this.sharedMeadowService.plant(x, z);
+        },
+        lanternReleased: (x, z) => this.sharedMeadowService.lantern(x, z),
       });
       this.engine = engine;
       engine.setHour(this.hour());
@@ -89,6 +117,8 @@ export class ExperienceContextService {
       this.planted = this.loadPlanted();
       engine.plant(this.planted);
       this.ready.set(true);
+      MeadowEngine.vrSupported().then((supported) => this.vrReady.set(supported));
+      this.joinSharedMeadow();
     } catch (error) {
       console.error(error);
       this.failed.set('This browser could not start WebGL. Try a recent Chrome, Edge, Safari or Firefox with hardware acceleration on.');
@@ -140,7 +170,33 @@ export class ExperienceContextService {
     view.setTimeout(() => view.URL.revokeObjectURL(url), 2000);
   }
 
+  releaseLantern(): void {
+    this.engine?.releaseLantern();
+  }
+
+  toggleCinema(): void {
+    if (!this.engine) return;
+    if (this.mode() === 'cinema') this.engine.exitCinema();
+    else this.engine.enterCinema();
+  }
+
+  async enterVR(): Promise<void> {
+    try {
+      await this.engine?.enterVR();
+    } catch (error) {
+      console.error(error);
+      this.showMoment('VR could not start on this device');
+    }
+  }
+
+  toggleLive(): void {
+    if (this.live()) this.stopLive();
+    else this.startLive();
+  }
+
   destroyEngine(): void {
+    this.stopLive();
+    this.sharedMeadowService.disconnect();
     this.engine?.dispose();
     this.engine = null;
   }
@@ -148,6 +204,81 @@ export class ExperienceContextService {
   private syncTelemetry(data: Telemetry): void {
     this.telemetry.set(data);
     if (this.timeFlows()) this.hour.set(Math.round(data.hour * 100) / 100);
+  }
+
+  private async joinSharedMeadow(): Promise<void> {
+    const flowers = await this.sharedMeadowService.connect({
+      flower: (flower) => {
+        this.engine?.plant([[flower.x, flower.z]]);
+        this.showMoment(`A flower just took root, planted from ${flower.place}`);
+      },
+      lantern: (x, z, place) => {
+        this.engine?.releaseLanternAt(x, z);
+        this.showMoment(`A lantern rises, sent from ${place}`);
+      },
+    });
+    if (flowers.length === 0) return;
+    this.engine?.plant(flowers.map((flower) => [flower.x, flower.z]));
+    this.showMoment(this.flowersNote(flowers));
+  }
+
+  private flowersNote(flowers: SharedFlower[]): string {
+    const places = [...new Set(flowers.map((flower) => flower.place).reverse())];
+    const named = places.slice(0, 2).join(' and ');
+    const more = places.length > 2 ? ` and ${places.length - 2} more places` : '';
+    return `${flowers.length} ${flowers.length === 1 ? 'flower' : 'flowers'} planted by visitors from ${named}${more}`;
+  }
+
+  private startLive(): void {
+    const view = this.document.defaultView;
+    if (!view) return;
+    this.live.set(true);
+    this.timeFlows.set(false);
+    const tick = () => {
+      const now = new Date();
+      this.hour.set(hourOf(now));
+      this.season.set(
+        this.livePosition?.latitude !== undefined && this.livePosition.latitude < 0 ? seasonOf(now, true) : seasonOf(now, false),
+      );
+    };
+    tick();
+    this.liveClock = view.setInterval(tick, LIVE_CLOCK_MS);
+    this.liveNote.set('Your local time and season');
+    if (!view.navigator.geolocation) return;
+    view.navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (!this.live()) return;
+        this.livePosition = {
+          latitude: Math.round(position.coords.latitude * 10) / 10,
+          longitude: Math.round(position.coords.longitude * 10) / 10,
+        };
+        tick();
+        this.readLiveWeather();
+        this.liveWeatherTimer = view.setInterval(() => this.readLiveWeather(), LIVE_WEATHER_MS);
+      },
+      () => this.liveNote.set('Your local time and season (location not shared, so no weather)'),
+      { maximumAge: 30 * 60_000, timeout: 15_000 },
+    );
+  }
+
+  private async readLiveWeather(): Promise<void> {
+    const view = this.document.defaultView;
+    if (!view || !this.livePosition || !this.live()) return;
+    const weather = await fetchLiveWeather(view.fetch.bind(view), this.livePosition.latitude, this.livePosition.longitude);
+    if (!weather || !this.live()) return;
+    this.weather.set(weather.weather);
+    this.wind.set(weather.wind);
+    if (weather.snowing) this.season.set('winter');
+    this.liveNote.set(`Your local time, season and weather: ${weather.label}`);
+    this.showMoment(`Live: ${weather.label} where you are`);
+  }
+
+  stopLive(): void {
+    const view = this.document.defaultView;
+    view?.clearInterval(this.liveClock);
+    view?.clearInterval(this.liveWeatherTimer);
+    this.live.set(false);
+    this.liveNote.set('');
   }
 
   private markHint(kind: InteractionKind): void {

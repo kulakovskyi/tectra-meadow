@@ -1,0 +1,26 @@
+import { WORLD_LIMIT } from '../data/meadow-api.data';
+
+/** A point on the meadow, or null when the values are not finite numbers inside the world. */
+export function worldPoint(x: unknown, z: unknown): { x: number; z: number } | null {
+  if (typeof x !== 'number' || typeof z !== 'number' || !Number.isFinite(x) || !Number.isFinite(z)) return null;
+  if (Math.abs(x) > WORLD_LIMIT || Math.abs(z) > WORLD_LIMIT) return null;
+  return { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 };
+}
+
+/** "City, CC" from Cloudflare's request data, or a vague fallback. Only the place is kept, never the address. */
+export function placeOf(cf: IncomingRequestCfProperties | undefined): string {
+  const city = typeof cf?.city === 'string' ? cf.city : '';
+  const country = typeof cf?.country === 'string' ? cf.country : '';
+  if (city && country) return `${city}, ${country}`;
+  return city || country || 'somewhere';
+}
+
+/** A short client id: letters and digits only. */
+export function clientId(value: string | null): string {
+  return (value ?? '').replace(/[^a-z0-9]/gi, '').slice(0, 24);
+}
+
+/** A JSON response that is never cached. */
+export function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- A shared meadow: flowers planted by every visitor, with the place they came from; live sky lanterns and the number of people on the meadow, through a Cloudflare Worker and a Durable Object.
+- A log cabin with chimney smoke, lit windows and an owl on the roof; a campfire with sparks and crackle that you can sit by; a picnic under the cherry tree; a hot-air balloon.
+- Goldfish in a clearer lake that come up when you feed them; frogs and an owl at night.
+- Snow that buries the grass, with footprints behind you in winter.
+- "Use my time and weather": local time and season, and the weather from Open-Meteo if you share your location.
+- A cinematic tour and WebXR (VR headsets).
+- Fix: the stone path now crosses the stream on a bridge that rests on both banks.
+
 ## 1.0.0
 
 - A living meadow rendered with three.js and Angular: wind-swept grass, flowers, a cherry tree on a hill, a lake and a stream with a small bridge, groves, rocks and a stone path.

@@ -104,7 +104,8 @@ export const WATER_FRAGMENT = `
     float shore = 1.0 - smoothstep(0.0, 0.22, depth);
     float foam = shore * (0.55 + 0.45 * sin(uTime * 1.6 + snoise(p * 0.8) * 4.0));
     col = mix(col, vec3(0.92, 0.95, 0.9) * (0.6 + 0.4 * (1.0 - uNight)), foam * 0.55);
-    float alpha = smoothstep(-0.05, 0.3, depth);
+    float clarity = clamp(fresnel * 1.4 + smoothstep(1.2, 3.6, depth) * 0.45 + foam * 0.5, 0.0, 1.0);
+    float alpha = smoothstep(-0.05, 0.3, depth) * mix(0.5, 1.0, clarity);
     gl_FragColor = vec4(col, alpha);
     #include <fog_fragment>
   }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { FLAP_PARS, FLAP_VERTEX } from '../data/kit-shader.data';
 import { SharedUniforms } from '../types/nature.interface';
 import { floatGeometry } from './float-geometry.function';
@@ -94,4 +95,35 @@ export function ribbonGeometry(points: [number, number][], halfWidth: number): T
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
+}
+
+/** Bounds of a model as it is drawn: skinned parts are measured after their bones move the vertices. */
+export function posedBounds(model: THREE.Object3D): THREE.Box3 {
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  model.traverse((object) => {
+    const mesh = object as THREE.SkinnedMesh;
+    if (mesh.isSkinnedMesh) {
+      mesh.skeleton.update();
+      mesh.computeBoundingBox();
+      if (mesh.boundingBox) box.union(mesh.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
+    } else if ((object as THREE.Mesh).isMesh) box.expandByObject(object);
+  });
+  return box;
+}
+
+/** A copy of a ready-made model scaled so its largest side is `length`; skinned models are cloned with their skeleton. */
+export function sizedModel(gltf: GLTF, length: number, skinned = false): THREE.Object3D {
+  const model = skinned ? cloneSkinned(gltf.scene) : gltf.scene.clone(true);
+  const size = posedBounds(model).getSize(new THREE.Vector3());
+  model.scale.setScalar(length / Math.max(size.x, size.y, size.z, 0.001));
+  model.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (mesh.isMesh) {
+      mesh.frustumCulled = false;
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      if (material.isMeshStandardMaterial) material.vertexColors = false;
+    }
+  });
+  return model;
 }

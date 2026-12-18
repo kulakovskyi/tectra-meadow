@@ -13,6 +13,8 @@ export class Soundscape {
   private rainGain!: GainNode;
   private brookGain!: GainNode;
   private hour = 12;
+  private fire = 0;
+  private frogs = 0;
   private enabled = true;
   private night = 0;
   private timers: number[] = [];
@@ -107,6 +109,9 @@ export class Soundscape {
 
     this.schedule(() => this.playNote(), 2200, 5200);
     this.schedule(() => this.chirp(), 1500, 4500);
+    this.schedule(() => this.crackle(), 60, 320);
+    this.schedule(() => this.ribbit(), 700, 2600);
+    this.schedule(() => this.hoot(), 9000, 21000);
   }
 
   setEnabled(enabled: boolean): void {
@@ -125,6 +130,8 @@ export class Soundscape {
     this.rainGain.gain.setTargetAtTime(state.rain * 0.22, now, 0.8);
     this.brookGain.gain.setTargetAtTime(state.brook * 0.16, now, 0.6);
     this.hour = state.hour;
+    this.fire = state.fire;
+    this.frogs = state.frogs;
   }
 
   whoosh(strength: number): void {
@@ -217,6 +224,67 @@ export class Soundscape {
       osc.start(at);
       osc.stop(at + 0.1);
     }
+  }
+
+  private crackle(): void {
+    if (!this.context || this.fire < 0.03) return;
+    const now = this.context.currentTime;
+    const source = this.context.createBufferSource();
+    source.buffer = this.whiteNoise(this.context, 0.06);
+    const filter = this.context.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 1800 + Math.random() * 2500;
+    const gain = this.context.createGain();
+    gain.gain.setValueAtTime(this.fire * (0.04 + Math.random() * 0.08), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05 + Math.random() * 0.04);
+    source.connect(filter).connect(gain).connect(this.master);
+    source.start(now);
+  }
+
+  private ribbit(): void {
+    if (!this.context || this.frogs < 0.05) return;
+    const now = this.context.currentTime;
+    const pan = this.context.createStereoPanner();
+    pan.pan.value = Math.random() * 1.6 - 0.8;
+    pan.connect(this.master);
+    const base = 180 + Math.random() * 120;
+    for (let i = 0; i < 2; i++) {
+      const at = now + i * 0.13;
+      const osc = this.context.createOscillator();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(base * 1.4, at);
+      osc.frequency.exponentialRampToValueAtTime(base, at + 0.09);
+      const filter = this.context.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 900;
+      const gain = this.context.createGain();
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.03 * this.frogs, at + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.1);
+      osc.connect(filter).connect(gain).connect(pan);
+      osc.start(at);
+      osc.stop(at + 0.12);
+    }
+  }
+
+  private hoot(): void {
+    if (!this.context || this.night < 0.6) return;
+    const now = this.context.currentTime;
+    [0, 0.42, 0.62].forEach((offset, i) => {
+      const at = now + offset;
+      const osc = this.context!.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(i === 0 ? 420 : 380, at);
+      osc.frequency.exponentialRampToValueAtTime(i === 0 ? 400 : 340, at + 0.28);
+      const gain = this.context!.createGain();
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.05, at + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.32);
+      osc.connect(gain).connect(this.master);
+      gain.connect(this.reverb);
+      osc.start(at);
+      osc.stop(at + 0.34);
+    });
   }
 
   private brownNoise(context: AudioContext, seconds: number): AudioBuffer {

@@ -124,3 +124,30 @@ export interface FlyerShape {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
 }
+
+/** Look and motion of a particle emitter. */
+export interface EmitterOptions {
+  pool: number;
+  size: number;
+  color: string;
+  opacity: number;
+  additive: boolean;
+  rise: number;
+  spread: number;
+  drift: number;
+  life: number;
+}
+
+/** Ready-made props for the cottage, the campfire, the picnic and the sky. */
+export interface PropModels {
+  cabin: GLTF;
+  campfire: GLTF;
+  firerocks: GLTF;
+  lamp: GLTF;
+  basket: GLTF;
+  mat: GLTF;
+  balloon: GLTF;
+  paperlantern: GLTF;
+  owl: GLTF;
+  fish: GLTF;
+}

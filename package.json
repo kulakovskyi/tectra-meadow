@@ -1,8 +1,8 @@
 {
   "name": "meadow",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "A living meadow in the browser — wind-swept grass, a cherry tree, animals, weather and seasons, rendered live with three.js and Angular.",
+  "description": "A living meadow in the browser \u2014 wind-swept grass, a cherry tree, animals, weather and seasons, rendered live with three.js and Angular.",
   "license": "MIT",
   "scripts": {
     "start": "nx serve meadow",
@@ -11,7 +11,8 @@
     "check:structure": "node scripts/check-structure.mjs",
     "check": "npm run check:structure && npm run lint && npm run build",
     "format": "prettier --write .",
-    "models": "node scripts/optimize-models.mjs"
+    "models": "node scripts/optimize-models.mjs",
+    "api": "nx serve meadow-api"
   },
   "engines": {
     "node": ">=22.12"
@@ -42,6 +43,7 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.3",
     "@angular/language-service": "^22.3.3",
+    "@cloudflare/workers-types": "^4.20260702.1",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
     "@gltf-transform/cli": "^4.5.1",
@@ -62,7 +64,8 @@
     "nx": "^24.1.0",
     "prettier": "^3.10.3",
     "typescript": "~6.0.2",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "wrangler": "^4.175.0"
   },
   "homepage": "https://meadow.tectra-ng.com",
   "repository": {

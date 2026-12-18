@@ -16,7 +16,11 @@
       <mdw-hint-strip class="layout__hud" />
     }
   }
-  <mdw-control-dock class="layout__hud" />
+  @if (experienceContextService.mode() === 'cinema') {
+    <p class="layout__cinema layout__hud">Press any key or click to take the controls back</p>
+  } @else {
+    <mdw-control-dock class="layout__hud" />
+  }
 }
 @if (experienceContextService.photo()) {
   <mdw-photo-bar />

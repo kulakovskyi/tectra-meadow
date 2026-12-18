@@ -10,6 +10,7 @@ export const CLUMP_VERTEX = `
   uniform float uFadeStart;
   uniform float uHeight;
   uniform float uWaterLevel;
+  uniform float uSnow;
   varying vec2 vUv;
   varying float vH;
   varying float vPart;
@@ -40,6 +41,7 @@ export const CLUMP_VERTEX = `
     vec2 lean = bend / max(length(bend), 0.0001) * amount;
     float k = hn * hn;
     vec3 local = p * s;
+    local.y *= 1.0 - uSnow * 0.6;
     local.xz += lean * k * uHeight * s * 0.55;
     local.y -= amount * k * uHeight * s * 0.16;
     vec3 world = vec3(root.x, ground - 0.03, root.y) + local;

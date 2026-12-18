@@ -27,6 +27,7 @@ export class ControlDockComponent {
 
   protected changeHour(value: unknown): void {
     if (typeof value !== 'number') return;
+    this.experienceContextService.stopLive();
     this.experienceContextService.timeFlows.set(false);
     this.experienceContextService.hour.set(value);
   }
@@ -36,11 +37,15 @@ export class ControlDockComponent {
   }
 
   protected changeWeather(value: unknown): void {
-    if (WEATHER_OPTIONS.some((option) => option.value === value)) this.experienceContextService.weather.set(value as WeatherKind);
+    if (!WEATHER_OPTIONS.some((option) => option.value === value)) return;
+    this.experienceContextService.stopLive();
+    this.experienceContextService.weather.set(value as WeatherKind);
   }
 
   protected changeSeason(value: unknown): void {
-    if (SEASON_OPTIONS.some((option) => option.value === value)) this.experienceContextService.season.set(value as SeasonKind);
+    if (!SEASON_OPTIONS.some((option) => option.value === value)) return;
+    this.experienceContextService.stopLive();
+    this.experienceContextService.season.set(value as SeasonKind);
   }
 
   protected toggleSound(): void {

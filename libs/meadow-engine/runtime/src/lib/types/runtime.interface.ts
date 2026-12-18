@@ -51,3 +51,15 @@ export interface SeasonLook {
   falling: string | null;
   bare: boolean;
 }
+
+/** One camera move of the cinematic tour: where it looks, how it swings around and for how long. */
+export interface CinemaShot {
+  x: number;
+  z: number;
+  lift: number;
+  from: number;
+  to: number;
+  elevation: number;
+  distance: number;
+  seconds: number;
+}

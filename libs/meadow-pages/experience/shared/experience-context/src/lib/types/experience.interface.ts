@@ -10,3 +10,29 @@ export interface CreditItem {
   license: string;
   url: string;
 }
+
+/** A flower someone planted on the shared meadow. */
+export interface SharedFlower {
+  x: number;
+  z: number;
+  place: string;
+  at: number;
+}
+
+/** What the shared meadow tells this page about other visitors. */
+export interface SharedMeadowHandlers {
+  flower(flower: SharedFlower): void;
+  lantern(x: number, z: number, place: string): void;
+}
+
+/** A message from the shared meadow's live socket. */
+export type SharedMeadowMessage =
+  { type: 'visitors'; count: number } | ({ type: 'flower' } & SharedFlower) | { type: 'lantern'; x: number; z: number; place: string };
+
+/** The weather where the visitor is, as Meadow can show it. */
+export interface LiveWeather {
+  weather: 'clear' | 'rain' | 'mist';
+  snowing: boolean;
+  wind: number;
+  label: string;
+}

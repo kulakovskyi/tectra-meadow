@@ -15,12 +15,15 @@ import {
   damp,
   EngineEvents,
   isUnderWater,
+  LAKE,
   lerp,
   LOGS,
   OBSTACLES,
+  OBSTACLE_SLOTS,
   Placement,
   QualityLevel,
   smoothstep,
+  wrapAngle,
   STREAM,
   STREAM_HALF_WIDTH,
   streamDistance,
@@ -48,6 +51,14 @@ import {
   GrassField,
   Lake,
   Dandelions,
+  Homestead,
+  FishSchool,
+  Balloon,
+  Owl,
+  SkyLanterns,
+  Emitter,
+  Footprints,
+  PropModels,
   Planter,
   Seeds,
   ShootingStars,
@@ -84,6 +95,11 @@ import {
   DANDELION_URL,
   PLANTED_FLOWER_URL,
   LONG_PRESS_MS,
+  PROP_MODELS,
+  CINEMA_SHOTS,
+  CINEMA_FOLLOW,
+  SMOKE,
+  SPARKS,
   KIT_FLOWERS,
   KIT_GRASS,
   NEAR_TILE,
@@ -134,6 +150,19 @@ export class MeadowEngine {
   private readonly sunScreen = new THREE.Vector3();
   private season: SeasonKind = 'spring';
   private dandelions?: Dandelions;
+  private homestead?: Homestead;
+  private fish?: FishSchool;
+  private balloon?: Balloon;
+  private owl?: Owl;
+  private lanterns?: SkyLanterns;
+  private smoke?: Emitter;
+  private sparks?: Emitter;
+  private sitting = false;
+  private cinemaShot = 0;
+  private cinemaTime = 0;
+  private cinemaFlowed = false;
+  private readonly rig = new THREE.Group();
+  private readonly footprints = new Footprints();
   private planter?: Planter;
   private seeds!: Seeds;
   private stars!: ShootingStars;
@@ -201,7 +230,7 @@ export class MeadowEngine {
       uPushers: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
       uGusts: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
       uObstacles: {
-        value: Array.from({ length: 8 }, (_, i) =>
+        value: Array.from({ length: OBSTACLE_SLOTS }, (_, i) =>
           OBSTACLES[i] ? new THREE.Vector4(OBSTACLES[i].x, OBSTACLES[i].z, OBSTACLES[i].radius, 0) : new THREE.Vector4(),
         ),
       },
@@ -231,6 +260,7 @@ export class MeadowEngine {
       ['Growing the grass', () => this.buildGrass()],
       ['Planting flowers and tufts', () => this.plantMeadow()],
       ['Growing the woods', () => this.growForest()],
+      ['Lighting the campfire', () => this.buildHomestead()],
       ['Raising the blossom tree', () => this.buildTree()],
       ['Painting the sky', () => this.buildSky()],
       ['Waking the butterflies', () => this.buildFauna()],
@@ -342,6 +372,57 @@ export class MeadowEngine {
     this.orbit.distance = 2;
     this.target.copy(this.targetGoal);
     this.setMode('explore');
+  }
+
+  enterCinema(): void {
+    if (this.mode === 'loading' || this.mode === 'intro' || this.mode === 'cinema') return;
+    if (this.mode === 'walk') this.exitWalk();
+    this.cinemaFlowed = this.timeFlows;
+    this.timeFlows = true;
+    this.cinemaShot = 0;
+    this.cinemaTime = 0;
+    this.setMode('cinema');
+  }
+
+  exitCinema(): void {
+    if (this.mode !== 'cinema') return;
+    this.timeFlows = this.cinemaFlowed;
+    Object.assign(this.orbitGoal, this.orbit);
+    this.targetGoal.copy(this.target);
+    this.idleTime = 0;
+    this.setMode('explore');
+  }
+
+  static async vrSupported(): Promise<boolean> {
+    try {
+      return (await navigator.xr?.isSessionSupported('immersive-vr')) ?? false;
+    } catch {
+      return false;
+    }
+  }
+
+  async enterVR(): Promise<boolean> {
+    if (!(await MeadowEngine.vrSupported()) || !navigator.xr) return false;
+    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+    if (this.mode === 'cinema') this.exitCinema();
+    if (this.mode !== 'walk') this.enterWalk();
+    this.renderer.xr.enabled = true;
+    this.renderer.xr.setReferenceSpaceType('local-floor');
+    this.scene.add(this.rig);
+    this.rig.add(this.camera);
+    await this.renderer.xr.setSession(session);
+    cancelAnimationFrame(this.frame);
+    this.renderer.setAnimationLoop(this.loop);
+    session.addEventListener('end', () => {
+      this.renderer.setAnimationLoop(null);
+      this.renderer.xr.enabled = false;
+      this.scene.add(this.camera);
+      this.camera.position.set(this.walker.x, this.walker.y + EYE_HEIGHT, this.walker.z);
+      this.scene.remove(this.rig);
+      this.resize();
+      if (this.running) this.frame = requestAnimationFrame(this.loop);
+    });
+    return true;
   }
 
   gustAt(x: number, z: number, strength = 1): void {
@@ -461,6 +542,43 @@ export class MeadowEngine {
     ) as unknown as ForestModels;
     this.forest = new Forest(models, this.uniforms);
     this.scene.add(this.forest.group);
+  }
+
+  private async buildHomestead(): Promise<void> {
+    const loader = this.gltfLoader();
+    const names = Object.keys(PROP_MODELS) as (keyof PropModels)[];
+    const loaded = await Promise.all(names.map((name) => loader.loadAsync(PROP_MODELS[name])));
+    const models = Object.fromEntries(names.map((name, i) => [name, loaded[i]])) as unknown as PropModels;
+    this.homestead = new Homestead(models, this.uniforms);
+    this.fish = new FishSchool(models.fish);
+    this.balloon = new Balloon(models.balloon);
+    this.owl = new Owl(models.owl, this.homestead.perch);
+    this.lanterns = new SkyLanterns(models.paperlantern);
+    this.smoke = new Emitter(SMOKE);
+    this.sparks = new Emitter(SPARKS);
+    this.scene.add(
+      this.footprints.mesh,
+      this.homestead.group,
+      this.fish.group,
+      this.balloon.root,
+      this.owl.root,
+      this.lanterns.group,
+      this.smoke.points,
+      this.sparks.points,
+    );
+  }
+
+  releaseLantern(): void {
+    if (!this.lanterns) return;
+    const ahead = this.camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
+    const at = (this.mode === 'walk' ? this.walker.clone() : this.target.clone()).addScaledVector(ahead, this.mode === 'walk' ? 7 : 0);
+    this.releaseLanternAt(at.x, at.z);
+    this.events.interacted('lantern');
+    this.events.lanternReleased?.(at.x, at.z);
+  }
+
+  releaseLanternAt(x: number, z: number): void {
+    this.lanterns?.release(new THREE.Vector3(x, terrainHeight(x, z) + 1.2, z));
   }
 
   private gltfLoader(): GLTFLoader {
@@ -654,6 +772,10 @@ export class MeadowEngine {
   };
 
   private readonly onPointerDown = (event: PointerEvent): void => {
+    if (this.mode === 'cinema') {
+      this.exitCinema();
+      return;
+    }
     this.canvas.setPointerCapture?.(event.pointerId);
     this.activePointers.set(event.pointerId, {
       x: event.clientX,
@@ -725,7 +847,18 @@ export class MeadowEngine {
       this.events.interacted('pet');
       return;
     }
+    if (this.homestead && ray.distanceToPoint(this.homestead.fire) < 1.3 && ray.origin.distanceTo(this.homestead.fire) < 60) {
+      this.sitByFire();
+      return;
+    }
     const hit = raycastTerrain(ray);
+    const surface = ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -LAKE.level), new THREE.Vector3());
+    if (hit && surface && isUnderWater(hit.x, hit.z) && bridgeDeck(surface.x, surface.z) === null) {
+      this.fish?.feed(surface);
+      this.gustAt(surface.x, surface.z, 0.6);
+      this.events.interacted('feed');
+      return;
+    }
     if (!hit) {
       if (this.sky.night > 0.5) {
         this.stars.launch(this.camera, ray.direction);
@@ -779,6 +912,16 @@ export class MeadowEngine {
     this.skyDome.cloudCover.value = 0.55 + this.rainLevel * 0.45 + this.mistLevel * 0.1;
   }
 
+  private sitByFire(): void {
+    if (!this.homestead) return;
+    if (this.mode !== 'walk') this.enterWalk();
+    this.walker.set(this.homestead.seat.x, 0, this.homestead.seat.z);
+    this.yaw = Math.atan2(this.homestead.fire.x - this.walker.x, this.homestead.fire.z - this.walker.z) + Math.PI;
+    this.pitch = -0.18;
+    this.sitting = true;
+    this.events.interacted('sit');
+  }
+
   plant(points: [number, number][]): void {
     for (const [x, z] of points) this.planter?.plant(x, z, true);
   }
@@ -830,7 +973,7 @@ export class MeadowEngine {
 
   private readonly loop = (): void => {
     if (!this.running) return;
-    this.frame = requestAnimationFrame(this.loop);
+    if (!this.renderer.xr.isPresenting) this.frame = requestAnimationFrame(this.loop);
     this.timer.update();
     const dt = Math.min(0.05, this.timer.getDelta());
     this.time += dt;
@@ -883,6 +1026,16 @@ export class MeadowEngine {
     this.planter?.update(dt);
     this.seeds.update(dt, this.windDir, this.uniforms.uWindStrength.value, this.time);
     this.stars.update(dt, this.sky.night, this.camera);
+    this.homestead?.update(this.time, this.sky.night);
+    this.footprints.update(this.time, this.uniforms.uSnow.value);
+    this.fish?.update(dt, this.time);
+    this.balloon?.update(this.time, this.sky.night);
+    this.owl?.update(this.time, this.sky.night);
+    this.lanterns?.update(dt, this.windDir, this.uniforms.uWindStrength.value);
+    if (this.homestead) {
+      this.smoke?.update(dt, this.homestead.chimney, 3 * (1 - this.rainLevel * 0.5), this.windDir, this.uniforms.uWindStrength.value);
+      this.sparks?.update(dt, this.homestead.fire, 14 * (1 - this.rainLevel * 0.8), this.windDir, this.uniforms.uWindStrength.value);
+    }
     for (const animal of this.animals) animal.update(dt, this.mode === 'walk' ? this.walker : null);
 
     this.sound.update({
@@ -890,6 +1043,19 @@ export class MeadowEngine {
       brook:
         (1 - smoothstep(5, 55, streamDistance(this.camera.position.x, this.camera.position.z))) * (1 - this.uniforms.uSnow.value * 0.8),
       hour: this.hour,
+      fire: this.homestead ? 1 - smoothstep(4, 30, this.camera.position.distanceTo(this.homestead.fire)) : 0,
+      frogs:
+        this.sky.night *
+        (1 -
+          smoothstep(
+            8,
+            40,
+            Math.min(
+              Math.hypot(this.camera.position.x - LAKE.x, this.camera.position.z - LAKE.z) - LAKE.radius,
+              streamDistance(this.camera.position.x, this.camera.position.z),
+            ),
+          )) *
+        (1 - this.uniforms.uSnow.value),
       wind: this.uniforms.uWindStrength.value * 0.75 + this.gustLevel() * 0.4,
       night: this.sky.night,
       walking: this.mode === 'walk' && this.isMoving(),
@@ -913,7 +1079,8 @@ export class MeadowEngine {
           : this.camera.position.distanceTo(this.target);
       (this.bokeh.uniforms as Record<string, THREE.IUniform<number>>)['focus'].value = focus;
     }
-    this.composer.render(dt);
+    if (this.renderer.xr.isPresenting) this.renderer.render(this.scene, this.camera);
+    else this.composer.render(dt);
     if (this.captureRequest) {
       const resolve = this.captureRequest;
       this.captureRequest = null;
@@ -964,6 +1131,22 @@ export class MeadowEngine {
         Object.assign(this.orbitGoal, EXPLORE_ORBIT);
         this.setMode('explore');
       }
+    } else if (this.mode === 'cinema') {
+      this.cinemaTime += dt;
+      if (this.cinemaTime > CINEMA_SHOTS[this.cinemaShot].seconds) {
+        this.cinemaShot = (this.cinemaShot + 1) % CINEMA_SHOTS.length;
+        this.cinemaTime = 0;
+      }
+      const shot = CINEMA_SHOTS[this.cinemaShot];
+      const t = smoothstep(0, 1, this.cinemaTime / shot.seconds);
+      this.targetGoal.set(shot.x, terrainHeight(shot.x, shot.z) + shot.lift, shot.z);
+      const azimuth = lerp(shot.from, shot.to, t);
+      this.orbit.azimuth = damp(this.orbit.azimuth, this.orbit.azimuth + wrapAngle(azimuth - this.orbit.azimuth), CINEMA_FOLLOW, dt);
+      this.orbit.elevation = damp(this.orbit.elevation, shot.elevation, CINEMA_FOLLOW, dt);
+      this.orbit.distance = damp(this.orbit.distance, shot.distance, CINEMA_FOLLOW, dt);
+      this.target.x = damp(this.target.x, this.targetGoal.x, CINEMA_FOLLOW, dt);
+      this.target.y = damp(this.target.y, this.targetGoal.y, CINEMA_FOLLOW, dt);
+      this.target.z = damp(this.target.z, this.targetGoal.z, CINEMA_FOLLOW, dt);
     } else if (this.mode === 'explore') {
       this.idleTime += dt;
       if (this.idleTime > 9) this.orbitGoal.azimuth += dt * 0.025;
@@ -996,10 +1179,14 @@ export class MeadowEngine {
       (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0) -
       (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0) +
       this.virtualMove.x;
+    const stick = this.renderer.xr.isPresenting ? this.xrStick() : null;
     const speed = WALK_SPEED * (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? 1.9 : 1);
+    const heading = stick ? stick.heading : this.yaw;
+    const ahead = forward + (stick?.y ?? 0);
+    const side = strafe + (stick?.x ?? 0);
     const direction = new THREE.Vector2(
-      -Math.sin(this.yaw) * forward + Math.cos(this.yaw) * strafe,
-      -Math.cos(this.yaw) * forward - Math.sin(this.yaw) * strafe,
+      -Math.sin(heading) * ahead + Math.cos(heading) * side,
+      -Math.cos(heading) * ahead - Math.sin(heading) * side,
     );
     if (direction.lengthSq() > 1) direction.normalize();
     const nextX = this.walker.x + direction.x * speed * dt;
@@ -1016,9 +1203,17 @@ export class MeadowEngine {
     const bob = moving ? Math.sin(this.time * 9) * 0.035 : 0;
     const ground = Math.max(terrainHeight(this.walker.x, this.walker.z), bridgeDeck(this.walker.x, this.walker.z) ?? -Infinity);
     this.walker.y = ground;
+    if (this.renderer.xr.isPresenting) {
+      this.rig.position.set(this.walker.x, ground, this.walker.z);
+      this.rig.rotation.y = this.yaw;
+      if (moving) this.events.interacted('walk');
+      return;
+    }
     this.camera.position.x = damp(this.camera.position.x, this.walker.x, 12, dt);
     this.camera.position.z = damp(this.camera.position.z, this.walker.z, 12, dt);
-    this.camera.position.y = damp(this.camera.position.y, ground + EYE_HEIGHT + bob, 10, dt);
+    if (moving) this.sitting = false;
+    if (moving) this.footprints.step(this.walker, Math.atan2(direction.x, direction.y), this.time, this.uniforms.uSnow.value);
+    this.camera.position.y = damp(this.camera.position.y, ground + (this.sitting ? EYE_HEIGHT * 0.72 : EYE_HEIGHT) + bob, 10, dt);
     const look = new THREE.Vector3(
       -Math.sin(this.yaw) * Math.cos(this.pitch),
       Math.sin(this.pitch),
@@ -1026,6 +1221,21 @@ export class MeadowEngine {
     );
     this.camera.lookAt(this.camera.position.clone().add(look));
     if (moving) this.events.interacted('walk');
+  }
+
+  private xrStick(): { x: number; y: number; heading: number } | null {
+    const session = this.renderer.xr.getSession();
+    if (!session) return null;
+    let x = 0;
+    let y = 0;
+    for (const source of session.inputSources) {
+      const axes = source.gamepad?.axes;
+      if (!axes || axes.length < 4) continue;
+      if (Math.abs(axes[2]) > 0.15) x = axes[2];
+      if (Math.abs(axes[3]) > 0.15) y = -axes[3];
+    }
+    const view = this.renderer.xr.getCamera().getWorldDirection(new THREE.Vector3());
+    return { x, y, heading: Math.atan2(-view.x, -view.z) };
   }
 
   private blocked(x: number, z: number): boolean {

@@ -18,6 +18,18 @@
       [ngModel]="experienceContextService.timeFlows()"
       (ngModelChange)="experienceContextService.timeFlows.set(!!$event)"
     />
+    <tx-toggle-switch
+      size="small"
+      label="Use my time and weather"
+      [ngModel]="experienceContextService.live()"
+      (ngModelChange)="experienceContextService.toggleLive()"
+    />
+    <p class="dock__note">
+      {{
+        experienceContextService.liveNote() ||
+          'Your clock sets the hour and season. If you allow it, your rounded location fetches the weather from open-meteo.com.'
+      }}
+    </p>
     <div class="dock__row dock__row--spaced">
       <span class="dock__label"><tx-icon name="cloud" /> Wind</span>
       <span class="dock__value">{{ (experienceContextService.wind() * 100).toFixed(0) }}%</span>
@@ -75,6 +87,37 @@
     [txTooltip]="experienceContextService.sound() ? 'Mute' : 'Unmute'"
     (click)="toggleSound()"
   ></button>
+  @if (experienceContextService.night()) {
+    <button
+      txButton
+      text
+      rounded
+      icon="sparkles"
+      aria-label="Release a sky lantern"
+      txTooltip="Release a sky lantern (L)"
+      (click)="experienceContextService.releaseLantern()"
+    ></button>
+  }
+  <button
+    txButton
+    text
+    rounded
+    icon="video"
+    aria-label="Cinematic tour"
+    txTooltip="Cinematic tour (C)"
+    (click)="experienceContextService.toggleCinema()"
+  ></button>
+  @if (experienceContextService.vrReady()) {
+    <button
+      txButton
+      text
+      rounded
+      icon="eye"
+      aria-label="Enter VR"
+      txTooltip="Enter VR"
+      (click)="experienceContextService.enterVR()"
+    ></button>
+  }
   <button
     txButton
     text

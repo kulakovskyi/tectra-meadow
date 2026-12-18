@@ -1,6 +1,6 @@
 export type QualityLevel = 'low' | 'medium' | 'high';
 
-export type ViewMode = 'loading' | 'intro' | 'explore' | 'walk';
+export type ViewMode = 'loading' | 'intro' | 'explore' | 'walk' | 'cinema';
 
 export interface Telemetry {
   fps: number;
@@ -13,11 +13,12 @@ export interface Telemetry {
 export interface EngineEvents {
   telemetry(data: Telemetry): void;
   modeChanged(mode: ViewMode): void;
+  lanternReleased?(x: number, z: number): void;
   interacted(kind: InteractionKind): void;
   planted?(x: number, z: number): void;
 }
 
-export type InteractionKind = 'touch' | 'gust' | 'drag' | 'walk' | 'pet' | 'blow' | 'plant' | 'wish';
+export type InteractionKind = 'touch' | 'gust' | 'drag' | 'walk' | 'pet' | 'blow' | 'plant' | 'wish' | 'feed' | 'sit' | 'lantern';
 
 export type WeatherKind = 'clear' | 'rain' | 'mist';
 
@@ -28,6 +29,8 @@ export interface SoundState {
   rain: number;
   brook: number;
   hour: number;
+  fire: number;
+  frogs: number;
   night: number;
   walking: boolean;
   rustle: number;

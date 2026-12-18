@@ -7,7 +7,13 @@ import {
   MomentCaptionComponent,
   PhotoBarComponent,
 } from '@meadow-pages/experience/shared/hud';
-import { ExperienceContextService, PHOTO_KEY, provideExperienceContext } from '@meadow-pages/experience/shared/experience-context';
+import {
+  CINEMA_KEY,
+  ExperienceContextService,
+  LANTERN_KEY,
+  PHOTO_KEY,
+  provideExperienceContext,
+} from '@meadow-pages/experience/shared/experience-context';
 import { IntroScreenComponent } from '@meadow-pages/experience/intro';
 
 @Component({
@@ -55,7 +61,13 @@ export class ExperienceLayoutComponent implements OnDestroy {
       }
       return;
     }
+    if (context.mode() === 'cinema') {
+      context.toggleCinema();
+      return;
+    }
     if (event.code === PHOTO_KEY) context.togglePhoto();
+    if (event.code === CINEMA_KEY && context.mode() === 'explore') context.toggleCinema();
+    if (event.code === LANTERN_KEY && context.night()) context.releaseLantern();
     if (event.key === 'Escape' && context.mode() === 'walk' && !context.creditsOpen()) context.leaveWalk();
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(event.code) && context.mode() === 'explore') context.toggleWalk();
   }

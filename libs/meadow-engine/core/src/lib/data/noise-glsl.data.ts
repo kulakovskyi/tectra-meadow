@@ -1,4 +1,4 @@
-import { PATH, PATH_HALF_WIDTH } from './layout.data';
+import { OBSTACLE_SLOTS, PATH, PATH_HALF_WIDTH } from './layout.data';
 
 export const PATH_GLSL = `
   float pathDistance(vec2 p) {
@@ -61,7 +61,7 @@ export const WIND_GLSL = `
   uniform float uWindStrength;
   uniform vec4 uPushers[4];
   uniform vec4 uGusts[6];
-  uniform vec4 uObstacles[8];
+  uniform vec4 uObstacles[${OBSTACLE_SLOTS}];
   uniform float uRain;
 
   vec2 windField(vec2 world, float seed, out float gustOut) {
@@ -95,7 +95,7 @@ export const WIND_GLSL = `
 
   float obstacleMask(vec2 world) {
     float mask = smoothstep(${(PATH_HALF_WIDTH * 0.7).toFixed(2)}, ${(PATH_HALF_WIDTH * 1.35).toFixed(2)}, pathDistance(world));
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < ${OBSTACLE_SLOTS}; i++) {
       vec4 o = uObstacles[i];
       if (o.z <= 0.0) continue;
       mask *= smoothstep(o.z * 0.75, o.z * 1.15, length(world - o.xy));

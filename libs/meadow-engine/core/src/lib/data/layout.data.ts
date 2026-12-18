@@ -40,10 +40,19 @@ export const BRIDGE = { x: 7.72, z: 27.7, angle: Math.atan2(-23, -8), length: 11
 
 export const LOGS: Placement[] = [{ x: -16, z: 6, scale: 1.6, rotation: 0.9 }];
 
+export const HOMESTEAD = { x: 30, z: -24, facing: -2.3, size: 7 };
+export const CAMPFIRE = { x: 24.5, z: -19, radius: 1.4 };
+export const PICNIC = { x: -1.5, z: -29.5, turn: 0.6 };
+
+export const OBSTACLE_SLOTS = 16;
+
 export const OBSTACLES: Circle[] = [
   TREE,
   ...BOULDERS.map((b) => ({ x: b.x, z: b.z, radius: b.scale * 1.15 })),
   ...LOGS.map((l) => ({ x: l.x, z: l.z, radius: l.scale * 1.4 })),
+  { x: HOMESTEAD.x, z: HOMESTEAD.z, radius: 4.6 },
+  CAMPFIRE,
+  { x: PICNIC.x + 0.2, z: PICNIC.z + 0.1, radius: 1.9 },
 ];
 
 export const FOX_ROAM = { x: 0, z: -6, radius: 40 };

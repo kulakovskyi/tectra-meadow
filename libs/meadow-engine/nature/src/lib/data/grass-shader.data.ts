@@ -61,6 +61,7 @@ export const GRASS_VERTEX = `
   varying vec3 vNormalW;
   varying vec3 vWorld;
   ${SIMPLEX_GLSL}
+  uniform float uSnow;
   ${WIND_GLSL}
   ${HEIGHT_GLSL}
   #include <fog_pars_vertex>
@@ -78,6 +79,7 @@ export const GRASS_VERTEX = `
     float clump = snoise(base * 0.045) * 0.5 + 0.5;
     float flatten = mix(1.0, 1.0 - uFlatten, smoothstep(uFadeInner, uTile * 0.42, d));
     float h = aParams.x * aTuft.z * fade * flatten * (0.62 + clump * 0.6);
+    h *= 1.0 - uSnow * 0.6;
     float t = position.y;
     float gust;
     vec2 bend = windField(base, fract(aParams.w + aTuft.z), gust);
