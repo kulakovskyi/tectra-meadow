@@ -7,7 +7,7 @@ apps/meadow                                          type:app      main.ts, app.
 libs/
   meadow-engine/                                     three.js, no Angular
     core      @meadow-engine/core                    type:util     engine types, world layout, GLSL noise + wind field, random, easing, terrain height
-    nature    @meadow-engine/nature                  type:util     Terrain, GrassField, FlowerField, BlossomTree, Grove, SkyDome, Mountains, Lake, petals, butterflies, birds, fireflies
+    nature    @meadow-engine/nature                  type:util     Terrain, GrassField, ClumpField (instanced kit tufts and flowers), BlossomTree, Grove, SkyDome, Mountains, Lake, petals, butterflies, birds, fireflies
     audio     @meadow-engine/audio                   type:util     Soundscape: wind, rustle, birds, crickets, generative notes
     runtime   @meadow-engine/runtime                 type:util     MeadowEngine: loop, sky cycle, camera (intro, orbit, walk), fox, pointer, quality, post
   meadow-pages/

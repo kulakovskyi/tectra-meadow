@@ -1,13 +1,14 @@
 import { QualityLevel } from '@meadow-engine/core';
-import { QualityPreset } from '../types/runtime.interface';
+import { KitPlant, QualityPreset } from '../types/runtime.interface';
 
 export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   high: {
     level: 'high',
-    pixelRatio: 1.75,
-    nearGrass: 340000,
+    pixelRatio: 1.5,
+    nearGrass: 220000,
     midGrass: 110000,
-    flowers: 13000,
+    flowers: 4200,
+    clumps: 1,
     leaves: 24000,
     shadowMap: 2048,
     samples: 4,
@@ -15,14 +16,25 @@ export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
   medium: {
     level: 'medium',
     pixelRatio: 1.25,
-    nearGrass: 190000,
+    nearGrass: 130000,
     midGrass: 80000,
-    flowers: 7500,
+    flowers: 2400,
+    clumps: 0.55,
     leaves: 16000,
     shadowMap: 1024,
     samples: 4,
   },
-  low: { level: 'low', pixelRatio: 1, nearGrass: 90000, midGrass: 22000, flowers: 3800, leaves: 9000, shadowMap: 0, samples: 0 },
+  low: {
+    level: 'low',
+    pixelRatio: 1,
+    nearGrass: 70000,
+    midGrass: 22000,
+    flowers: 1100,
+    clumps: 0.3,
+    leaves: 9000,
+    shadowMap: 0,
+    samples: 0,
+  },
 };
 
 export const NEAR_TILE = 86;
@@ -37,3 +49,15 @@ export const INTRO_SECONDS = 6.5;
 export const EYE_HEIGHT = 1.55;
 export const WALK_SPEED = 4.2;
 export const WALK_LIMIT = 230;
+export const CLUMP_TILE = 60;
+export const FLOWER_TILE = 72;
+export const KIT_GRASS: KitPlant[] = [
+  { url: 'models/kit/grass-common-short.glb', count: 5200, scale: [0.36, 0.5] },
+  { url: 'models/kit/grass-common-tall.glb', count: 2200, scale: [0.28, 0.4] },
+  { url: 'models/kit/grass-wispy-short.glb', count: 3600, scale: [0.42, 0.6] },
+  { url: 'models/kit/grass-wispy-tall.glb', count: 1800, scale: [0.3, 0.42] },
+];
+export const KIT_FLOWERS: KitPlant[] = [
+  { url: 'models/kit/flower-3.glb', share: 0.65, scale: [0.3, 0.46] },
+  { url: 'models/kit/flower-4.glb', share: 0.35, scale: [0.26, 0.38] },
+];

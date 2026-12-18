@@ -57,10 +57,10 @@
 
 ## How it is made
 
-Everything you see except three models is generated in code at start-up — no textures to download, no baked scenes.
+Almost everything is generated in code at start-up; the only downloaded pieces are a few small models: the fox, a boulder, a fallen trunk, and grass tufts and flowers.
 
-- **Grass** — two instanced layers that travel with the camera in a wrapping tile: single curved blades up close, a low, soft fuzz of five-blade tufts further away that lies lower with distance. The ground under them is shaded with the same colour, light and wind waves as the blades, so the meadow runs unbroken to the mountains. Height comes from a half-float heightmap texture; bending, gusts, the cursor and obstacles are one wind field evaluated in the vertex shader.
-- **Flowers** — six-petal cups with a sepal on thin round stems, swaying with the same wind.
+- **Grass** — hand-sculpted grass tufts from Quaternius' Stylized Nature MegaKit, scattered by the thousand around you and lit and swayed by our own shader, mixed with instanced blades that travel with the camera in a wrapping tile: slim curved blades up close, a low, soft fuzz of five-blade tufts further away that lies lower with distance. The ground under them is shaded with the same colour, light and wind waves as the blades, so the meadow runs unbroken to the mountains. Height comes from a half-float heightmap texture; bending, gusts, the cursor and obstacles are one wind field evaluated in the vertex shader.
+- **Flowers** — two flower models from the same kit; each one picks one of five hand-painted blossoms from the kit's atlas, so the meadow mixes peach, violet, pink, red and yellow, all swaying with the same wind.
 - **Tree** — a recursive branch generator ends every branch in sprigs; blossoms and leaves grow on those sprigs, and wood and foliage share one sway function so nothing floats.
 - **Sky** — a single shader: gradient, sun and moon discs, drifting clouds, stars; the sun drives the directional light, the hemisphere light, fog and a PMREM environment.
 - **Light and depth** — broad patches of lush, lime and golden grass, cloud shadows drifting with the wind, and groves of round trees on the plains around the hill.
@@ -101,7 +101,7 @@ Details and rules: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Credits
 
-The interface is built with [tectra](https://tectra-ng.com) Angular components. Fonts: Fraunces and Inter. The boulder and fallen trunk are from [Poly Haven](https://polyhaven.com) (CC0); the fox is the Khronos glTF sample by PixelMannen (CC0), tomkranis and @AsoboStudio / @scurest (CC BY 4.0). Full list in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+The interface is built with [tectra](https://tectra-ng.com) Angular components. Fonts: Fraunces and Inter. Grass tufts and flowers are from Quaternius' [Stylized Nature MegaKit](https://quaternius.com/packs/stylizednaturemegakit.html) (CC0); the boulder and fallen trunk are from [Poly Haven](https://polyhaven.com) (CC0); the fox is the Khronos glTF sample by PixelMannen (CC0), tomkranis and @AsoboStudio / @scurest (CC BY 4.0). Full list in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## License
 

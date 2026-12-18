@@ -76,3 +76,21 @@ export interface Twig {
   curve: THREE.Curve<THREE.Vector3>;
   from: number;
 }
+
+/** A ready-made plant model flattened into one geometry: `aPart` is 0 for leaves and 1 for petals. */
+export interface BakedClump {
+  geometry: THREE.BufferGeometry;
+  height: number;
+  leaves: THREE.Texture | null;
+  petals: THREE.Texture | null;
+  petalRect: THREE.Vector4;
+}
+
+/** How a field of instanced plant models is scattered around the camera. */
+export interface ClumpOptions {
+  count: number;
+  tile: number;
+  fadeStart: number;
+  scale: [number, number];
+  flowers?: boolean;
+}

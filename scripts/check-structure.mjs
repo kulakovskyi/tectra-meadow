@@ -8,7 +8,20 @@ const report = (file, message) => problems.push(`${relative(root, file)}: ${mess
 
 const TYPES = ['app', 'shell', 'feature', 'shared', 'ui', 'util'];
 const SCOPES = ['meadow', 'shared'];
-const LIB_FOLDERS = ['modules', 'modals', 'services', 'types', 'data', 'pipes', 'providers', 'directives', 'routes', 'tokens', 'functions', 'classes'];
+const LIB_FOLDERS = [
+  'modules',
+  'modals',
+  'services',
+  'types',
+  'data',
+  'pipes',
+  'providers',
+  'directives',
+  'routes',
+  'tokens',
+  'functions',
+  'classes',
+];
 
 function walk(directory, files = []) {
   for (const name of readdirSync(directory)) {
@@ -67,7 +80,8 @@ for (const project of projects) {
     const libDirectory = join(project, 'src', 'lib');
     if (existsSync(libDirectory)) {
       for (const name of readdirSync(libDirectory)) {
-        if (statSync(join(libDirectory, name)).isDirectory() && !LIB_FOLDERS.includes(name)) report(join(libDirectory, name), 'folder is not one of the allowed layers');
+        if (statSync(join(libDirectory, name)).isDirectory() && !LIB_FOLDERS.includes(name))
+          report(join(libDirectory, name), 'folder is not one of the allowed layers');
       }
     }
   }
@@ -79,11 +93,13 @@ for (const project of projects) {
     if (/\.(ts|scss|html)$/.test(name)) {
       const lines = text.split('\n');
       lines.forEach((line, index) => {
-        if (/^\s*\/\/(?!\/)/.test(line) || /^\s*\/\*(?!\*)/.test(line) || /<!--/.test(line)) report(file, `line ${index + 1}: no comments (JSDoc only)`);
+        if (/^\s*\/\/(?!\/)/.test(line) || /^\s*\/\*(?!\*)/.test(line) || /<!--/.test(line))
+          report(file, `line ${index + 1}: no comments (JSDoc only)`);
       });
     }
     if (!name.endsWith('.ts')) continue;
-    if (/@(Input|Output|HostBinding|HostListener)\(/.test(text)) report(file, 'use signal inputs/outputs and host metadata, not decorators');
+    if (/@(Input|Output|HostBinding|HostListener)\(/.test(text))
+      report(file, 'use signal inputs/outputs and host metadata, not decorators');
     if (name.endsWith('.component.ts')) {
       const base = file.slice(0, -3);
       if (!existsSync(`${base}.html`)) report(file, 'component needs a .html template');
@@ -91,11 +107,14 @@ for (const project of projects) {
       if (!/templateUrl:/.test(text) || !/styleUrl:/.test(text)) report(file, 'component must use templateUrl and styleUrl');
       if (!/ChangeDetectionStrategy\.OnPush/.test(text)) report(file, 'component must be OnPush');
     }
-    if (/@(Component|Injectable|Directive|Pipe)\(/.test(text) && /constructor\([^)]*(private|protected|public|readonly)\s/.test(text)) report(file, 'inject() in fields, never constructor injection');
-    if (relative(root, file).startsWith(`libs${sep}meadow-pages`) && /providedIn:\s*'root'/.test(text)) report(file, 'page services are provided by components, not root');
+    if (/@(Component|Injectable|Directive|Pipe)\(/.test(text) && /constructor\([^)]*(private|protected|public|readonly)\s/.test(text))
+      report(file, 'inject() in fields, never constructor injection');
+    if (relative(root, file).startsWith(`libs${sep}meadow-pages`) && /providedIn:\s*'root'/.test(text))
+      report(file, 'page services are provided by components, not root');
     const inTypes = file.includes(`${sep}types${sep}`);
     if (inTypes && !name.endsWith('.interface.ts')) report(file, 'files in types/ end with .interface.ts');
-    if (!inTypes && name !== 'index.ts' && /^export (interface|type) /m.test(text)) report(file, 'types and interfaces live only in types/');
+    if (!inTypes && name !== 'index.ts' && /^export (interface|type) /m.test(text))
+      report(file, 'types and interfaces live only in types/');
     const inData = file.includes(`${sep}data${sep}`);
     if (inData && !name.endsWith('.data.ts')) report(file, 'files in data/ end with .data.ts');
   }

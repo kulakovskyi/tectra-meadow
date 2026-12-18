@@ -12,6 +12,12 @@ export const LOADING_LINES = ['Listening to the wind', 'Counting petals', 'Waiti
 export const CREDITS: CreditItem[] = [
   { name: 'Boulder 01, Dead Tree Trunk', author: 'Poly Haven', license: 'CC0', url: 'https://polyhaven.com' },
   {
+    name: 'Grass tufts and flowers (Stylized Nature MegaKit)',
+    author: 'Quaternius',
+    license: 'CC0',
+    url: 'https://quaternius.com/packs/stylizednaturemegakit.html',
+  },
+  {
     name: 'Fox (model)',
     author: 'PixelMannen',
     license: 'CC0',

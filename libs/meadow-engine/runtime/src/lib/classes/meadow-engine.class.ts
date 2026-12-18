@@ -30,7 +30,8 @@ import {
   FallingPetals,
   FaunaFrame,
   Fireflies,
-  FlowerField,
+  bakeClump,
+  ClumpField,
   GrassField,
   Lake,
   Grove,
@@ -49,6 +50,10 @@ import {
   INTRO_SECONDS,
   MID_TILE,
   MID_TUFT,
+  CLUMP_TILE,
+  FLOWER_TILE,
+  KIT_FLOWERS,
+  KIT_GRASS,
   NEAR_TILE,
   QUALITY_PRESETS,
   START_HOUR,
@@ -57,7 +62,7 @@ import {
 } from '../data/quality.data';
 import { GRADE_SHADER, SANITIZE_SHADER } from '../data/post-shader.data';
 import { raycastTerrain } from '../functions/terrain-ray.function';
-import { OrbitState, QualityPreset } from '../types/runtime.interface';
+import { KitPlant, OrbitState, QualityPreset } from '../types/runtime.interface';
 import { FoxCompanion } from './fox-companion.class';
 import { SkyCycle } from './sky-cycle.class';
 
@@ -80,7 +85,7 @@ export class MeadowEngine {
   private terrain!: Terrain;
   private nearGrass!: GrassField;
   private midGrass!: GrassField;
-  private flowers!: FlowerField;
+  private readonly plants: { field: ClumpField; plant: KitPlant }[] = [];
   private tree!: BlossomTree;
   private petals!: FallingPetals;
   private butterflies!: Butterflies;
@@ -163,7 +168,7 @@ export class MeadowEngine {
     const steps: [string, () => void | Promise<void>][] = [
       ['Shaping the hills', () => this.buildLand()],
       ['Growing the grass', () => this.buildGrass()],
-      ['Opening the flowers', () => this.buildFlowers()],
+      ['Planting flowers and tufts', () => this.plantMeadow()],
       ['Raising the blossom tree', () => this.buildTree()],
       ['Painting the sky', () => this.buildSky()],
       ['Waking the butterflies', () => this.buildFauna()],
@@ -329,9 +334,36 @@ export class MeadowEngine {
     this.applyQuality();
   }
 
-  private buildFlowers(): void {
-    this.flowers = new FlowerField(this.context(), QUALITY_PRESETS.high.flowers, NEAR_TILE);
-    this.scene.add(this.flowers.mesh);
+  private async plantMeadow(): Promise<void> {
+    const loader = this.gltfLoader();
+    const plant = async (kit: KitPlant, flowers: boolean, seed: number) => {
+      const gltf = await loader.loadAsync(kit.url).catch((error: unknown) => {
+        console.warn(`Could not load ${kit.url}`, error);
+        return null;
+      });
+      if (!gltf) return;
+      const count = flowers ? Math.round((kit.share ?? 0) * QUALITY_PRESETS.high.flowers) : (kit.count ?? 0);
+      const tile = flowers ? FLOWER_TILE : CLUMP_TILE;
+      const field = new ClumpField(
+        this.context(),
+        bakeClump(gltf),
+        { count, tile, fadeStart: tile * 0.34, scale: kit.scale, flowers },
+        seed,
+      );
+      this.plants.push({ field, plant: kit });
+      this.scene.add(field.mesh);
+    };
+    await Promise.all([
+      ...KIT_GRASS.map((kit, i) => plant(kit, false, 101 + i)),
+      ...KIT_FLOWERS.map((kit, i) => plant(kit, true, 201 + i)),
+    ]);
+    this.applyQuality();
+  }
+
+  private gltfLoader(): GLTFLoader {
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    return loader;
   }
 
   private buildTree(): void {
@@ -353,8 +385,7 @@ export class MeadowEngine {
   }
 
   private async loadModels(): Promise<void> {
-    const loader = new GLTFLoader();
-    loader.setMeshoptDecoder(MeshoptDecoder);
+    const loader = this.gltfLoader();
     const load = (url: string) =>
       loader.loadAsync(url).catch((error: unknown) => {
         console.warn(`Could not load ${url}`, error);
@@ -401,7 +432,11 @@ export class MeadowEngine {
   private applyQuality(): void {
     if (this.nearGrass) this.nearGrass.mesh.geometry.instanceCount = this.preset.nearGrass;
     if (this.midGrass) this.midGrass.mesh.geometry.instanceCount = this.preset.midGrass;
-    if (this.flowers) this.flowers.mesh.geometry.instanceCount = this.preset.flowers;
+    for (const { field, plant } of this.plants) {
+      field.mesh.geometry.instanceCount = plant.share
+        ? Math.round(plant.share * this.preset.flowers)
+        : Math.round((plant.count ?? 0) * this.preset.clumps);
+    }
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.preset.pixelRatio));
     if (this.sky) {
       this.sky.sun.castShadow = this.preset.shadowMap > 0;
@@ -547,7 +582,7 @@ export class MeadowEngine {
     this.skyDome.follow(this.camera);
     this.nearGrass.update(this.camera);
     this.midGrass.update(this.camera);
-    this.flowers.update(this.camera);
+    for (const { field } of this.plants) field.update(this.camera);
 
     const frame: FaunaFrame = {
       time: this.time,
