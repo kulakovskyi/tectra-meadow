@@ -200,3 +200,8 @@ export const TOUR_STEPS: TourStep[] = [
     next: 'Start exploring',
   },
 ];
+
+export const DAILY_LIMIT_NOTES: Record<'flowers' | 'lanterns', string> = {
+  flowers: 'The shared meadow has all the flowers it takes today. Yours stays here with you.',
+  lanterns: 'The sky is full of lanterns for today. Yours still rises for you.',
+};

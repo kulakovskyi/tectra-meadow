@@ -12,3 +12,6 @@ export const BODY_MAX_BYTES = 256;
 export const ALLOWED_ORIGINS = ['https://meadow.tectra-ng.com'];
 export const LOCAL_ORIGIN = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/;
 export const PLANTING_TRACKED = 2000;
+export const DAILY_FLOWERS = 1500;
+export const DAILY_LANTERNS = 3000;
+export const LOOPBACK = ['127.0.0.1', '::1'];

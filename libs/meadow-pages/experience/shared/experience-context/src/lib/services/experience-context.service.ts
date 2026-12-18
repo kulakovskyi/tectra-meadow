@@ -11,6 +11,7 @@ import {
   MOMENTS,
   PLANTED_KEEP,
   WELCOME_DELAY_MS,
+  DAILY_LIMIT_NOTES,
   TOUR_DONE_PAUSE_MS,
   TOUR_NIGHT_HOUR,
   TOUR_STEPS,
@@ -228,6 +229,7 @@ export class ExperienceContextService {
         this.engine?.releaseLanternAt(x, z);
         this.showMoment(`A lantern rises, sent from ${place}`);
       },
+      limit: (what) => this.showMoment(DAILY_LIMIT_NOTES[what]),
     });
     if (flowers.length === 0) return;
     this.engine?.plant(flowers.map((flower) => [flower.x, flower.z]));

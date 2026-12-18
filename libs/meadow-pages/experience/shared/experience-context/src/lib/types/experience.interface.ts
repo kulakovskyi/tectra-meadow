@@ -25,11 +25,15 @@ export interface SharedFlower {
 export interface SharedMeadowHandlers {
   flower(flower: SharedFlower): void;
   lantern(x: number, z: number, place: string): void;
+  limit(what: 'flowers' | 'lanterns'): void;
 }
 
 /** A message from the shared meadow's live socket. */
 export type SharedMeadowMessage =
-  { type: 'visitors'; count: number } | ({ type: 'flower' } & SharedFlower) | { type: 'lantern'; x: number; z: number; place: string };
+  | { type: 'visitors'; count: number }
+  | ({ type: 'flower' } & SharedFlower)
+  | { type: 'lantern'; x: number; z: number; place: string }
+  | { type: 'limit'; what: 'flowers' | 'lanterns' };
 
 /** The weather where the visitor is, as Meadow can show it. */
 export interface LiveWeather {

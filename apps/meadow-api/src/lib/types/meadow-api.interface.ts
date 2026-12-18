@@ -21,7 +21,13 @@ export interface ClientMessage {
 
 /** What the live socket tells every visitor. */
 export type ServerMessage =
-  { type: 'visitors'; count: number } | ({ type: 'flower' } & SharedFlower) | { type: 'lantern'; x: number; z: number; place: string };
+  | { type: 'visitors'; count: number }
+  | ({ type: 'flower' } & SharedFlower)
+  | { type: 'lantern'; x: number; z: number; place: string }
+  | { type: 'limit'; what: DailyKind };
+
+/** What the daily limits count. */
+export type DailyKind = 'flowers' | 'lanterns';
 
 /** What each open socket remembers across hibernation. */
 export interface SocketState {

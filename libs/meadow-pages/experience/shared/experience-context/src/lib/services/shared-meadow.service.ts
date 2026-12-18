@@ -44,6 +44,11 @@ export class SharedMeadowService {
         headers: { 'content-type': 'application/json', [SHARED_CLIENT_HEADER]: this.client },
         body: JSON.stringify({ x, z }),
       })
+      .then(async (response) => {
+        if (response.status !== 429) return;
+        const reason = (await response.json().catch(() => null)) as { what?: string } | null;
+        if (reason?.what === 'flowers') this.handlers?.limit('flowers');
+      })
       .catch(() => undefined);
   }
 
@@ -84,5 +89,6 @@ export class SharedMeadowService {
     if (message.type === 'visitors') this.visitors.set(message.count);
     else if (message.type === 'flower') this.handlers?.flower(message);
     else if (message.type === 'lantern') this.handlers?.lantern(message.x, message.z, message.place);
+    else if (message.type === 'limit') this.handlers?.limit(message.what);
   }
 }

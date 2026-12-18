@@ -16,4 +16,4 @@ Problems in the tectra UI kit itself belong to the [tectra-ng security policy](h
 
 ## The shared meadow API
 
-`/api/*` is public on purpose and holds no secrets. It accepts writes only from the meadow's own origin, limits each visitor to 20 flowers a minute, one lantern every 1.5 s and four live sockets (300 in all), rejects bodies over 256 bytes, keeps only the last 400 flowers and never stores an address — only the city Cloudflare reports. The Cloudflare token lives only in the repository's Actions secrets and is used only by the deploy job on `main`.
+`/api/*` is public on purpose and holds no secrets. It accepts writes only from the meadow's own origin, limits each visitor to 20 flowers a minute, one lantern every 1.5 s and four live sockets (300 in all), rejects bodies over 256 bytes, accepts at most 1,500 flowers and 3,000 lanterns a day across everyone (UTC day; then the shared part rests until midnight while the meadow keeps working), keeps only the last 400 flowers and never stores an address — only the city Cloudflare reports. The Cloudflare token lives only in the repository's Actions secrets and is used only by the deploy job on `main`.

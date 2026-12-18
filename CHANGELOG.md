@@ -2,6 +2,8 @@
 
 ## 1.1.0
 
+- Daily limits on the shared meadow: 1,500 flowers and 3,000 lanterns a day for everyone together; after that visitors see a gentle note and their own flower or lantern still appears for them.
+
 - A shared meadow: flowers planted by every visitor, with the place they came from; live sky lanterns and the number of people on the meadow, through a Cloudflare Worker and a Durable Object.
 - A log cabin with chimney smoke, lit windows and an owl on the roof; a campfire with sparks and crackle that you can sit by; a picnic under the cherry tree; a hot-air balloon.
 - Goldfish in a clearer lake that come up when you feed them; frogs and an owl at night.

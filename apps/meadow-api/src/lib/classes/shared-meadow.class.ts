@@ -3,6 +3,8 @@ import {
   ADDRESS_HEADER,
   BODY_MAX_BYTES,
   CLIENT_HEADER,
+  DAILY_FLOWERS,
+  DAILY_LANTERNS,
   FLOWER_KEEP,
   LANTERN_GAP_MS,
   PLACE_HEADER,
@@ -12,7 +14,7 @@ import {
   SOCKETS_PER_VISITOR,
 } from '../data/meadow-api.data';
 import { clientId, fingerprint, fromMeadow, json, worldPoint } from '../functions/meadow-api.function';
-import { ClientMessage, MeadowEnv, ServerMessage, SharedFlower, SocketState } from '../types/meadow-api.interface';
+import { ClientMessage, DailyKind, MeadowEnv, ServerMessage, SharedFlower, SocketState } from '../types/meadow-api.interface';
 
 /** The one shared meadow: flowers everyone planted (kept in SQLite) and a live socket for lanterns and the visitor count. */
 export class SharedMeadow extends DurableObject<MeadowEnv> {
@@ -22,6 +24,9 @@ export class SharedMeadow extends DurableObject<MeadowEnv> {
     super(state, env);
     this.ctx.storage.sql.exec(
       'CREATE TABLE IF NOT EXISTS flowers (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, z REAL NOT NULL, place TEXT NOT NULL, at INTEGER NOT NULL)',
+    );
+    this.ctx.storage.sql.exec(
+      'CREATE TABLE IF NOT EXISTS daily (day TEXT NOT NULL, kind TEXT NOT NULL, used INTEGER NOT NULL, PRIMARY KEY (day, kind))',
     );
   }
 
@@ -46,6 +51,10 @@ export class SharedMeadow extends DurableObject<MeadowEnv> {
     const point = worldPoint(message.x, message.z);
     if (message.type !== 'lantern' || !point || Date.now() - state.lastLantern < LANTERN_GAP_MS) return;
     socket.serializeAttachment({ ...state, lastLantern: Date.now() });
+    if (!this.spend('lanterns')) {
+      socket.send(JSON.stringify({ type: 'limit', what: 'lanterns' } satisfies ServerMessage));
+      return;
+    }
     this.broadcast({ type: 'lantern', ...point, place: state.place }, state.client);
   }
 
@@ -101,6 +110,7 @@ export class SharedMeadow extends DurableObject<MeadowEnv> {
     }
     const point = worldPoint(body.x, body.z);
     if (!point) return json({ error: 'bad point' }, 400);
+    if (!this.spend('flowers')) return json({ error: 'daily limit', what: 'flowers' }, 429);
     this.planting.set(address, [...recent, now]);
     if (this.planting.size > PLANTING_TRACKED) {
       for (const [key, times] of this.planting) if (times.every((at) => now - at > 60_000)) this.planting.delete(key);
@@ -110,6 +120,22 @@ export class SharedMeadow extends DurableObject<MeadowEnv> {
     this.ctx.storage.sql.exec('DELETE FROM flowers WHERE id <= (SELECT MAX(id) FROM flowers) - ?', FLOWER_KEEP);
     this.broadcast({ type: 'flower', ...flower }, clientId(request.headers.get(CLIENT_HEADER)));
     return json(flower, 201);
+  }
+
+  private spend(kind: DailyKind): boolean {
+    const day = new Date().toISOString().slice(0, 10);
+    const limit = kind === 'flowers' ? DAILY_FLOWERS : DAILY_LANTERNS;
+    const used = Number(
+      this.ctx.storage.sql.exec<{ used: number }>('SELECT used FROM daily WHERE day = ? AND kind = ?', day, kind).toArray()[0]?.used ?? 0,
+    );
+    if (used >= limit) return false;
+    this.ctx.storage.sql.exec(
+      'INSERT INTO daily (day, kind, used) VALUES (?, ?, 1) ON CONFLICT (day, kind) DO UPDATE SET used = used + 1',
+      day,
+      kind,
+    );
+    this.ctx.storage.sql.exec('DELETE FROM daily WHERE day < ?', day);
+    return true;
   }
 
   private broadcast(message: ServerMessage, except = ''): void {
